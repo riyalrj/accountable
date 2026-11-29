@@ -1,0 +1,176 @@
+@import "tailwindcss";
+
+/* The tokens from docs/spec.md, "Visual design". */
+@theme {
+  --color-page: #F0F4F5;
+  --color-panel: #FFFFFF;
+  --color-ink: #073B4C;
+  --color-ink-muted: #4C727E;
+  --color-mist: #CDD8DB;
+  --color-mist-fill: #E3EAEC;
+  --color-row-alt: #F5F8F9;
+  --color-row-hover: #EAF1F3;
+  --color-input-line: #9DB0B6;
+
+  --color-sea: #06D6A0;
+  --color-sea-ink: #037C5D;
+  --color-sea-tint: #CDF7EC;
+  --color-marigold: #FFC145;
+  --color-marigold-ink: #8A6825;
+  --color-marigold-tint: #FFF3DA;
+  --color-coral: #F78C6B;
+  --color-coral-ink: #A15B46;
+  --color-coral-tint: #FDE8E1;
+  --color-cerulean: #118AB2;
+  --color-cerulean-ink: #0F7799;
+  --color-cerulean-tint: #CFE8F0;
+  --color-raspberry: #EF476F;
+  --color-raspberry-ink: #C43A5B;
+  --color-raspberry-tint: #FCDAE2;
+  --color-midnight: #073B4C;
+  --color-midnight-tint: #DAE2E4;
+  --color-lost: #9DB0B6;
+  --color-lost-tint: #E6EBED;
+
+  --font-sans: "Instrument Sans", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --text-title: 28px;
+  --text-title--line-height: 36px;
+  --text-heading: 16px;
+  --text-body: 14px;
+  --text-small: 12px;
+  --text-accent: 20px;
+  --text-hero: 64px;
+  --text-hero--line-height: 72px;
+
+  --radius-card: 10px;
+  --radius-panel: 14px;
+  --radius-sidebar: 16px;
+  --radius-hero: 18px;
+
+  --shadow-panel: 0 1px 2px rgba(7, 59, 76, 0.06);
+  --shadow-card: 0 1px 2px rgba(7, 59, 76, 0.08);
+}
+
+@layer base {
+  html,
+  body {
+    background: var(--color-page);
+    color: var(--color-ink);
+    font: 14px/1.45 var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* 2 px all round in the Cerulean text shade, with a 2 px gap. */
+  :focus-visible {
+    outline: 2px solid var(--color-cerulean-ink);
+    outline-offset: 2px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+@layer components {
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Alternate row shading, with the row under the pointer tinted. */
+  .rows > tr:nth-child(even) > td {
+    background: var(--color-row-alt);
+  }
+
+  .rows > tr:hover > td {
+    background: var(--color-row-hover);
+  }
+
+  .rows > tr > td:first-child {
+    border-radius: 8px 0 0 8px;
+  }
+
+  .rows > tr > td:last-child {
+    border-radius: 0 8px 8px 0;
+  }
+}
+
+@layer utilities {
+  .sr-only-focusable:not(:focus) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
+@layer utilities {
+  .thin-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(7, 59, 76, 0.25) transparent;
+  }
+}
+
+/* Small icons drawn with CSS, for places that repeat hundreds of times, such as pipeline cards. */
+@layer components {
+  .icon-mask {
+    display: inline-block;
+    flex: none;
+    width: 13px;
+    height: 13px;
+    background: currentColor;
+    mask: var(--icon) center / contain no-repeat;
+  }
+
+  .icon-calendar {
+    --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='18' x='3' y='4' rx='2'/%3E%3Cpath d='M16 2v4M8 2v4M3 10h18'/%3E%3C/svg%3E");
+  }
+
+  .icon-user {
+    --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3C/svg%3E");
+  }
+
+  /* Cards scrolled out of a column's view skip layout and paint until they come near. */
+  .card-lazy {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 118px;
+  }
+}
+
+@layer components {
+  /* The Done checkbox: 18 px, a 2 px outline, filled in the Sea Green text shade with a white tick when checked. */
+  .checkbox {
+    appearance: none;
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    border: 2px solid var(--color-ink-muted);
+    border-radius: 5px;
+    background: var(--color-panel) center / 12px 12px no-repeat;
+    cursor: pointer;
+  }
+
+  .checkbox:checked {
+    border-color: var(--color-sea-ink);
+    background-color: var(--color-sea-ink);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+  }
+
+  .checkbox:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}

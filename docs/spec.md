@@ -174,7 +174,8 @@ As listed in `docs/intent.md`: sign-in and several users, dark mode, phone layou
 | Tables | TanStack Table, with sorting and paging done by the API |
 | Drag and drop, with keyboard moves | dnd-kit |
 | Charts | Recharts |
-| Dialogs, menus, selects, comboboxes, messages | Radix UI |
+| Dialogs, menus, selects, messages | Radix UI |
+| Comboboxes (the organization and main contact fields) | Downshift's `useCombobox`, because Radix UI has no combobox |
 | Forms and checks | React Hook Form with Zod |
 | Dates | date-fns |
 | Styling | Tailwind CSS, with the brand tokens as its theme |
@@ -201,7 +202,9 @@ Lists take `q`, `sort`, `order`, `page` and `page_size` (default 25, at most 100
 
 | Method and path | What it does |
 |---|---|
+| `GET /api/meta` | Today's date, the stages (each with its name, usual probability and whether it's open) and a new deal's defaults (stage, probability and close date). The deal form and the pipeline use it, so the frontend keeps no copy of the rules. |
 | `GET /api/organizations` | List, with contact count, open deal count and open value |
+| `GET /api/organizations/industries` | The industries already in use, each once, for the suggestions in the organization form |
 | `POST /api/organizations` | Add |
 | `GET`, `PATCH`, `DELETE /api/organizations/{id}` | Read, change, delete |
 | `GET /api/organizations/{id}/delete-preview` | Counts of the contacts, deals and activities that would go |
