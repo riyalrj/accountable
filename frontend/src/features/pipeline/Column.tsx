@@ -45,13 +45,9 @@ export function Column({ column, name, cards, onAddDeal }: Props) {
           {money(column.value)}
         </p>
         <p className="text-small">
-          {column.closed_window_days ? (
-            `Closed in the last ${column.closed_window_days} days`
-          ) : (
-            <>
-              <span className="num">{money(column.expected)}</span> expected
-            </>
-          )}
+          {column.closed_window_days
+            ? `Closed in the last ${column.closed_window_days} days`
+            : `${money(column.expected)} expected`}
         </p>
       </header>
       <button

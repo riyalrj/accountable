@@ -53,7 +53,7 @@ describe('Timeline', () => {
     expect(entries).toHaveLength(4)
 
     expect(entries[0]).toHaveTextContent('Moved from Proposal to Negotiation')
-    expect(entries[0].querySelector('.lucide-arrow-left-right')).not.toBeNull()
+    expect(entries[0].querySelector('.lucide-arrow-right-left')).not.toBeNull()
     expect(entries[1]).toHaveTextContent('Note')
     expect(entries[1].querySelector('.lucide-file-text')).not.toBeNull()
     expect(entries[2]).toHaveTextContent('Call')

@@ -1,4 +1,4 @@
-import { ArrowLeftRight, FileText, Mail, Pencil, Phone, Trash2 } from 'lucide-react'
+import { ArrowRightLeft, FileText, Mail, Pencil, Phone, Trash2 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { OverdueBadge } from '../../components/Badge'
@@ -25,7 +25,7 @@ export function TypeIcon({ item, size = 'md' }: { item: TimelineItem; size?: 'md
         className={`grid ${box} shrink-0 place-items-center rounded-lg`}
         style={{ background: STAGE_STYLE[item.to_stage ?? 'new'].tint }}
       >
-        <ArrowLeftRight className="size-[15px]" />
+        <ArrowRightLeft className="size-[15px]" />
       </span>
     )
   }

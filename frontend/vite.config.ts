@@ -24,5 +24,7 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     env: { TZ: TEST_TIMEZONE },
     css: false,
+    // A test.only left in by mistake would skip the rest of its file and pass, so it fails the run instead.
+    allowOnly: false,
   },
 })

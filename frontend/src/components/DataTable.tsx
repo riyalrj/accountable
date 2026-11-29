@@ -122,7 +122,7 @@ export function DataTable<T extends { id: number }>({
                 return (
                   <td
                     key={cell.id}
-                    className={`px-3 py-2.5 align-middle ${column.numeric ? 'num text-right whitespace-nowrap' : ''} ${
+                    className={`px-3 py-2 align-middle ${column.numeric ? 'num text-right whitespace-nowrap' : ''} ${
                       column.className ?? ''
                     }`}
                   >

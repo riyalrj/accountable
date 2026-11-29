@@ -14,8 +14,9 @@ export function PipelinePage() {
   const [adding, setAdding] = useState<{ stage?: StageKey } | null>(null)
 
   return (
-    // The board fills the window height, and each column scrolls on its own.
-    <div className="flex h-[calc(100vh-64px)] min-h-[560px] flex-col">
+    // The board fills the window down to the frame's bottom edge, as in mockup C, so it takes back the
+    // main area's bottom padding. Each column scrolls on its own.
+    <div className="-mb-5 flex h-[calc(100vh-44px)] min-h-[560px] flex-col">
       <PageHeader
         title="Pipeline"
         aside={board.data ? `${plural(board.data.open_count, 'open deal')}, ${board.data.late_count} late` : undefined}

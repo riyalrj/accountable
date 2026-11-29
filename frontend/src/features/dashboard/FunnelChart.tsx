@@ -36,13 +36,14 @@ export function FunnelChart({ steps, names }: Props) {
         <div aria-hidden="true">
           <BarChart
             responsive
-            style={{ width: '100%', height: 228 }}
+            // As in mockup C: the tallest bar is 150 px with room above for its value, and 8 px between bars.
+            style={{ width: '100%', height: 232 }}
             data={data}
-            margin={{ top: 22, right: 0, bottom: 0, left: 0 }}
-            barCategoryGap={6}
+            margin={{ top: 36, right: 0, bottom: 0, left: 0 }}
+            barCategoryGap={4}
             accessibilityLayer={false}
           >
-            <XAxis dataKey="name" axisLine={false} tickLine={false} interval={0} height={40} tick={<Tick />} />
+            <XAxis dataKey="name" axisLine={false} tickLine={false} interval={0} height={46} tick={<Tick />} />
             <YAxis hide domain={[0, 'dataMax']} />
             <Tooltip
               cursor={{ fill: 'rgba(7, 59, 76, 0.05)' }}

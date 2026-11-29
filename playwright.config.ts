@@ -8,7 +8,8 @@ export default defineConfig({
   // The tests share one database and change it, so they run one at a time, in order.
   workers: 1,
   fullyParallel: false,
-  forbidOnly: !!process.env.CI,
+  // A test.only left in by mistake would run that test alone and pass, so it fails the run instead.
+  forbidOnly: true,
   retries: 0,
   timeout: 30_000,
   expect: { timeout: 5_000 },

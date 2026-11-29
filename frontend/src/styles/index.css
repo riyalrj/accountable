@@ -55,7 +55,11 @@
 }
 
 @layer base {
-  html,
+  html {
+    background: var(--color-page);
+  }
+
+  /* The font is set on body only. Set on html, it would make 1rem 14px and shrink every Tailwind spacing size. */
   body {
     background: var(--color-page);
     color: var(--color-ink);
@@ -84,20 +88,21 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Alternate row shading, with the row under the pointer tinted. */
-  .rows > tr:nth-child(even) > td {
+  /* Alternate row shading from the first row, as in mockup C, with the row under the pointer tinted.
+     Row headers (th) are shaded with the rest of their row. */
+  .rows > tr:nth-child(odd) > * {
     background: var(--color-row-alt);
   }
 
-  .rows > tr:hover > td {
+  .rows > tr:hover > * {
     background: var(--color-row-hover);
   }
 
-  .rows > tr > td:first-child {
+  .rows > tr > :first-child {
     border-radius: 8px 0 0 8px;
   }
 
-  .rows > tr > td:last-child {
+  .rows > tr > :last-child {
     border-radius: 0 8px 8px 0;
   }
 }

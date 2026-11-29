@@ -53,7 +53,8 @@ export function WonLostChart({ months, className = '' }: { months: MonthFigures[
             />
             <YAxis
               allowDecimals={false}
-              domain={[0, most]}
+              // One step of room above the tallest bar, as in mockup C.
+              domain={[0, most + 1]}
               axisLine={false}
               tickLine={false}
               tick={{ fill: INK_MUTED, fontSize: 11, fontFamily: 'JetBrains Mono' }}

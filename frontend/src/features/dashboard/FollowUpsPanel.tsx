@@ -75,12 +75,11 @@ export function FollowUpsPanel({ overdue, comingUp }: Props) {
                       <Icon aria-hidden="true" className="size-4" />
                       <span className="sr-only">{TYPE_NAMES[item.type]}</span>
                     </span>
-                    <span className="truncate font-medium" title={item.description}>
-                      {item.description}
-                    </span>
+                    {/* Long text wraps onto a second line, as in mockup C. */}
+                    <span className="font-medium break-words">{item.description}</span>
                     <Link
                       to={`/${item.record.kind === 'deal' ? 'deals' : 'contacts'}/${item.record.id}`}
-                      className="truncate text-[13px] font-medium text-cerulean-ink hover:underline"
+                      className="text-[13px] font-medium break-words text-cerulean-ink hover:underline"
                     >
                       {item.record.name}
                     </Link>
