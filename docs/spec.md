@@ -1,6 +1,6 @@
 # Spec: the Accountable MVP
 
-This spec turns `docs/intent.md` into requirements and a design that the build can follow. The stack is in `docs/TECH_STACK.md` and the look follows the brand skill (`.claude/skills/brand/SKILL.md`). The mockups in `docs/mockups/` will settle the exact look of the dashboard and pipeline.
+This spec turns `docs/intent.md` into requirements and a design that the build can follow. The stack is in `docs/TECH_STACK.md` and the look follows the brand skill (`.claude/skills/brand/SKILL.md`). The dashboard and pipeline follow mockup C in `docs/mockups/`, as described under "Chosen mockup".
 
 ## Concerns
 
@@ -121,7 +121,7 @@ The mockups decide the arrangement and how each figure is drawn.
 ### Pipeline
 
 1. Six columns, one per stage, in order. Each column header shows the stage, the number of deals, their total value and their expected revenue, and an "Add deal" button that opens the deal form at that stage.
-2. Above the board: the total value and expected revenue of all open deals.
+2. Above the board: the total value and expected revenue of all open deals, and how many of them are late.
 3. Won and Lost show only deals closed in the last 90 days, and their headers say so. Their totals count the deals shown.
 4. A card shows the deal's name, organization, value, close date and main contact, and a "Late" badge when late. Clicking a card opens the deal.
 5. Dragging a card to another column changes its stage, with all the rules under Deals. Dragging within a column changes its place. A card can be dropped anywhere in a column and stays exactly there after a refresh.
@@ -222,12 +222,36 @@ Lists take `q`, `sort`, `order`, `page` and `page_size` (default 25, at most 100
 
 The app is designed for a 1440 x 900 window and works down to 1280 x 800. It is light mode only.
 
-- **Frame:** a sidebar on the left with "Accountable" and the five links, the current one shown as a filled pill. Each page has a header with its title and one main button, such as "New deal", then its content in panels.
+- **Frame:** a white sidebar panel on the left, floating 16 px in from the window's edges, with "Accountable" and the five links. The current link is a Midnight pill with white text and a Sea Green icon. Each page has a header with its title and one main button, such as "New deal", then its content in panels.
 - **Table pages:** one panel with the search box and filters above the table, and the paging below it.
 - **Record pages:** a header with the name, a badge (status or stage), the key facts and Edit and Delete buttons. Below it, a details panel and the related tables or timeline.
 - **Forms:** open in a dialog. Save and Cancel are at the bottom, and Ctrl+Enter (Cmd+Enter on a Mac) saves. The organization and main contact fields search as you type.
 - **Timeline entries:** an icon for the type (note, call, email or stage change), the description, the date and time, the follow-up date with its Done checkbox, and Edit and Delete on activities.
-- **Dashboard and pipeline:** as in the Requirements, laid out by the chosen mockup.
+- **Dashboard and pipeline:** as in the Requirements, laid out as in mockup C below.
+
+### Chosen mockup
+
+Mockup C, "Midnight hero", was chosen on Nov 29, 2026: `docs/mockups/mockup-c-midnight-hero.html`, with its screenshot `mockup-c-midnight-hero.png` beside it. The dashboard and pipeline follow its layout and look, and the other screens use the same frame, panels and type. Its names and figures are mockup data, not the sample data.
+
+**Dashboard**, from top to bottom:
+
+1. The page header, with the date in Instrument Serif beside the title and "New deal" on the right.
+2. **A Midnight hero panel**, the one bold element on the page. On the left: revenue won this month as a large figure, its change from last month in Sea Green with the number of deals won, and three smaller figures for open pipeline, expected revenue and win rate. On the right: the revenue won by month line chart.
+3. **A row of three panels:**
+   - **Open pipeline:** a stage bar, then a small table of each open stage's deals, value and expected revenue, with an "All open" total.
+   - **Sales funnel:** five stepped columns from New to Won, each topped with its value, with each stage's share of the stage before underneath.
+   - **Deals won and lost:** paired bars for each month.
+4. **A row of two panels:**
+   - **Follow-ups:** a short table in two groups, Overdue and Coming up. Each row has its Done checkbox, type, description, linked record and due date.
+   - **Recent activity.**
+
+**Pipeline:**
+
+- **A Midnight summary bar** with the open pipeline, expected revenue, the number of late deals and the "New deal" button.
+- **Six columns** below it. Each is a panel tinted in its stage's light color, holding:
+  - the stage name and count, the total value, and the expected revenue (or "Closed in the last 90 days");
+  - an "Add deal" button;
+  - the white cards.
 
 ### Visual design
 
@@ -241,7 +265,7 @@ The brand skill comes first. These tokens put it into practice.
 | Panel | `#FFFFFF` | Panels, cards, dialogs |
 | Ink | `#073B4C` Midnight | Main text (12.1:1 on white) |
 | Ink muted | `#4C727E` | Secondary text and labels (4.7:1 on the page background) |
-| Ink on dark | `#CDD8DB` Sea Mist | Text on Midnight, such as a dark sidebar (8.3:1) |
+| Ink on dark | `#CDD8DB` Sea Mist | Text on Midnight, such as the hero panel and the pipeline's summary bar (8.3:1). On Midnight, the main figures are white (12.1:1), secondary text is Lost grey (5.4:1) and Sea Green can be text (6.4:1). |
 | Sea Green | `#06D6A0` | Primary buttons and accents, with Midnight text |
 | Marigold | `#FFC145` | Fills, with Midnight text |
 | Coral | `#F78C6B` | Fills, with Midnight text |
@@ -258,8 +282,11 @@ Darker shades for text in a brand color, or for white text on a brand color. Eac
 | Coral | `#A15B46` | `#FDE8E1` |
 | Cerulean | `#0F7799` | `#CFE8F0` |
 | Raspberry | `#C43A5B` | `#FCDAE2` |
+| Midnight (Won) | `#073B4C` | `#DAE2E4` |
+| Lost grey | `#4C727E` (Ink muted) | `#E6EBED` |
 
-- **Stages:** New Sea Green, Qualified Marigold, Proposal Coral, Negotiation Cerulean, Won Midnight, Lost grey (concern 2). Won and Lost use the same colors in every chart.
+- **Text on a tint is Midnight.** Ink muted drops below 4.5:1 on the darker tints, such as Cerulean's, so it isn't used there.
+- **Stages:** New Sea Green, Qualified Marigold, Proposal Coral, Negotiation Cerulean, Won Midnight, Lost grey (concern 2). Won and Lost use the same colors in every chart, except on the Midnight hero, where Midnight can't show: there the revenue line is Sea Mist, and this month's point and value are Sea Green. Marigold and Coral are hard to tell apart for some readers, so a stage color always has its stage name next to it.
 - **Contact status:** Lead Marigold tint, Qualified Cerulean tint, Customer Sea Green tint, each with Midnight text.
 - **Badges:** a light tint with Midnight text and a small dot of the full color. "Late" and "Overdue" use the Raspberry tint.
 - **Buttons:** main buttons are Sea Green with Midnight text. Other buttons have a light Sea Mist fill with Midnight text. Delete uses the Raspberry text shade with white text.
@@ -274,11 +301,12 @@ Darker shades for text in a brand color, or for white text on a brand color. Eac
 | Body, tables, forms | Instrument Sans | 14 px |
 | Labels and small print | Instrument Sans, medium | 12 px |
 | Money, counts, percentages | JetBrains Mono, tabular figures, right-aligned in tables | Same as the text around it |
+| The hero's main figure | JetBrains Mono, semibold | 64 px |
 | One accent line per screen at most, such as the dashboard's date line | Instrument Serif | 20 px |
 
 **Surfaces and shapes**
 
-- Panels are white with 12 px rounded corners and no outline. Cards have 10 px corners. At most a faint shadow sets them apart from the page.
+- Panels have rounded corners and no outline: 14 px for panels and pipeline columns, 16 px for the sidebar and the pipeline's summary bar, 18 px for the hero and 10 px for cards. At most a faint shadow sets them apart from the page.
 - No border on one edge, no line across the top of the page and no gradient fills. A late card shows its badge rather than a colored edge. The current sidebar link is a filled pill rather than an edge bar.
 - Table rows have no lines between them. Rows are spaced, alternate rows are lightly shaded, and the row under the pointer is tinted.
 - Inputs have a light outline all round so they are easy to spot.
