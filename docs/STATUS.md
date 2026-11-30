@@ -122,14 +122,15 @@ Two differences are on purpose. The sidebar stays in view as the page scrolls, s
 
 - `.github/workflows/ci.yml`, as set out under CI in `docs/spec.md`. It uses actions/checkout, actions/setup-node and actions/upload-artifact v7, and astral-sh/setup-uv v10.4.0, its latest release, by full version because it has no major version tags past v7. gitleaks 8.30.1 is checked against the SHA-256 from its release page.
 - `playwright.config.ts` adds Playwright's HTML report, in `tmp/playwright-report/`, when `CI` is set. Runs on your own computer are unchanged.
-- Not run on GitHub yet, because `origin` is the course's repo. Tested here instead:
+- Tested on this computer before the first push:
   - The workflow parses as YAML, with the trigger, permissions and steps as intended.
   - The gitleaks step's own text, run with `bash -e` as GitHub runs it: with the right checksum it unpacked gitleaks, and with a wrong one it stopped with exit 1 before unpacking anything.
   - In a fresh clone with every branch, the secrets step passed in 5 seconds before anything was installed. With a made-up GitHub token committed and removed again on another branch, it failed.
   - gitleaks skips `.venv/lib/python3.12/site-packages` and `node_modules`, where the packages are on the runner, and still found the same token in an ordinary file.
   - In that clone with `CI=true`: `npm ci` (lefthook set up no git hook, as intended under CI), `uv sync --locked`, then `npm run check` passed: 196 pytest tests at 98.45% coverage, 136 Vitest tests and 61 Playwright tests in 9.1 minutes. It wrote the HTML report.
   - With one end-to-end test broken on purpose, the report held the failed test's screenshot, trace and error context, 2.5 MB in all.
-- Not tested: a run on GitHub's own Ubuntu runner and its Chrome, and actionlint, which this session wasn't allowed to download. The first push to a GitHub repo of your own will show that.
+- Run on GitHub: the push of branch `harness-2` to the fork, `riyalrj/accountable`, passed in about 4.5 minutes on GitHub's Ubuntu runner and its Chrome. gitleaks found no secrets in 97 commits or in the files, and `npm run check` passed: 196 pytest tests at 98.45% coverage, 136 Vitest tests and 61 Playwright tests in 3.2 minutes. Nothing failed, so there was no Playwright report to upload (https://github.com/riyalrj/accountable/actions/runs/46432847151).
+- Not tested: actionlint, which this session wasn't allowed to download.
 
 ## Improve step added (branch `harness`)
 
