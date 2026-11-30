@@ -152,6 +152,8 @@ The mockups decide the arrangement and how each figure is drawn.
 ### Running it
 
 1. `npm run dev` is the one command. On the first run it installs whatever is missing (the npm packages, and the Python packages through uv), then starts the backend and frontend and prints the address to open in Chrome. It needs Node.js 24 or later, uv and Google Chrome already installed.
+   - It builds the frontend each time it starts and serves that production build, so a full browser refresh meets the one-second target in Speed. Vite's dev server loads each module separately and runs React's development build, which made a refresh take 1 to 2.5 seconds with the speed test data.
+   - `npm run dev -- --hot` serves the frontend from Vite's dev server instead, so frontend changes show as they're saved. It's for changing the code, and a refresh is slower there.
 2. `docs/STATUS.md` documents the command once the app is built.
 
 ### Not in the MVP
@@ -164,7 +166,7 @@ As listed in `docs/intent.md`: sign-in and several users, dark mode, phone layou
 
 - **Backend** (`backend/`): a FastAPI app that serves JSON under `/api`. SQLAlchemy Core defines the tables and builds every query. The database is a SQLite file at `backend/data/accountable.db`, which git ignores. The `ACCOUNTABLE_DB` environment variable can point it at another file, which is how the tests get their own. Foreign keys are switched on for every connection (`PRAGMA foreign_keys = ON`), so deletes cascade as the table below says.
 - **Business rules** live in one backend module and nowhere else: stage defaults, close dates, contact status on a win, stage-change entries, main-contact checks and positions. The frontend shows what the backend returns, including the late and overdue flags. Today's date comes from one function that tests can set.
-- **Frontend** (`frontend/`): React, Vite and TypeScript. In development Vite serves the app on port 5173 and passes `/api` to the backend on port 8000. The tests use other ports and their own database, so they can run while the app is running.
+- **Frontend** (`frontend/`): React, Vite and TypeScript. `npm run dev` serves a production build of the app with `vite preview` on port 5173, which passes `/api` to the backend on port 8000. With `--hot`, Vite's dev server takes its place on the same port. The tests use other ports and their own database, so they can run while the app is running.
 - **Libraries**, all widely used:
 
 | Job | Library |

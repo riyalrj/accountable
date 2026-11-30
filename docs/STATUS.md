@@ -1,12 +1,13 @@
 # Status
 
-The MVP is built, following `docs/plan.md`. All nine phases are done except the hands-on walk-through, which is for a person to do (see Next). `npm test` passed in full twice in a row on the final code.
+The MVP is built, following `docs/plan.md`. All nine phases are done except the hands-on walk-through, which is for a person to do (see Next). `npm test` passed in full twice in a row on the final code, and again after the fixes from the review.
 
 ## Running it
 
 Install Node.js 24 or later, uv and Google Chrome. The first run needs the internet once, to fetch the npm packages, the Python packages and Python 3.12.
 
-- `npm run dev` installs whatever is missing, starts the backend and frontend, and prints the address to open in Chrome. Ctrl+C stops both.
+- `npm run dev` installs whatever is missing, builds the frontend, starts the backend and frontend, and prints the address to open in Chrome. Ctrl+C stops both. It serves a production build of the frontend, so frontend changes show after a restart.
+- `npm run dev -- --hot` serves the frontend from Vite's dev server instead, so frontend changes show as you save them. Use it while changing the code. A full refresh is slower there, 1 to 2.5 seconds with a few thousand records.
 - `npm run seed` resets the data to the sample data after you type `yes`. `npm run seed -- --yes` skips the question.
 - `npm test` runs pytest, then the type check and Vitest, then Playwright, and fails if any of them fails. The tests use their own database and ports, so they can run while `npm run dev` is running. A full run takes about 10 minutes. `AGENTS.md` lists the script for each suite.
 
@@ -21,15 +22,16 @@ Install Node.js 24 or later, uv and Google Chrome. The first run needs the inter
 - Phase 7: the pipeline, with mouse and keyboard moves through dnd-kit, instant totals and a rollback when a save fails. dnd-kit's own keyboard sensor works, aimed by `keyboard.ts`, so the fallback keyboard mode wasn't needed.
 - Phase 8: the dashboard, laid out as in mockup C.
 - Phase 9: axe finds nothing on any page, form or dialog. No page asks for anything outside 127.0.0.1 and all three fonts load. Every screen was checked by eye at 1440 x 900 and 1280 x 800 against mockup C, with no console errors.
-- Tests: 195 pytest tests, 75 Vitest tests and 58 Playwright tests, covering every item in the plan's Proof section. A planted failing pytest test, type error, Vitest test and Playwright test each made `npm test` exit with an error.
+- Tests: 196 pytest tests, 80 Vitest tests and 61 Playwright tests, covering every item in the plan's Proof section. A planted failing pytest test, type error, Vitest test and Playwright test each made `npm test` exit with an error.
 
 ## Differences from the plan
 
+- `npm run dev` serves a production build of the frontend rather than Vite's dev server (see "Fixed after the review"). The end-to-end tests still use the dev server, where React's development warnings count as console errors, plus a production build on port 5181 for `speed.spec.ts`.
 - Vite 8 refuses to start a second dev server for the same project, so the end-to-end tests start theirs with `--bypass-lock`.
 - `GET /api/meta` also returns a new deal's defaults, so the deal form keeps no copy of the 30-day rule. The spec's API table says so.
 - After a drop, the board is redrawn in the drop handler rather than in `onMutate`. A move queued behind another one would otherwise wait for it before showing.
 - Below 1400 px wide, the dashboard puts Open pipeline and Sales funnel side by side, with Deals won and lost underneath at full width. At 1280 px, three panels in a row were too narrow for the pipeline table and the funnel labels.
-- `speed.spec.ts` times each page from the click that opens it in the app to its data on screen, measured inside the browser. With the speed test data, the medians were: dashboard 554 ms, pipeline 345 ms, the other pages 56 to 224 ms. A search updates within 0.2 s of the pause.
+- `speed.spec.ts` times the production build, measured inside the browser, with the speed test data. From the click that opens a page in the app to its data on screen, the medians were: dashboard 534 ms, deals 131 ms, the other pages 30 to 90 ms. A full refresh: dashboard 322 ms, pipeline 239 ms, deals 134 ms. A search updates within 0.1 s of the pause. Free memory was low during that run, so these are on the slow side.
 - Starlette warns that its test client wants `httpx2` rather than `httpx`. The tests still pass. Swapping the dev dependency would silence it.
 
 ## Fixed after the full test runs
@@ -38,6 +40,14 @@ Install Node.js 24 or later, uv and Google Chrome. The first run needs the inter
 - The organization and main contact fields no longer empty and refill their list while you type.
 - The Done checkboxes are now native checkboxes styled to match, which halved the dashboard's time with the speed test data.
 - A `test.only` left in a test now fails `npm test`. Before, Playwright allowed it unless `CI` was set, so one stray `test.only` ran that test alone and the run passed, and Vitest did the same within a file. `forbidOnly` in `playwright.config.ts` and `allowOnly` in `frontend/vite.config.ts` now block it.
+
+## Fixed after the review
+
+- **A full browser refresh now meets criterion 9.** Measured with the speed test data, a refresh on Vite's dev server spent 360 to 530 ms loading about 105 separate modules before the app asked for its data, then up to 620 ms drawing with React's development build. The API answered in 20 to 80 ms either way. `npm run dev` now builds the frontend and serves the build with `vite preview`, where a refresh loads under 10 files. `npm run dev -- --hot` keeps the dev server for changing the code. Building adds about 5 to 10 seconds to each start.
+- **Deleting the only row on the last page no longer leaves an empty page** that said "No contacts yet." above "51-50 of 50". The table moves back to the new last page and replaces the history entry, so Back doesn't return to the empty page (`usePageInRange` in `lib/useTableParams.ts`).
+- **A contact's page has a "New deal" button**, as the spec asks of every table on a record page. The form starts at the contact's organization, with them as the main contact. A contact with no organization gets no button, since a deal's main contact has to work at its organization.
+- **`PATCH /api/deals/{id}` with `probability: null` returns a 422** with "Enter a probability from 0 to 100", rather than a 500 from the database's NOT NULL check. The form never sent it, so only the API was affected.
+
 ## Matched to mockup C
 
 Compared with Playwright at 1440 x 900, by measuring the same elements in the mockup's HTML and in the app. The screenshots are in `tmp/compare/`. No page overflows at 1440 or 1280, the console shows no errors, and `npm test` passed after these changes.
@@ -55,11 +65,9 @@ Two differences are on purpose. The sidebar stays in view as the page scrolls, s
 
 ## Known issues
 
-- **A full browser refresh takes 1.5 to 2.5 seconds** on the development server with the speed test data, which misses criterion 9 for that case. Opening pages within the app is well under a second. Most of the refresh goes on Vite serving about 105 separate modules. Serving a production build from `npm run dev` would fix it, but that changes how the one command works, so it's your call.
 - **Some brand colors are light for charts.** Sea Green, Marigold, Coral and the Lost grey are under 3:1 against white as chart marks. Following the spec, every stage color has its name beside it, the won and lost chart has a legend and tooltips, and every chart has a text summary.
 - If `npm run dev` is killed outright rather than stopped with Ctrl+C (by the system, say), the backend and frontend keep running. Starting it again then says which port is in use.
 
 ## Next
 
 - The manual walk-through in `docs/plan.md` (criterion 10): use the app end to end in Chrome with the console open, and note anything that looks off here.
-- Decide on the full-refresh speed above.
