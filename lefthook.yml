@@ -1,0 +1,36 @@
+# Git hooks. npm install sets them up, and "npx lefthook install" sets them up again if they go missing.
+#
+# Before each commit: format the staged files and stage the result, then lint the staged files, run the type
+# checks and look for secrets in the staged changes. It stops at the first that fails, and then the commit
+# doesn't happen. The tests are left out so that it stays quick: npm run check runs them.
+
+glob_matcher: doublestar # ** matches any number of folders, as in .gitignore
+
+pre-commit:
+  piped: true # one job at a time, in this order, stopping at the first that fails
+  jobs:
+    - name: format
+      run: npx prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+
+    - name: format python
+      glob: '**/*.py'
+      # ruff check --select I sorts the imports, as npm run format does.
+      run: uv run ruff format --force-exclude {staged_files} && uv run ruff check --select I --fix --force-exclude {staged_files}
+      stage_fixed: true
+
+    # Lint rules look at one file at a time, so linting the staged files finds everything the commit adds.
+    - name: lint
+      glob: '**/*.{js,mjs,ts,tsx}'
+      run: npx eslint --max-warnings 0 --no-warn-ignored {staged_files}
+
+    - name: lint python
+      glob: '**/*.py'
+      run: uv run ruff check --force-exclude {staged_files}
+
+    # A change in one file can break the types in another, so this checks the whole project.
+    - name: types
+      run: npm run check:types
+
+    - name: secrets
+      run: node scripts/check-secrets.mjs --staged

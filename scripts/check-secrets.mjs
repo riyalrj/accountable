@@ -1,6 +1,7 @@
 // npm run check:secrets: looks for secrets with gitleaks, in every commit on every branch and in
-// the files on disk. .gitleaks.toml lets .env through, where your own keys go, on the grounds that
-// git ignores it, so this also fails if git doesn't ignore .env or has ever stored it.
+// the files on disk. With --staged, as the pre-commit hook runs it, it looks at the staged changes
+// instead. .gitleaks.toml lets .env through, where your own keys go, on the grounds that git ignores
+// it, so this also fails if git doesn't ignore .env, or has it staged, or has ever stored it.
 
 import { spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
@@ -32,7 +33,9 @@ function checkGitleaksIsInstalled() {
 }
 
 function checkEnvStaysOutOfGit() {
-  if (existsSync(join(ROOT, '.env')) && !git('check-ignore', '--quiet', '.env').ok) {
+  // --no-index reads .gitignore alone. Without it, a staged .env counts as not ignored, and the next check
+  // gives the right advice for that.
+  if (existsSync(join(ROOT, '.env')) && !git('check-ignore', '--quiet', '--no-index', '.env').ok) {
     fail('git does not ignore .env, so the keys in it could be committed. Put .env back in .gitignore.')
   }
   if (git('ls-files', '--error-unmatch', '.env').ok) {
@@ -54,5 +57,9 @@ function scan(what, args) {
 
 checkGitleaksIsInstalled()
 checkEnvStaysOutOfGit()
-scan('every commit on every branch', ['git', '--log-opts=--all'])
-scan('the files on disk', ['dir', '.'])
+if (process.argv.includes('--staged')) {
+  scan('the staged changes', ['git', '--pre-commit', '--staged'])
+} else {
+  scan('every commit on every branch', ['git', '--log-opts=--all'])
+  scan('the files on disk', ['dir', '.'])
+}

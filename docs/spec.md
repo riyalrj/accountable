@@ -388,3 +388,10 @@ The speed test data (see Speed) is generated the same way, but larger. Only the 
 Course material in `course/` and `community_contributions/` is left out of formatting and lint, so updates from the course merge cleanly.
 
 TypeScript 7 runs `tsc`. It has no JavaScript API yet, so the `typescript` package name points to TypeScript 6's compatibility package, which typescript-eslint uses, as Microsoft recommends. ESLint stays on version 9 because eslint-plugin-jsx-a11y doesn't support 10.
+
+### Hooks
+
+- **Before each commit**, a git hook run by lefthook (`lefthook.yml`, set up by `npm install`) formats the staged files with Prettier and ruff and stages the result. Then it lints the staged files with ESLint and ruff check, runs `tsc` and ty over the whole project, and runs gitleaks over the staged changes, failing too if `.env` is staged. It stops at the first that fails. It leaves out the tests, and takes about 20 to 30 seconds.
+- **Claude Code** has two hooks, set in `.claude/settings.json` with their scripts in `.claude/hooks/`:
+  - When Claude finishes a turn, `npm run check:quick` runs. If it fails, Claude carries on with the end of the output, to fix it. That happens once in a row: the next time Claude finishes, it stops whatever the result. If no file has changed since the last run that passed, the checks don't run again.
+  - Claude can't change `.env`. Edit and Write are blocked on any file named `.env`, and so is any Bash or PowerShell command that names `.env`, whatever it does with it.

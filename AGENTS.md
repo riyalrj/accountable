@@ -34,3 +34,8 @@ Run `npm run check` before you call a piece of work finished, and don't call it 
 `npm run check:quick` runs the same without the end-to-end tests. A full `npm run check` takes about 10 minutes, most of it Playwright. While you work, run one step or suite with its own script, or one spec with `npm run test:e2e -- e2e/deals.spec.ts`, then run `npm run check` at the end. The tests use their own database and ports, so they never touch your data and can run while `npm run dev` is running. A `test.only` left in a Vitest or Playwright test fails the run.
 
 Don't loosen a rule, a coverage minimum or the gitleaks allowlist to get a check to pass. Fix what it found, or ask first.
+
+## Hooks
+
+- `git commit` runs a pre-commit hook (lefthook, `lefthook.yml`) that formats the staged files, then runs lint, types and gitleaks on what's being committed. `npm install` sets it up. Don't skip it with `--no-verify`.
+- Claude Code's hooks are in `.claude/settings.json`. When Claude finishes a turn, `npm run check:quick` runs, and if it fails, Claude gets the output to fix. That happens once, so after fixing, run `npm run check:quick` yourself to see it pass. Any change to `.env` is blocked, including any shell command that names it. Ask the user to make that change.

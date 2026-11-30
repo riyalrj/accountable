@@ -107,8 +107,9 @@ test('a card dropped between two cards, then higher and lower in its own column,
   const deal = before.columns.find((c) => c.stage === 'new')!.deals[0]
   await page.goto('/pipeline')
 
-  // Between the first and second Negotiation cards.
+  // Between the first and second Negotiation cards. namesIn reads the page as it is, so wait for the cards.
   const negotiation = column(page, 'Negotiation').getByRole('button')
+  await expect(negotiation).toHaveCount(before.columns.find((c) => c.stage === 'negotiation')!.deals.length)
   const [first, second] = await namesIn(page, 'Negotiation')
   await drag(page, cardOf(page, deal.name), await aboveCard(negotiation.nth(1)))
   await expect.poll(async () => (await namesIn(page, 'Negotiation')).slice(0, 3)).toEqual([first, deal.name, second])

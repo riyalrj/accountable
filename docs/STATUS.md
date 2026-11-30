@@ -11,6 +11,7 @@ Install Node.js 24 or later, uv and Google Chrome. The first run needs the inter
 - `npm run seed` resets the data to the sample data after you type `yes`. `npm run seed -- --yes` skips the question.
 - `npm test` runs pytest, then the type check and Vitest, then Playwright, and fails if any of them fails. The tests use their own database and ports, so they can run while `npm run dev` is running. A full run takes about 10 minutes. `AGENTS.md` lists the script for each suite.
 - `npm run check` runs the formatting, lint, type and secrets checks, then `npm test` with at least 80% unit test coverage, and stops at the first that fails. `npm run check:quick` leaves out the end-to-end tests, and `npm run format` fixes the formatting. The secrets check needs gitleaks: `winget install -e --id Gitleaks.Gitleaks` on Windows or `brew install gitleaks` on a Mac.
+- `git commit` runs the pre-commit hook in `lefthook.yml`, which takes about 20 to 30 seconds. `npm install` sets it up, and `npx lefthook install` sets it up again if it goes missing.
 
 ## Done
 
@@ -96,3 +97,23 @@ Two differences are on purpose. The sidebar stays in view as the page scrolls, s
 - With every file running at once and coverage on, a page test takes about three times as long as it does alone. Vitest allows 15 s a test and Testing Library waits up to 5 s for something to appear, against the defaults of 5 s and 1 s, which a delete test outlasted once. The search test waits for the whole word to be searched for, because a pause in the typing can search for part of it first. That failure was reproduced, and the fixed test passes against it.
 - `npm run check` passed in full: 196 pytest tests at 98% coverage, 136 Vitest tests, 61 Playwright tests, and no secrets in 212 commits or on disk.
 - pytest warns that Starlette's test client wants `httpx2` rather than `httpx`. It's a warning from the libraries, and the tests pass.
+
+## Hooks added (branch `harness`)
+
+- The pre-commit hook and the two Claude Code hooks, as set out under Hooks in `docs/spec.md` and in `AGENTS.md`. lefthook 2.2.4 is a dev dependency, and its install step sets up the git hook on `npm install`. `scripts/check-secrets.mjs --staged` scans the staged changes for the pre-commit hook.
+- Fixed: the pipeline test "a card dropped between two cards..." read the Negotiation column's names before the board had loaded, so on a slow run it expected `undefined` either side of the dropped card. It failed once in a full run where a full refresh of `/` took 766 ms against the usual 300 ms. Delaying the pipeline API by 1.5 s made it fail the same way every time. It now waits for the column to show all its cards first, and passes with the delay.
+- Fixed: with `.env` staged, the secrets check said git doesn't ignore `.env`, because `git check-ignore` counts a tracked file as not ignored. It now reads `.gitignore` alone (`--no-index`), so a staged `.env` gets the advice to run `git rm --cached .env`.
+- Pre-commit hook, tested with test files staged and then removed:
+  - A badly formatted TypeScript file and Python file with imports out of order were formatted and staged again, and an unstaged change to the same file was left as it was. All six jobs passed in 27 seconds.
+  - Through a real `git commit`, each of these stopped the commit at its own job, and no commit was made: a TypeScript function and a Python function with a complexity of 16, a TypeScript type error, a ty type error, and a made-up GitHub token.
+  - Badly formatted files with lint errors in `community_contributions/` passed and weren't changed.
+  - In a throwaway clone with a dummy `.env`: a key in the ignored `.env` passed, a force-staged `.env` failed, and so did a `.env` missing from `.gitignore`.
+- The `.env` hook, tested by feeding it the JSON Claude Code sends: 30 tool calls, all as expected. It blocks `.env` in any folder, `.ENV`, `.env.`, `.env:stream`, and shell commands that write, copy, delete or read `.env`. It lets through `.env.example`, `.envrc`, `process.env` and `$env:PATH`. Input that isn't JSON makes it exit 1, which `onFailure: "block"` turns into a block. Then live in a Claude Code session: a Bash and a PowerShell command writing a dummy `tmp/hooktest/.env` were blocked by the hook, and so was a Write to `tmp/hooktest/.env.`, while `tmp/hooktest/.env.example` was written. The existing `Read(./.env)` deny rule already stops Edit and Write on `.env` and `.ENV` before the hook runs, so the hook adds the shell commands and the other spellings.
+- The Stop hook, tested by feeding it the JSON Claude Code sends:
+  - With `stop_hook_active` true, it exits at once without running anything.
+  - With a badly formatted file, it blocked in 11 seconds with Prettier's output.
+  - With clean files, `npm run check:quick` passed in 4.4 minutes. Run again on the same files, it took half a second.
+  - After a change to one file, it ran the checks again.
+  - Then live in a Claude Code session, with a badly formatted file planted: when Claude finished its turn, the hook blocked, and Claude carried on with Prettier's output. Claude deleted the file, and `npm run check:quick` passed.
+- `npm run check` passed in full afterwards: 196 pytest tests at 98% coverage, 136 Vitest tests, 61 Playwright tests, and no secrets in 213 commits or on disk.
+- Not tested: a link to `.env` under another name, because Windows won't create links without Developer Mode. A program that writes `.env` without naming it on the command line, a script file say, isn't caught, because the hook sees only the tool call.
