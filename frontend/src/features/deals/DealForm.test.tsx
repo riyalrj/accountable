@@ -6,7 +6,15 @@ import { DealForm } from './DealForm'
 
 const organizations = [
   { id: 1, name: 'Halden Foods', website: null, industry: null, contact_count: 2, open_deal_count: 0, open_value: 0 },
-  { id: 2, name: 'Orrin Analytics', website: null, industry: null, contact_count: 1, open_deal_count: 0, open_value: 0 },
+  {
+    id: 2,
+    name: 'Orrin Analytics',
+    website: null,
+    industry: null,
+    contact_count: 1,
+    open_deal_count: 0,
+    open_value: 0,
+  },
 ]
 
 const contact = (id: number, name: string, organizationId: number) => ({
@@ -53,7 +61,13 @@ describe('DealForm', () => {
     await waitFor(() => expect(mainContact).toBeEnabled())
     await user.click(mainContact)
     const list = await screen.findByRole('listbox', { name: /Main contact/ })
-    await waitFor(() => expect(within(list).getAllByRole('option').map((o) => o.textContent)).toEqual(['Maya Chen', 'Ben Achterberg']))
+    await waitFor(() =>
+      expect(
+        within(list)
+          .getAllByRole('option')
+          .map((o) => o.textContent),
+      ).toEqual(['Maya Chen', 'Ben Achterberg']),
+    )
     expect(within(list).queryByRole('option', { name: 'Priya Natarajan' })).not.toBeInTheDocument()
 
     const contactCalls = calls.filter((call) => call.path === '/api/contacts')

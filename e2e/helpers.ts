@@ -2,9 +2,21 @@ import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 type Ref = { id: number; name: string }
 type Contact = Ref & { status: string; organization: Ref | null }
-type Deal = Ref & { stage: string; value: number; probability: number; contact: Ref | null; organization: Ref; late: boolean; close_date: string }
+type Deal = Ref & {
+  stage: string
+  value: number
+  probability: number
+  contact: Ref | null
+  organization: Ref
+  late: boolean
+  close_date: string
+}
 
-export async function getJson<T>(api: APIRequestContext, path: string, params: Record<string, string | number | boolean> = {}): Promise<T> {
+export async function getJson<T>(
+  api: APIRequestContext,
+  path: string,
+  params: Record<string, string | number | boolean> = {},
+): Promise<T> {
   const response = await api.get(path, { params })
   if (!response.ok()) throw new Error(`${path} answered ${response.status()}`)
   return response.json() as Promise<T>
@@ -14,7 +26,10 @@ export async function allContacts(api: APIRequestContext): Promise<Contact[]> {
   return (await getJson<{ items: Contact[] }>(api, '/api/contacts', { page_size: 100 })).items
 }
 
-export async function allDeals(api: APIRequestContext, params: Record<string, string | number | boolean> = {}): Promise<Deal[]> {
+export async function allDeals(
+  api: APIRequestContext,
+  params: Record<string, string | number | boolean> = {},
+): Promise<Deal[]> {
   return (await getJson<{ items: Deal[] }>(api, '/api/deals', { page_size: 100, ...params })).items
 }
 

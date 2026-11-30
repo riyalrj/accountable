@@ -24,8 +24,8 @@ def on_board(today):
     )
 
 
-@router.get("/pipeline")
-def pipeline(connection: Conn) -> Pipeline:
+@router.get("/pipeline", response_model=Pipeline)
+def pipeline(connection: Conn) -> dict[str, Any]:
     today = clock.today()
     shown = on_board(today)
 
@@ -81,7 +81,7 @@ def pipeline(connection: Conn) -> Pipeline:
             }
         )
 
-    columns = []
+    columns: list[dict[str, Any]] = []
     for stage in rules.STAGES:
         total = totals.get(stage.key)
         columns.append(

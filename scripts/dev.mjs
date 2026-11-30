@@ -33,11 +33,15 @@ function run(command, label) {
 function checkTools() {
   const major = Number(process.versions.node.split('.')[0])
   if (major < 24) {
-    fail(`Accountable needs Node.js 24 or later, and this is Node.js ${process.versions.node}. Install the current LTS from https://nodejs.org and try again.`)
+    fail(
+      `Accountable needs Node.js 24 or later, and this is Node.js ${process.versions.node}. Install the current LTS from https://nodejs.org and try again.`,
+    )
   }
   const uv = spawnSync('uv --version', { shell: true, stdio: 'ignore' })
   if (uv.status !== 0) {
-    fail('Accountable needs uv to run its Python backend. Install it from https://docs.astral.sh/uv/getting-started/installation/ and try again.')
+    fail(
+      'Accountable needs uv to run its Python backend. Install it from https://docs.astral.sh/uv/getting-started/installation/ and try again.',
+    )
   }
 }
 
@@ -52,12 +56,17 @@ function portIsFree(port) {
 
 async function checkPorts() {
   const taken = []
-  for (const [port, what] of [[API_PORT, 'the backend'], [WEB_PORT, 'the frontend']]) {
+  for (const [port, what] of [
+    [API_PORT, 'the backend'],
+    [WEB_PORT, 'the frontend'],
+  ]) {
     if (!(await portIsFree(port))) taken.push(`port ${port} (${what})`)
   }
   if (taken.length) {
     const list = taken.join(' and ')
-    fail(`${list[0].toUpperCase()}${list.slice(1)} ${taken.length > 1 ? 'are' : 'is'} already in use. Is Accountable already running in another window? Stop it, or close whatever is using the port, and try again.`)
+    fail(
+      `${list[0].toUpperCase()}${list.slice(1)} ${taken.length > 1 ? 'are' : 'is'} already in use. Is Accountable already running in another window? Stop it, or close whatever is using the port, and try again.`,
+    )
   }
 }
 
@@ -152,7 +161,10 @@ async function main() {
   process.on('SIGTERM', () => stopAll(0))
   process.on('SIGHUP', () => stopAll(0))
 
-  start('api', `uv run uvicorn accountable.main:app --host ${HOST} --port ${API_PORT} --reload --reload-dir backend/accountable`)
+  start(
+    'api',
+    `uv run uvicorn accountable.main:app --host ${HOST} --port ${API_PORT} --reload --reload-dir backend/accountable`,
+  )
   start('web', HOT ? 'npm --workspace frontend run dev' : 'npm --workspace frontend run preview')
 
   const [apiUp, webUp] = await Promise.all([
@@ -167,7 +179,10 @@ async function main() {
   }
   console.log(`\nAccountable is running. Open http://localhost:${WEB_PORT} in Google Chrome. Press Ctrl+C to stop.\n`)
   if (HOT) console.log('Frontend changes show as you save them.\n')
-  else console.log('Frontend changes show after you restart. While changing the code, npm run dev -- --hot shows them as you save.\n')
+  else
+    console.log(
+      'Frontend changes show after you restart. While changing the code, npm run dev -- --hot shows them as you save.\n',
+    )
 }
 
 main()

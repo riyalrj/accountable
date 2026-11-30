@@ -31,6 +31,17 @@ function useDebounced<T>(value: T, delay: number): T {
   return debounced
 }
 
+/** What the input shows. It follows the value when that changes from outside, such as a cleared main contact. */
+function useInputText(value: Ref | null) {
+  const [text, setText] = useState(value?.name ?? '')
+  const [shown, setShown] = useState(value)
+  if (shown?.id !== value?.id || shown?.name !== value?.name) {
+    setShown(value)
+    setText(value?.name ?? '')
+  }
+  return [text, setText] as const
+}
+
 export function Combobox({
   label,
   value,
@@ -44,14 +55,9 @@ export function Combobox({
   optional = false,
 }: Props) {
   const id = useId()
-  const [inputValue, setInputValue] = useState(value?.name ?? '')
+  const [inputValue, setInputValue] = useInputText(value)
   const [typed, setTyped] = useState('')
   const term = useDebounced(typed, 150)
-
-  // When the value changes from outside, such as a cleared main contact, the text follows it.
-  useEffect(() => {
-    setInputValue(value?.name ?? '')
-  }, [value?.id, value?.name])
 
   const [isOpenState, setIsOpenState] = useState(false)
   const source = JSON.stringify(['combobox', ...queryKey])
@@ -87,7 +93,7 @@ export function Combobox({
       }
     },
   })
-  const { isOpen, highlightedIndex, getInputProps, getMenuProps, getItemProps, getToggleButtonProps } = combobox
+  const { getInputProps, getToggleButtonProps } = combobox
 
   return (
     <Field label={label} error={error} hint={hint} id={id} optional={optional}>
@@ -125,31 +131,48 @@ export function Combobox({
             <ChevronDown aria-hidden="true" className="size-4" />
           </button>
         </div>
-        <ul
-          {...getMenuProps({ 'aria-label': label })}
-          className={`absolute top-full right-0 left-0 z-[70] mt-1 max-h-60 overflow-y-auto rounded-card bg-panel p-1 shadow-xl ${
-            isOpen && items.length > 0 ? '' : 'hidden'
-          }`}
-        >
-          {isOpen &&
-            items.map((item, index) => (
-              <li
-                key={item.id}
-                {...getItemProps({ item, index })}
-                className={`cursor-pointer rounded-lg px-3 py-2 ${highlightedIndex === index ? 'bg-mist-fill' : ''} ${
-                  value?.id === item.id ? 'font-semibold' : ''
-                }`}
-              >
-                {item.name}
-              </li>
-            ))}
-        </ul>
-        {isOpen && items.length === 0 && (
-          <p className="absolute top-full right-0 left-0 z-[70] mt-1 rounded-card bg-panel px-4 py-3 text-ink-muted shadow-xl">
-            {isFetching ? 'Searching' : 'No matches'}
-          </p>
-        )}
+        <ComboboxMenu combobox={combobox} items={items} label={label} selectedId={value?.id} searching={isFetching} />
       </div>
     </Field>
+  )
+}
+
+type MenuProps = {
+  combobox: ReturnType<typeof useCombobox<Ref>>
+  items: Ref[]
+  label: string
+  selectedId: number | undefined
+  searching: boolean
+}
+
+function ComboboxMenu({ combobox, items, label, selectedId, searching }: MenuProps) {
+  const { isOpen, highlightedIndex, getMenuProps, getItemProps } = combobox
+  return (
+    <>
+      <ul
+        {...getMenuProps({ 'aria-label': label })}
+        className={`absolute top-full right-0 left-0 z-[70] mt-1 max-h-60 overflow-y-auto rounded-card bg-panel p-1 shadow-xl ${
+          isOpen && items.length > 0 ? '' : 'hidden'
+        }`}
+      >
+        {isOpen &&
+          items.map((item, index) => (
+            <li
+              key={item.id}
+              {...getItemProps({ item, index })}
+              className={`cursor-pointer rounded-lg px-3 py-2 ${highlightedIndex === index ? 'bg-mist-fill' : ''} ${
+                selectedId === item.id ? 'font-semibold' : ''
+              }`}
+            >
+              {item.name}
+            </li>
+          ))}
+      </ul>
+      {isOpen && items.length === 0 && (
+        <p className="absolute top-full right-0 left-0 z-[70] mt-1 rounded-card bg-panel px-4 py-3 text-ink-muted shadow-xl">
+          {searching ? 'Searching' : 'No matches'}
+        </p>
+      )}
+    </>
   )
 }

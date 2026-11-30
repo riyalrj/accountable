@@ -53,7 +53,12 @@ describe('FollowUpsPanel', () => {
     renderWithProviders(<FollowUpsPanel overdue={overdue} comingUp={comingUp} />)
     await user.click(screen.getByRole('checkbox', { name: 'Mark done: Walk through the contract changes' }))
     expect(screen.queryByText('Walk through the contract changes')).not.toBeInTheDocument()
-    await waitFor(() => expect(calls.find((c) => c.method === 'PATCH')).toMatchObject({ path: '/api/activities/2', body: { done: true } }))
+    await waitFor(() =>
+      expect(calls.find((c) => c.method === 'PATCH')).toMatchObject({
+        path: '/api/activities/2',
+        body: { done: true },
+      }),
+    )
     expect(within(screen.getByRole('region', { name: 'Coming up' })).getAllByRole('listitem')).toHaveLength(2)
   })
 

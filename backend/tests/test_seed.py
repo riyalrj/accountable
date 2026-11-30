@@ -1,3 +1,4 @@
+import itertools
 from datetime import date, timedelta
 
 import pytest
@@ -32,10 +33,16 @@ def late_count(connection, today: date) -> int:
 
 def snapshot(connection) -> dict:
     return {
-        "organizations": connection.execute(select(organizations.c.name, organizations.c.industry).order_by(organizations.c.id)).all(),
-        "contacts": connection.execute(select(contacts.c.name, contacts.c.email, contacts.c.status).order_by(contacts.c.id)).all(),
+        "organizations": connection.execute(
+            select(organizations.c.name, organizations.c.industry).order_by(organizations.c.id)
+        ).all(),
+        "contacts": connection.execute(
+            select(contacts.c.name, contacts.c.email, contacts.c.status).order_by(contacts.c.id)
+        ).all(),
         "deals": connection.execute(
-            select(deals.c.name, deals.c.stage, deals.c.value, deals.c.probability, deals.c.close_date).order_by(deals.c.id)
+            select(deals.c.name, deals.c.stage, deals.c.value, deals.c.probability, deals.c.close_date).order_by(
+                deals.c.id
+            )
         ).all(),
         "activities": connection.execute(
             select(activities.c.type, activities.c.description, activities.c.follow_up_date).order_by(activities.c.id)
@@ -69,7 +76,10 @@ def test_the_counts_are_within_the_spec(seeded):
     assert 140 <= count(seeded, activities) <= 160
     assert {t for (t,) in seeded.execute(select(activities.c.type).distinct())} == set(rules.ACTIVITY_TYPES)
     assert follow_up_counts(seeded, TODAY) == (5, 6)
-    assert count(seeded, activities, activities.c.follow_up_date > TODAY + timedelta(days=7), activities.c.done.is_(False)) >= 2
+    assert (
+        count(seeded, activities, activities.c.follow_up_date > TODAY + timedelta(days=7), activities.c.done.is_(False))
+        >= 2
+    )
     assert count(seeded, activities, activities.c.follow_up_date.is_not(None), activities.c.done.is_(True)) >= 3
     assert count(seeded, activities, activities.c.contact_id.is_not(None)) > 30
     assert count(seeded, activities, activities.c.deal_id.is_not(None)) > 30
@@ -94,15 +104,21 @@ def test_other_days_give_the_same_late_deals_and_follow_ups(today):
         assert follow_up_counts(connection, today) == (5, 6)
         # Nothing closes, changes stage or happens after today.
         assert count(connection, deals, deals.c.stage.in_(rules.CLOSED_STAGES), deals.c.close_date > today) == 0
-        latest_change = connection.scalar(select(func.max(stage_changes.c.changed_at)))
+        latest_change = connection.execute(select(func.max(stage_changes.c.changed_at))).scalar_one()
         assert latest_change.date() <= today
-        assert connection.scalar(select(func.max(activities.c.occurred_at))).date() <= today
+        assert connection.execute(select(func.max(activities.c.occurred_at))).scalar_one().date() <= today
 
 
 def test_the_records_follow_the_rules(seeded):
-    won_contacts = seeded.execute(
-        select(contacts.c.status).select_from(deals.join(contacts, deals.c.contact_id == contacts.c.id)).where(deals.c.stage == "won")
-    ).scalars().all()
+    won_contacts = (
+        seeded.execute(
+            select(contacts.c.status)
+            .select_from(deals.join(contacts, deals.c.contact_id == contacts.c.id))
+            .where(deals.c.stage == "won")
+        )
+        .scalars()
+        .all()
+    )
     assert won_contacts and set(won_contacts) == {"customer"}
 
     mismatched = seeded.scalar(
@@ -121,7 +137,7 @@ def test_the_records_follow_the_rules(seeded):
         assert history[0].from_stage is None
         assert history[0].changed_at == deal.created_at
         assert history[-1].to_stage == deal.stage
-        for before, after in zip(history, history[1:]):
+        for before, after in itertools.pairwise(history):
             assert after.from_stage == before.to_stage
 
 
@@ -133,9 +149,9 @@ def test_some_closed_deals_closed_more_than_90_days_ago(seeded):
     # Won and lost deals are spread over the past 12 months.
     first_month = date(TODAY.year - 1, TODAY.month + 1, 1) if TODAY.month < 12 else date(TODAY.year, 1, 1)
     months = seeded.scalars(
-        select(func.strftime("%Y-%m", deals.c.close_date)).distinct().where(
-            deals.c.stage == "won", deals.c.close_date >= first_month
-        )
+        select(func.strftime("%Y-%m", deals.c.close_date))
+        .distinct()
+        .where(deals.c.stage == "won", deals.c.close_date >= first_month)
     ).all()
     assert len(months) >= 10
 

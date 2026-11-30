@@ -51,7 +51,9 @@ test('dragging a deal to Won raises revenue this month, adds to the won bar and 
   await page.goto('/pipeline')
   const card = page.getByRole('button', { name: new RegExp(`^${deal.name}\\s`) })
   const won = page.getByRole('list', { name: 'Won deals' })
-  const target = (await won.getByRole('button').count()) ? await upperPart(won.getByRole('button').first()) : await upperPart(won)
+  const target = (await won.getByRole('button').count())
+    ? await upperPart(won.getByRole('button').first())
+    : await upperPart(won)
   const saved = page.waitForResponse((r) => r.url().includes(`/api/deals/${deal.id}/move`))
   await drag(page, card, target)
   expect((await saved).status()).toBe(200)
@@ -91,7 +93,9 @@ test('a new follow-up appears without a restart', async ({ page, api }) => {
   await expect(item.getByRole('link', { name: deal.name })).toBeVisible()
 })
 
-test('the line chart, bar chart, stage bar and funnel are there, each with its heading and summary', async ({ page }) => {
+test('the line chart, bar chart, stage bar and funnel are there, each with its heading and summary', async ({
+  page,
+}) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Revenue won by month' })).toBeVisible()
   await expect(page.getByText(/^Revenue won by month, from /)).toBeAttached()
@@ -104,6 +108,8 @@ test('the line chart, bar chart, stage bar and funnel are there, each with its h
 
   // The charts themselves: a line, bars and the stepped funnel.
   await expect(hero(page).locator('.recharts-line-curve')).toHaveCount(1)
-  await expect(page.getByRole('region', { name: 'Deals won and lost' }).locator('.recharts-bar-rectangle').first()).toBeVisible()
+  await expect(
+    page.getByRole('region', { name: 'Deals won and lost' }).locator('.recharts-bar-rectangle').first(),
+  ).toBeVisible()
   await expect(page.getByRole('region', { name: 'Sales funnel' }).locator('.recharts-bar-rectangle')).toHaveCount(5)
 })

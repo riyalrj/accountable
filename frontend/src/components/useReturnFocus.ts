@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 
 /**
  * Remembers what had focus when a dialog opened, so closing it can put focus back.
@@ -6,11 +6,11 @@ import { useRef } from 'react'
  */
 export function useReturnFocus(open: boolean) {
   const returnTo = useRef<HTMLElement | null>(null)
-  const wasOpen = useRef(false)
-  if (open && !wasOpen.current && typeof document !== 'undefined') {
-    returnTo.current = document.activeElement as HTMLElement | null
-  }
-  wasOpen.current = open
+
+  // A layout effect runs before Radix moves focus into the dialog, which it does in an ordinary effect.
+  useLayoutEffect(() => {
+    if (open) returnTo.current = document.activeElement as HTMLElement | null
+  }, [open])
 
   return (event: Event) => {
     const target = returnTo.current

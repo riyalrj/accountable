@@ -7,7 +7,7 @@ import { contactDeleteMessage, dealDeleteMessage, organizationDeleteMessage } fr
 import { keys, refreshAfterChange, useDeletePreview } from '../lib/queries'
 import type { ContactDeletePreview, DealDeletePreview, OrganizationDeletePreview, Ref } from '../lib/types'
 import { ConfirmDelete } from './ConfirmDelete'
-import { useToast } from './Toaster'
+import { useToast } from './useToast'
 
 type Kind = 'organizations' | 'contacts' | 'deals'
 

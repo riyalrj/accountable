@@ -149,24 +149,28 @@ def follow_up_list(connection: Connection, *where) -> list[dict[str, Any]]:
 
 def recent(connection: Connection, now: datetime) -> list[dict[str, Any]]:
     """The newest activities and stage changes across everything. Activities dated in the future are left out."""
-    activity_part = select(
-        literal("activity").label("kind"),
-        activities.c.id,
-        activities.c.occurred_at.label("at"),
-        activities.c.type,
-        activities.c.description,
-        activities.c.follow_up_date,
-        activities.c.done,
-        activities.c.contact_id,
-        activities.c.deal_id,
-        null().label("from_stage"),
-        null().label("to_stage"),
-        func.coalesce(contacts.c.name, deals.c.name).label("record_name"),
-    ).select_from(
-        activities.outerjoin(contacts, activities.c.contact_id == contacts.c.id).outerjoin(
-            deals, activities.c.deal_id == deals.c.id
+    activity_part = (
+        select(
+            literal("activity").label("kind"),
+            activities.c.id,
+            activities.c.occurred_at.label("at"),
+            activities.c.type,
+            activities.c.description,
+            activities.c.follow_up_date,
+            activities.c.done,
+            activities.c.contact_id,
+            activities.c.deal_id,
+            null().label("from_stage"),
+            null().label("to_stage"),
+            func.coalesce(contacts.c.name, deals.c.name).label("record_name"),
         )
-    ).where(activities.c.occurred_at <= now)
+        .select_from(
+            activities.outerjoin(contacts, activities.c.contact_id == contacts.c.id).outerjoin(
+                deals, activities.c.deal_id == deals.c.id
+            )
+        )
+        .where(activities.c.occurred_at <= now)
+    )
     change_part = select(
         literal("stage_change").label("kind"),
         stage_changes.c.id,
@@ -209,8 +213,8 @@ def recent(connection: Connection, now: datetime) -> list[dict[str, Any]]:
     return items
 
 
-@router.get("/dashboard")
-def dashboard(connection: Conn) -> Dashboard:
+@router.get("/dashboard", response_model=Dashboard)
+def dashboard(connection: Conn) -> dict[str, Any]:
     today, now = clock.today(), clock.now()
     months = rules.dashboard_months(today)
     series = month_series(connection, months)
@@ -235,7 +239,12 @@ def dashboard(connection: Conn) -> Dashboard:
         "lost_12m": lost_12m,
         "months": series,
         "pipeline": [
-            {"stage": s["stage"], "count": s["count"], "value": s["value"], "expected": rules.expected_dollars(s["weighted"])}
+            {
+                "stage": s["stage"],
+                "count": s["count"],
+                "value": s["value"],
+                "expected": rules.expected_dollars(s["weighted"]),
+            }
             for s in stages
         ],
         "funnel": funnel(connection, datetime.combine(months[0], time())),

@@ -25,28 +25,19 @@ import type {
   UniqueIdentifier,
 } from '@dnd-kit/core'
 import { arrayMove } from '@dnd-kit/sortable'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useMemo, useRef, useState } from 'react'
-import { useToast } from '../../components/Toaster'
-import { post } from '../../lib/api'
+import { useQueryClient } from '@tanstack/react-query'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { keys } from '../../lib/queries'
 import type { Card, Meta, Pipeline, StageKey } from '../../lib/types'
-import { Column, columnId, isColumnId, stageOfColumnId } from './Column'
+import { Column } from './Column'
+import { columnId, isColumnId, stageOfColumnId } from './columnIds'
 import { DragOverlayCard } from './DealCard'
 import { ARROW_KEYS, nextSlot } from './keyboard'
 import type { ArrowKey, Slot } from './keyboard'
-import {
-  applyMove,
-  beforeIdFor,
-  CANCELLED_MESSAGE,
-  droppedMessage,
-  movedMessage,
-  pickedUpMessage,
-} from './movePlan'
+import { applyMove, beforeIdFor, CANCELLED_MESSAGE, droppedMessage, movedMessage, pickedUpMessage } from './movePlan'
+import { useMoveDeal } from './useMoveDeal'
 
 type Items = Record<StageKey, number[]>
-
-type MoveVariables = { dealId: number; stage: StageKey; beforeId: number | null; previous: Pipeline | undefined }
 
 const INSTRUCTIONS =
   'To move a deal, press Space to pick it up. Use the left and right arrow keys to change its stage and the up and down arrow keys to change its place. Press Space again to drop it, or Escape to put it back. Press Enter to open the deal.'
@@ -58,37 +49,6 @@ function itemsOf(board: Pipeline): Items {
 function stageHolding(items: Items, id: UniqueIdentifier): StageKey | undefined {
   if (isColumnId(id)) return stageOfColumnId(id)
   return (Object.keys(items) as StageKey[]).find((stage) => items[stage].includes(Number(id)))
-}
-
-export function useMoveDeal() {
-  const client = useQueryClient()
-  const toast = useToast()
-  return useMutation({
-    mutationKey: ['move'],
-    // Moves save one at a time, in the order they were made.
-    scope: { id: 'pipeline' },
-    mutationFn: ({ dealId, stage, beforeId }: MoveVariables) =>
-      post(`/deals/${dealId}/move`, { stage, before_id: beforeId }),
-    onMutate: async () => {
-      // The board was already redrawn when the card was dropped (see drop below), so that a move
-      // waiting behind another still shows at once. Stop any reload from drawing over it.
-      await client.cancelQueries({ queryKey: keys.pipeline })
-    },
-    onError: (_error, variables) => {
-      if (variables.previous) client.setQueryData(keys.pipeline, variables.previous)
-      toast("The move wasn't saved. Try again.", 'error')
-    },
-    onSettled: async () => {
-      // The server's answer replaces the instant version, once no other move is waiting.
-      if (client.isMutating({ mutationKey: ['move'] }) <= 1) {
-        await Promise.all(
-          [keys.pipeline, keys.deals, keys.dashboard, keys.timelines].map((queryKey) =>
-            client.invalidateQueries({ queryKey }),
-          ),
-        )
-      }
-    },
-  })
 }
 
 type Props = { board: Pipeline; meta: Meta; onAddDeal: (stage: StageKey) => void }
@@ -104,8 +64,11 @@ export function Board({ board, meta, onAddDeal }: Props) {
   const [dragItems, setDragItems] = useState<Items | null>(null)
   const [activeId, setActiveId] = useState<number | null>(null)
   const items = dragItems ?? itemsOf(board)
+  // The keyboard sensor and the drag handlers run after each render, and read the latest order from here.
   const itemsRef = useRef(items)
-  itemsRef.current = items
+  useLayoutEffect(() => {
+    itemsRef.current = items
+  })
 
   const origin = useRef<Slot | null>(null)
   // For keyboard moves: where the card is going, and what dnd-kit should treat it as over.
@@ -171,7 +134,8 @@ export function Board({ board, meta, onAddDeal }: Props) {
     const hits = pointerWithin(args)
     let overId = getFirstCollision(hits.length ? hits : rectIntersection(args), 'id')
     if (overId !== null && isColumnId(overId)) {
-      const inColumn = itemsRef.current[stageOfColumnId(overId)]
+      // dnd-kit calls this while it renders, before itemsRef catches up, so it reads this render's order.
+      const inColumn = items[stageOfColumnId(overId)]
       if (inColumn.length) {
         const nearest = closestCenter({
           ...args,
@@ -220,7 +184,11 @@ export function Board({ board, meta, onAddDeal }: Props) {
         const below = !keyboard && translated !== null && translated.top > over.rect.top + over.rect.height / 2
         index = overIndex + (below ? 1 : 0)
       }
-      return { ...all, [from]: all[from].filter((other) => other !== id), [to]: [...target.slice(0, index), id, ...target.slice(index)] }
+      return {
+        ...all,
+        [from]: all[from].filter((other) => other !== id),
+        [to]: [...target.slice(0, index), id, ...target.slice(index)],
+      }
     })
     if (keyboard) {
       // The card now sits in its new place, so dnd-kit should treat it as over itself.

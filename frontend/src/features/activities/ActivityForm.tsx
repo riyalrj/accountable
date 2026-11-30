@@ -1,18 +1,18 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { format } from 'date-fns'
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
 import { Checkbox } from '../../components/Checkbox'
-import { applyServerErrors, SelectField, TextArea, TextField } from '../../components/Fields'
+import { SelectField, TextArea, TextField } from '../../components/Fields'
+import { applyServerErrors } from '../../lib/serverErrors'
 import { FormDialog } from '../../components/FormDialog'
-import { useToast } from '../../components/Toaster'
+import { useToast } from '../../components/useToast'
 import { patch, post } from '../../lib/api'
 import { refreshAfterChange } from '../../lib/queries'
 import type { Activity, ActivityType, TimelineItem } from '../../lib/types'
-
-export const TYPE_NAMES: Record<ActivityType, string> = { note: 'Note', call: 'Call', email: 'Email' }
+import { TYPE_NAMES } from './labels'
 
 const schema = z.object({
   type: z.enum(['note', 'call', 'email']),
@@ -26,7 +26,13 @@ const FIELDS = ['type', 'description', 'occurred_at', 'follow_up_date', 'done'] 
 
 function valuesOf(activity: TimelineItem | null): Values {
   if (!activity) {
-    return { type: 'note', description: '', occurred_at: format(new Date(), "yyyy-MM-dd'T'HH:mm"), follow_up_date: '', done: false }
+    return {
+      type: 'note',
+      description: '',
+      occurred_at: format(new Date(), "yyyy-MM-dd'T'HH:mm"),
+      follow_up_date: '',
+      done: false,
+    }
   }
   return {
     type: activity.type ?? 'note',
@@ -51,7 +57,6 @@ export function ActivityForm({ open, onOpenChange, on, activity = null }: Props)
   const client = useQueryClient()
   const toast = useToast()
   const doneId = useId()
-  const [formError, setFormError] = useState<string | null>(null)
   const { register, control, handleSubmit, reset, setError, formState } = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: valuesOf(null),
@@ -61,7 +66,6 @@ export function ActivityForm({ open, onOpenChange, on, activity = null }: Props)
   useEffect(() => {
     if (open) {
       reset(valuesOf(activity))
-      setFormError(null)
     }
   }, [open, activity, reset])
 
@@ -82,15 +86,12 @@ export function ActivityForm({ open, onOpenChange, on, activity = null }: Props)
       onOpenChange(false)
       await refreshAfterChange(client)
     },
-    onError: (error) => setFormError(applyServerErrors(error, setError, FIELDS, 'activity')),
+    onError: (error) => setError('root', { message: applyServerErrors(error, setError, FIELDS, 'activity') }),
   })
 
   const onSubmit = handleSubmit(
-    (values) => {
-      setFormError(null)
-      save.mutate(values)
-    },
-    () => setFormError("Couldn't save the activity. Check the fields marked below."),
+    (values) => save.mutate(values),
+    () => setError('root', { message: "Couldn't save the activity. Check the fields marked below." }),
   )
 
   return (
@@ -100,7 +101,7 @@ export function ActivityForm({ open, onOpenChange, on, activity = null }: Props)
       title={editing ? 'Edit activity' : 'Log activity'}
       onSubmit={onSubmit}
       saving={save.isPending}
-      formError={formError}
+      formError={formState.errors.root?.message}
     >
       <Controller
         control={control}

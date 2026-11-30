@@ -1,13 +1,25 @@
 import { describe, expect, it } from 'vitest'
 import type { MonthFigures } from '../../lib/types'
-import { niceTicks } from './RevenueChart'
+import { niceTicks } from './niceTicks'
 import { funnelSummary, pipelineSummary, revenueSummary, wonLostSummary } from './summaries'
 
-const names = { new: 'New', qualified: 'Qualified', proposal: 'Proposal', negotiation: 'Negotiation', won: 'Won', lost: 'Lost' }
+const names = {
+  new: 'New',
+  qualified: 'Qualified',
+  proposal: 'Proposal',
+  negotiation: 'Negotiation',
+  won: 'Won',
+  lost: 'Lost',
+}
 
 const months: MonthFigures[] = [
   { month: '2025-12', revenue: 40000, won: 1, lost: 1 },
-  ...['01', '02', '03', '04', '05', '06', '07', '08', '09'].map((m) => ({ month: `2026-${m}`, revenue: 30000, won: 1, lost: 0 })),
+  ...['01', '02', '03', '04', '05', '06', '07', '08', '09'].map((m) => ({
+    month: `2026-${m}`,
+    revenue: 30000,
+    won: 1,
+    lost: 0,
+  })),
   { month: '2026-10', revenue: 76500, won: 2, lost: 0 },
   { month: '2026-11', revenue: 92000, won: 3, lost: 1 },
 ]
@@ -35,7 +47,9 @@ describe('chart summaries', () => {
         ],
         names,
       ),
-    ).toBe('Sales funnel for deals created in the last 12 months: New $1.5M; Qualified $1.2M, 78% of New; Won $548K, 48% of Qualified.')
+    ).toBe(
+      'Sales funnel for deals created in the last 12 months: New $1.5M; Qualified $1.2M, 78% of New; Won $548K, 48% of Qualified.',
+    )
   })
 
   it('the open pipeline lists each stage', () => {
@@ -47,7 +61,9 @@ describe('chart summaries', () => {
         ],
         names,
       ),
-    ).toBe('Open pipeline by stage: New 4 deals worth $66,500, $6,650 expected; Proposal 1 deal worth $48,000, $24,000 expected.')
+    ).toBe(
+      'Open pipeline by stage: New 4 deals worth $66,500, $6,650 expected; Proposal 1 deal worth $48,000, $24,000 expected.',
+    )
   })
 })
 

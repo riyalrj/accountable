@@ -3,17 +3,16 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { StatusBadge } from '../../components/Badge'
 import { Button } from '../../components/Button'
-import { DataTable, emptyMessage } from '../../components/DataTable'
+import { emptyMessage } from '../../components/emptyMessage'
 import type { TableColumn } from '../../components/DataTable'
 import { FilterButtons } from '../../components/Filters'
-import { Pagination } from '../../components/Pagination'
+import { PagedTable } from '../../components/PagedTable'
 import { RowActions } from '../../components/RowActions'
 import { SearchBox } from '../../components/SearchBox'
-import { LoadError } from '../../components/States'
 import { useDeleteDialog } from '../../components/useDeleteDialog'
 import { useContacts } from '../../lib/queries'
 import type { ContactRow, Ref } from '../../lib/types'
-import { usePageInRange, useTableParams } from '../../lib/useTableParams'
+import { useTableParams } from '../../lib/useTableParams'
 import { ContactForm } from './ContactForm'
 
 const STATUS_FILTER = [
@@ -45,10 +44,8 @@ export function ContactsTable({ organization, prefix = '', showNewButton = false
     organization_id: organization?.id,
   }
   const list = useContacts(query)
-  const { data, isFetching, isError, refetch } = list
-  const pastEnd = usePageInRange(table, list)
   const [editing, setEditing] = useState<number | null | undefined>(undefined)
-  const remove = useDeleteDialog('contacts')
+  const { ask: askDelete, dialog: deleteDialog } = useDeleteDialog('contacts')
   const formOpen = editing !== undefined || Boolean(newOpen)
 
   const columns = useMemo<TableColumn<ContactRow>[]>(
@@ -82,16 +79,21 @@ export function ContactsTable({ organization, prefix = '', showNewButton = false
           ]),
       { id: 'job_title', header: 'Job title', sortable: true, cell: (row) => row.job_title },
       { id: 'email', header: 'Email', sortable: true, cell: (row) => row.email },
-      { id: 'phone', header: 'Phone', sortable: true, cell: (row) => <span className="whitespace-nowrap">{row.phone}</span> },
+      {
+        id: 'phone',
+        header: 'Phone',
+        sortable: true,
+        cell: (row) => <span className="whitespace-nowrap">{row.phone}</span>,
+      },
       { id: 'status', header: 'Status', sortable: true, cell: (row) => <StatusBadge status={row.status} /> },
       {
         id: 'actions',
         header: 'Actions',
         className: 'w-24 text-right',
-        cell: (row) => <RowActions name={row.name} onEdit={() => setEditing(row.id)} onDelete={() => remove.ask(row)} />,
+        cell: (row) => <RowActions name={row.name} onEdit={() => setEditing(row.id)} onDelete={() => askDelete(row)} />,
       },
     ],
-    [organization, remove.ask],
+    [organization, askDelete],
   )
 
   const filtered = Boolean(table.filters.status)
@@ -99,7 +101,12 @@ export function ContactsTable({ organization, prefix = '', showNewButton = false
     <>
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <SearchBox label="Search contacts" value={table.searchText} onChange={table.setSearchText} />
-        <FilterButtons label="Status" value={table.filters.status} onChange={(v) => table.setFilter('status', v)} options={STATUS_FILTER} />
+        <FilterButtons
+          label="Status"
+          value={table.filters.status}
+          onChange={(v) => table.setFilter('status', v)}
+          options={STATUS_FILTER}
+        />
         {showNewButton && (
           <Button className="ml-auto" onClick={() => setEditing(null)}>
             <Plus aria-hidden="true" className="size-4" />
@@ -107,25 +114,14 @@ export function ContactsTable({ organization, prefix = '', showNewButton = false
           </Button>
         )}
       </div>
-      {isError ? (
-        <LoadError onRetry={() => refetch()} />
-      ) : (
-        <>
-          <DataTable
-            caption={organization ? `Contacts at ${organization.name}` : 'Contacts'}
-            columns={columns}
-            rows={data?.items ?? []}
-            sort={table.sort}
-            order={table.order}
-            onSort={table.setSort}
-            emptyMessage={emptyMessage('contacts', table.q, filtered)}
-            busy={(!data && isFetching) || pastEnd}
-          />
-          {data && data.total > 0 && !pastEnd && (
-            <Pagination page={table.page} pageSize={data.page_size} total={data.total} onPage={table.setPage} label="contacts" />
-          )}
-        </>
-      )}
+      <PagedTable
+        caption={organization ? `Contacts at ${organization.name}` : 'Contacts'}
+        columns={columns}
+        list={list}
+        table={table}
+        emptyMessage={emptyMessage('contacts', table.q, filtered)}
+        label="contacts"
+      />
       <ContactForm
         open={formOpen}
         onOpenChange={(open) => {
@@ -137,7 +133,7 @@ export function ContactsTable({ organization, prefix = '', showNewButton = false
         contactId={editing ?? null}
         organization={organization ?? null}
       />
-      {remove.dialog}
+      {deleteDialog}
     </>
   )
 }

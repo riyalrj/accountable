@@ -76,7 +76,14 @@ export function WonLostChart({ months, className = '' }: { months: MonthFigures[
               }}
             />
             <Bar dataKey="won" name="Won" fill={WON} radius={[4, 4, 0, 0]} maxBarSize={9} isAnimationActive={false} />
-            <Bar dataKey="lost" name="Lost" fill={LOST_GREY} radius={[4, 4, 0, 0]} maxBarSize={9} isAnimationActive={false} />
+            <Bar
+              dataKey="lost"
+              name="Lost"
+              fill={LOST_GREY}
+              radius={[4, 4, 0, 0]}
+              maxBarSize={9}
+              isAnimationActive={false}
+            />
           </BarChart>
         </div>
       </figure>

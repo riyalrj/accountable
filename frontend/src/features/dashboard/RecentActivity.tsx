@@ -3,7 +3,8 @@ import { Panel } from '../../components/Panel'
 import { EmptyState } from '../../components/States'
 import { formatDateTime } from '../../lib/format'
 import type { RecentItem } from '../../lib/types'
-import { TypeIcon, stageChangeText } from '../activities/TimelineEntry'
+import { stageChangeText } from '../activities/labels'
+import { TypeIcon } from '../activities/TimelineEntry'
 
 export function RecentActivity({ items, names }: { items: RecentItem[]; names: Record<string, string> }) {
   return (
@@ -17,7 +18,9 @@ export function RecentActivity({ items, names }: { items: RecentItem[]; names: R
               <TypeIcon item={item} />
               <span className="min-w-0">
                 <span className="block font-medium break-words">
-                  {item.kind === 'stage_change' ? stageChangeText(item.from_stage, item.to_stage!, names) : item.description}
+                  {item.kind === 'stage_change'
+                    ? stageChangeText(item.from_stage, item.to_stage!, names)
+                    : item.description}
                 </span>
                 <span className="mt-0.5 flex flex-wrap gap-x-3 text-[13px] text-ink-muted">
                   <Link

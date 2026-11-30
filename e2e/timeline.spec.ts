@@ -58,7 +58,10 @@ test('moving the deal on the pipeline puts a stage-change entry above the call',
   await expect(entries(page).nth(1)).toContainText('Walked through the pricing with their finance lead')
 })
 
-test("a contact's timeline shows their own activities and their deals' history, newest first", async ({ page, api }) => {
+test("a contact's timeline shows their own activities and their deals' history, newest first", async ({
+  page,
+  api,
+}) => {
   const deal = await qualifiedDealWithContact(api)
   const contact = deal.contact!
   await api.post('/api/activities', { data: { contact_id: contact.id, type: 'note', description: 'Their own note' } })
@@ -108,10 +111,17 @@ test('a timeline with more than 50 entries shows Show more, which loads the rest
   const [deal] = await allDeals(api, { stage: 'new' })
   for (let i = 0; i < 55; i++) {
     await api.post('/api/activities', {
-      data: { deal_id: deal.id, type: 'note', description: `Bulk note ${i}`, occurred_at: `2026-01-01T09:${String(i).padStart(2, '0')}` },
+      data: {
+        deal_id: deal.id,
+        type: 'note',
+        description: `Bulk note ${i}`,
+        occurred_at: `2026-01-01T09:${String(i).padStart(2, '0')}`,
+      },
     })
   }
-  const total = (await getJson<{ items: Item[]; has_more: boolean }>(api, `/api/deals/${deal.id}/timeline`, { offset: 50 })).items.length + 50
+  const total =
+    (await getJson<{ items: Item[]; has_more: boolean }>(api, `/api/deals/${deal.id}/timeline`, { offset: 50 })).items
+      .length + 50
   await page.goto(`/deals/${deal.id}`)
   await expect(entries(page)).toHaveCount(50)
   await page.getByRole('button', { name: 'Show more' }).click()
@@ -126,15 +136,31 @@ test('follow-ups show on the dashboard as Coming up or Overdue, and marking one 
   const [deal] = await allDeals(api, { stage: 'negotiation' })
   const day = await today(api)
   await api.post('/api/activities', {
-    data: { deal_id: deal.id, type: 'call', description: 'Check the signed pages arrived', follow_up_date: addDays(day, 3) },
+    data: {
+      deal_id: deal.id,
+      type: 'call',
+      description: 'Check the signed pages arrived',
+      follow_up_date: addDays(day, 3),
+    },
   })
   await api.post('/api/activities', {
-    data: { deal_id: deal.id, type: 'email', description: 'Chase the purchase order number', follow_up_date: addDays(day, -1) },
+    data: {
+      deal_id: deal.id,
+      type: 'email',
+      description: 'Chase the purchase order number',
+      follow_up_date: addDays(day, -1),
+    },
   })
 
   await page.goto('/')
-  const comingUp = page.getByRole('region', { name: 'Coming up' }).getByRole('listitem').filter({ hasText: 'Check the signed pages arrived' })
-  const overdue = page.getByRole('region', { name: 'Overdue' }).getByRole('listitem').filter({ hasText: 'Chase the purchase order number' })
+  const comingUp = page
+    .getByRole('region', { name: 'Coming up' })
+    .getByRole('listitem')
+    .filter({ hasText: 'Check the signed pages arrived' })
+  const overdue = page
+    .getByRole('region', { name: 'Overdue' })
+    .getByRole('listitem')
+    .filter({ hasText: 'Chase the purchase order number' })
   await expect(comingUp).toContainText('Due in 3 days')
   await expect(overdue).toContainText('1 day overdue')
 
@@ -144,5 +170,7 @@ test('follow-ups show on the dashboard as Coming up or Overdue, and marking one 
   expect((await saved).status()).toBe(200)
   await page.reload()
   await expect(page.getByRole('region', { name: 'Coming up' })).toContainText('Check the signed pages arrived')
-  await expect(page.getByRole('region', { name: 'Overdue' }).getByText('Chase the purchase order number')).toHaveCount(0)
+  await expect(page.getByRole('region', { name: 'Overdue' }).getByText('Chase the purchase order number')).toHaveCount(
+    0,
+  )
 })

@@ -19,7 +19,9 @@ async function firstColumn(page: Page): Promise<string[]> {
   return cells.map((text) => text.trim())
 }
 
-test('add an organization, find it, change its industry from a suggestion, and see it after a refresh', async ({ page }) => {
+test('add an organization, find it, change its industry from a suggestion, and see it after a refresh', async ({
+  page,
+}) => {
   await page.goto('/organizations')
   await page.getByRole('button', { name: 'New organization' }).click()
   const dialog = page.getByRole('dialog', { name: 'New organization' })
@@ -35,7 +37,10 @@ test('add an organization, find it, change its industry from a suggestion, and s
   await table(page).getByRole('link', { name: 'Zenith Brewing' }).click()
 
   await expect(page.getByRole('heading', { level: 1, name: 'Zenith Brewing' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'zenith.example.com' })).toHaveAttribute('href', 'https://zenith.example.com')
+  await expect(page.getByRole('link', { name: 'zenith.example.com' })).toHaveAttribute(
+    'href',
+    'https://zenith.example.com',
+  )
   await page.getByRole('button', { name: 'Edit', exact: true }).click()
   const edit = page.getByRole('dialog', { name: 'Edit organization' })
   const industry = edit.getByRole('combobox', { name: /Industry/ })
@@ -60,11 +65,16 @@ test('sort by open value both ways, and the heading shows the direction', async 
 
   await heading.getByRole('button').click()
   await expect(heading).toHaveAttribute('aria-sort', 'descending')
-  const descending = (await (await api.get('/api/organizations', { params: { sort: 'open_value', order: 'desc' } })).json()).items
+  const descending = (
+    await (await api.get('/api/organizations', { params: { sort: 'open_value', order: 'desc' } })).json()
+  ).items
   await expect.poll(() => firstColumn(page)).toEqual(descending.map((o: { name: string }) => o.name))
 })
 
-test('Next and Previous move through the pages, and refresh and Back keep search, sort and page', async ({ page, api }) => {
+test('Next and Previous move through the pages, and refresh and Back keep search, sort and page', async ({
+  page,
+  api,
+}) => {
   for (let i = 1; i <= 12; i++) {
     await api.post('/api/organizations', { data: { name: `Paging Test ${String(i).padStart(2, '0')}` } })
   }
@@ -112,7 +122,8 @@ test('the organization page lists its contacts and deals', async ({ page, api })
   await page.goto(`/organizations/${halden.id}`)
   const contactTable = page.getByRole('table', { name: 'Contacts at Halden Foods' })
   const dealTable = page.getByRole('table', { name: 'Deals with Halden Foods' })
-  for (const contact of contacts) await expect(contactTable.getByRole('link', { name: contact.name, exact: true })).toBeVisible()
+  for (const contact of contacts)
+    await expect(contactTable.getByRole('link', { name: contact.name, exact: true })).toBeVisible()
   for (const deal of deals) await expect(dealTable.getByRole('link', { name: deal.name, exact: true })).toBeVisible()
   await expect(contactTable.getByRole('row')).toHaveCount(contacts.length + 1)
 })
@@ -152,7 +163,9 @@ test('deleting an organization says what goes, Cancel changes nothing, and Delet
   await page.goto('/deals')
   for (const deal of deals) {
     await page.getByRole('searchbox', { name: 'Search deals' }).fill(deal.name)
-    await expect(page.getByRole('table', { name: 'Deals' }).getByRole('link', { name: deal.name, exact: true })).toBeHidden()
+    await expect(
+      page.getByRole('table', { name: 'Deals' }).getByRole('link', { name: deal.name, exact: true }),
+    ).toBeHidden()
   }
 
   consoleWatch.allowHttpStatus(404)

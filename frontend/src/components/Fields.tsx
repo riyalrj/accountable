@@ -4,13 +4,18 @@ import { Select as RadixSelect } from 'radix-ui'
 import { Check, ChevronDown } from 'lucide-react'
 import { forwardRef, useId } from 'react'
 import type { InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from 'react'
-import type { FieldValues, Path, UseFormSetError } from 'react-hook-form'
-import { ApiError } from '../lib/api'
 
 export const INPUT =
   'h-10 w-full rounded-card border border-input-line bg-panel px-3 text-ink placeholder:text-ink-muted aria-[invalid=true]:border-raspberry-ink disabled:bg-row-alt disabled:text-ink-muted'
 
-type FieldProps = { label: string; error?: string; hint?: ReactNode; id: string; children: ReactNode; optional?: boolean }
+type FieldProps = {
+  label: string
+  error?: string
+  hint?: ReactNode
+  id: string
+  children: ReactNode
+  optional?: boolean
+}
 
 export function Field({ label, error, hint, id, children, optional = false }: FieldProps) {
   return (
@@ -30,7 +35,12 @@ export function Field({ label, error, hint, id, children, optional = false }: Fi
   )
 }
 
-type InputProps = InputHTMLAttributes<HTMLInputElement> & { label: string; error?: string; hint?: ReactNode; optional?: boolean }
+type InputProps = InputHTMLAttributes<HTMLInputElement> & {
+  label: string
+  error?: string
+  hint?: ReactNode
+  optional?: boolean
+}
 
 export const TextField = forwardRef<HTMLInputElement, InputProps>(function TextField(
   { label, error, hint, optional, id: givenId, className = '', ...props },
@@ -130,30 +140,4 @@ export function SelectField({ label, value, onChange, options, error, name }: Se
       </RadixSelect.Root>
     </Field>
   )
-}
-
-/**
- * Puts the server's 422 messages beside their fields. Returns the message for the whole form.
- * Fields the form doesn't show are reported in that message.
- */
-export function applyServerErrors<T extends FieldValues>(
-  error: unknown,
-  setError: UseFormSetError<T>,
-  fields: readonly string[],
-  what: string,
-  /** API field names that the form calls something else, such as organization_id for organization. */
-  rename: Record<string, string> = {},
-): string {
-  if (error instanceof ApiError && error.status === 422) {
-    const unknown: string[] = []
-    for (const [apiField, message] of Object.entries(error.fieldErrors)) {
-      const field = rename[apiField] ?? apiField
-      if (fields.includes(field)) setError(field as Path<T>, { type: 'server', message })
-      else unknown.push(message)
-    }
-    const extra = unknown.length ? ` ${unknown.join('. ')}.` : ''
-    return `Couldn't save the ${what}. Check the fields marked below.${extra}`
-  }
-  if (error instanceof ApiError && error.status === 404) return `This ${what} no longer exists.`
-  return `Couldn't save the ${what}. Check that Accountable is still running and try again.`
 }

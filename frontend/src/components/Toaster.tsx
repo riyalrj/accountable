@@ -2,21 +2,19 @@
 
 import { Toast } from 'radix-ui'
 import { CircleAlert, CircleCheck } from 'lucide-react'
-import { createContext, useCallback, useContext, useState } from 'react'
+import { useCallback, useState } from 'react'
 import type { ReactNode } from 'react'
+import { ToastContext } from './useToast'
+import type { ShowToast, Tone } from './useToast'
 
-type Tone = 'success' | 'error'
 type Message = { id: number; text: string; tone: Tone }
-type Show = (text: string, tone?: Tone) => void
-
-const ToastContext = createContext<Show>(() => {})
 
 let nextId = 1
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [messages, setMessages] = useState<Message[]>([])
 
-  const show = useCallback<Show>((text, tone = 'success') => {
+  const show = useCallback<ShowToast>((text, tone = 'success') => {
     setMessages((current) => [...current.slice(-2), { id: nextId++, text, tone }])
   }, [])
 
@@ -47,8 +45,4 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       </Toast.Provider>
     </ToastContext.Provider>
   )
-}
-
-export function useToast(): Show {
-  return useContext(ToastContext)
 }

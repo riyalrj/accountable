@@ -5,7 +5,12 @@ import { mockApi, renderWithProviders } from '../../test/helpers'
 import type { TimelineItem } from '../../lib/types'
 import { Timeline } from './Timeline'
 
-const activity = (id: number, type: 'note' | 'call' | 'email', description: string, extra: Partial<TimelineItem> = {}) => ({
+const activity = (
+  id: number,
+  type: 'note' | 'call' | 'email',
+  description: string,
+  extra: Partial<TimelineItem> = {},
+) => ({
   kind: 'activity' as const,
   id,
   at: '2026-11-20T14:30:00',
@@ -71,7 +76,10 @@ describe('Timeline', () => {
   it('labels deal entries on a contact timeline with the deal name as a link', async () => {
     mockApi({
       'GET /api/contacts/5/timeline': {
-        items: [stageChange, activity(4, 'call', 'Agreed the term', { deal: { id: 3, name: 'Renewal 2027' }, deal_id: 3 })],
+        items: [
+          stageChange,
+          activity(4, 'call', 'Agreed the term', { deal: { id: 3, name: 'Renewal 2027' }, deal_id: 3 }),
+        ],
         has_more: false,
       },
     })

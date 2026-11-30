@@ -24,4 +24,37 @@ testpaths = ["backend/tests"]
 dev = [
     "httpx>=0.29.0",
     "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.6",
+    "ty>=0.0.114",
 ]
+
+[tool.ruff]
+line-length = 120
+# Where the accountable package lives, so its imports sort as this project's own.
+src = ["backend"]
+# Course material is kept as it arrives, so updates from the course merge cleanly.
+extend-exclude = ["course", "community_contributions"]
+
+[tool.ruff.lint]
+# Ruff's default rules, plus the complexity limit.
+extend-select = ["C901"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
+
+[tool.ty.src]
+include = ["backend"]
+
+[tool.coverage.run]
+source = ["accountable"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+skip_covered = true
+
+[tool.ty.terminal]
+# A warning fails the check too, as it does for ESLint.
+error-on-warning = true

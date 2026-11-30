@@ -1,0 +1,12 @@
+# Prettier also skips everything in .gitignore.
+
+# Docs are prose written by hand, and README.md is the course's own guide.
+*.md
+
+# Written by npm and uv.
+package-lock.json
+uv.lock
+
+# Course material, kept as it arrives so updates from the course merge cleanly.
+course/
+community_contributions/

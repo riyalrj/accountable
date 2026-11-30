@@ -28,7 +28,11 @@ _COLUMNS = (
 
 
 def _base():
-    return select(*_COLUMNS).select_from(contacts).outerjoin(organizations, contacts.c.organization_id == organizations.c.id)
+    return (
+        select(*_COLUMNS)
+        .select_from(contacts)
+        .outerjoin(organizations, contacts.c.organization_id == organizations.c.id)
+    )
 
 
 def _row(row: Row) -> dict[str, Any]:
@@ -43,13 +47,13 @@ def _row(row: Row) -> dict[str, Any]:
     }
 
 
-@router.get("")
+@router.get("", response_model=ListPage[ContactRow])
 def list_contacts(
     connection: Conn,
     params: Paging,
     status: Status | None = None,
     organization_id: Annotated[int | None, Query()] = None,
-) -> ListPage[ContactRow]:
+) -> dict[str, Any]:
     query = _base()
     if status:
         query = query.where(contacts.c.status == status)
@@ -107,23 +111,23 @@ def _check_organization(connection: Connection, organization_id: int | None) -> 
         raise FieldError({"organization_id": "Choose an organization from the list"})
 
 
-@router.post("", status_code=201)
-def create_contact(body: ContactIn, connection: Conn) -> Contact:
+@router.post("", status_code=201, response_model=Contact)
+def create_contact(body: ContactIn, connection: Conn) -> dict[str, Any]:
     _check_organization(connection, body.organization_id)
     now = clock.now()
     new_id = connection.execute(
-        insert(contacts).values(**body.model_dump(), created_at=now, updated_at=now)
-    ).inserted_primary_key[0]
+        insert(contacts).values(**body.model_dump(), created_at=now, updated_at=now).returning(contacts.c.id)
+    ).scalar_one()
     return read(connection, new_id)
 
 
-@router.get("/{contact_id}")
-def get_contact(contact_id: int, connection: Conn) -> Contact:
+@router.get("/{contact_id}", response_model=Contact)
+def get_contact(contact_id: int, connection: Conn) -> dict[str, Any]:
     return read(connection, contact_id)
 
 
-@router.patch("/{contact_id}")
-def update_contact(contact_id: int, body: ContactPatch, connection: Conn) -> Contact:
+@router.patch("/{contact_id}", response_model=Contact)
+def update_contact(contact_id: int, body: ContactPatch, connection: Conn) -> dict[str, Any]:
     found, old_organization_id, _status = organization_of(connection, contact_id)
     if not found:
         raise NotFound
@@ -142,8 +146,8 @@ def update_contact(contact_id: int, body: ContactPatch, connection: Conn) -> Con
     return read(connection, contact_id)
 
 
-@router.get("/{contact_id}/delete-preview")
-def delete_preview(contact_id: int, connection: Conn) -> ContactDeletePreview:
+@router.get("/{contact_id}/delete-preview", response_model=ContactDeletePreview)
+def delete_preview(contact_id: int, connection: Conn) -> dict[str, Any]:
     contact = read(connection, contact_id)
     return {
         "name": contact["name"],

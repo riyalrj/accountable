@@ -95,8 +95,18 @@ def test_with_nothing_closed(client):
 def test_twelve_months_oldest_first_across_the_new_year(client, closed):
     months = client.get("/api/dashboard").json()["months"]
     assert [m["month"] for m in months] == [
-        "2025-12", "2026-01", "2026-02", "2026-03", "2026-04", "2026-05",
-        "2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11",
+        "2025-12",
+        "2026-01",
+        "2026-02",
+        "2026-03",
+        "2026-04",
+        "2026-05",
+        "2026-06",
+        "2026-07",
+        "2026-08",
+        "2026-09",
+        "2026-10",
+        "2026-11",
     ]
     assert months[0] == {"month": "2025-12", "revenue": 0, "won": 0, "lost": 1}
     assert months[1] == {"month": "2026-01", "revenue": 10000, "won": 1, "lost": 0}
@@ -195,8 +205,16 @@ def test_recent_activity_mixes_the_10_newest_and_leaves_out_the_future(client, a
     assert len(recent) == 10
     summary = [r.get("description") or f"{r['from_stage']}->{r['to_stage']}" for r in recent]
     assert summary == [
-        "new->proposal", "None->new", "Day 21", "Day 20", "None->new",
-        "Day 19", "Day 18", "Day 17", "Day 16", "Day 15",
+        "new->proposal",
+        "None->new",
+        "Day 21",
+        "Day 20",
+        "None->new",
+        "Day 19",
+        "Day 18",
+        "Day 17",
+        "Day 16",
+        "Day 15",
     ]
     assert recent[0]["record"] == {"kind": "deal", "id": moved["id"], "name": "Moved deal"}
     assert recent[2]["record"] == {"kind": "contact", "id": maya["id"], "name": "Maya Chen"}

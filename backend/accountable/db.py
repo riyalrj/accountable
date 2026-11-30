@@ -65,9 +65,8 @@ def connection(request: Request) -> Iterator[Connection]:
     """One transaction for each request. Reads use a plain BEGIN, changes BEGIN IMMEDIATE."""
     reading = request.method in ("GET", "HEAD")
     conn = get_engine().connect() if reading else write_connection()
-    with conn:
-        with conn.begin():
-            yield conn
+    with conn, conn.begin():
+        yield conn
 
 
 # scope="function" commits before the response goes out, so the next request sees the change.

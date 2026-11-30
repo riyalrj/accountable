@@ -19,9 +19,14 @@ test('saving without an organization shows a message beside the field', async ({
   await dialog.getByRole('button', { name: 'Cancel' }).click()
 })
 
-test('the main contact is disabled until an organization is chosen, then offers only its contacts', async ({ page, api }) => {
-  const orrin = (await getJson<{ items: { id: number; name: string }[] }>(api, '/api/organizations', { q: 'Orrin' })).items[0]
-  const theirs = (await getJson<{ items: { name: string }[] }>(api, '/api/contacts', { organization_id: orrin.id })).items
+test('the main contact is disabled until an organization is chosen, then offers only its contacts', async ({
+  page,
+  api,
+}) => {
+  const orrin = (await getJson<{ items: { id: number; name: string }[] }>(api, '/api/organizations', { q: 'Orrin' }))
+    .items[0]
+  const theirs = (await getJson<{ items: { name: string }[] }>(api, '/api/contacts', { organization_id: orrin.id }))
+    .items
 
   await page.goto('/deals')
   await page.getByRole('button', { name: 'New deal' }).click()
@@ -37,11 +42,16 @@ test('the main contact is disabled until an organization is chosen, then offers 
   await dialog.getByRole('button', { name: 'Cancel' }).click()
 })
 
-test('choosing a stage fills in its probability, and the table shows the new stage and probability', async ({ page, api }) => {
+test('choosing a stage fills in its probability, and the table shows the new stage and probability', async ({
+  page,
+  api,
+}) => {
   const [deal] = await allDeals(api, { stage: 'qualified' })
   await page.goto('/deals')
   await page.getByRole('searchbox', { name: 'Search deals' }).fill(deal.name)
-  await dealsTable(page).getByRole('button', { name: `Edit ${deal.name}` }).click()
+  await dealsTable(page)
+    .getByRole('button', { name: `Edit ${deal.name}` })
+    .click()
   const dialog = page.getByRole('dialog', { name: 'Edit deal' })
   await expect(dialog.getByLabel('Name')).toHaveValue(deal.name)
   await choose(dialog, page, 'Stage', 'Proposal')
@@ -53,7 +63,10 @@ test('choosing a stage fills in its probability, and the table shows the new sta
   await expect(row).toContainText('50%')
 })
 
-test("marking a deal won in the form sets today's close date and makes its contact a customer", async ({ page, api }) => {
+test("marking a deal won in the form sets today's close date and makes its contact a customer", async ({
+  page,
+  api,
+}) => {
   const candidates = await allDeals(api, { stage: 'negotiation' })
   let chosen = null
   for (const deal of candidates) {
@@ -105,7 +118,9 @@ test('a deal can be edited and deleted', async ({ page, api }) => {
   const [deal] = await allDeals(api, { stage: 'new' })
   await page.goto('/deals')
   await page.getByRole('searchbox', { name: 'Search deals' }).fill(deal.name)
-  await dealsTable(page).getByRole('button', { name: `Edit ${deal.name}` }).click()
+  await dealsTable(page)
+    .getByRole('button', { name: `Edit ${deal.name}` })
+    .click()
   const dialog = page.getByRole('dialog', { name: 'Edit deal' })
   await expect(dialog.getByLabel('Name')).toHaveValue(deal.name)
   await dialog.getByLabel('Name').fill(`${deal.name} renamed`)
@@ -113,13 +128,17 @@ test('a deal can be edited and deleted', async ({ page, api }) => {
   await dialog.getByRole('button', { name: 'Save' }).click()
   await expect(dialog).toBeHidden()
   await page.getByRole('searchbox', { name: 'Search deals' }).fill(`${deal.name} renamed`)
-  const row = dealsTable(page).getByRole('row').filter({ hasText: `${deal.name} renamed` })
+  const row = dealsTable(page)
+    .getByRole('row')
+    .filter({ hasText: `${deal.name} renamed` })
   await expect(row).toContainText('$12,345')
 
   const preview = await getJson<{ activities: number }>(api, `/api/deals/${deal.id}/delete-preview`)
   await row.getByRole('button', { name: `Delete ${deal.name} renamed` }).click()
   const confirm = page.getByRole('alertdialog', { name: 'Delete deal' })
-  const tail = preview.activities ? ` This also deletes ${preview.activities === 1 ? '1 activity' : `${preview.activities} activities`}.` : ''
+  const tail = preview.activities
+    ? ` This also deletes ${preview.activities === 1 ? '1 activity' : `${preview.activities} activities`}.`
+    : ''
   await expect(confirm).toContainText(`Delete ${deal.name} renamed?${tail}`)
   await confirm.getByRole('button', { name: 'Delete' }).click()
   await expect(page.getByText(`No deals match '${deal.name} renamed'.`)).toBeVisible()

@@ -65,5 +65,6 @@ export function applyMove(board: Pipeline, dealId: number, toStage: StageKey, to
 // What screen readers hear at each step.
 export const pickedUpMessage = (name: string) => `Picked up ${name}`
 export const movedMessage = (stage: string, place: number, of: number) => `Moved to ${stage}, place ${place} of ${of}`
-export const droppedMessage = (stage: string, place: number, of: number) => `Dropped in ${stage}, place ${place} of ${of}`
+export const droppedMessage = (stage: string, place: number, of: number) =>
+  `Dropped in ${stage}, place ${place} of ${of}`
 export const CANCELLED_MESSAGE = 'Move cancelled'

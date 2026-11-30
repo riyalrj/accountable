@@ -1,12 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
-import { applyServerErrors, TextArea, TextField } from '../../components/Fields'
+import { TextArea, TextField } from '../../components/Fields'
+import { applyServerErrors } from '../../lib/serverErrors'
 import { FormDialog } from '../../components/FormDialog'
 import { SuggestField } from '../../components/SuggestField'
-import { useToast } from '../../components/Toaster'
+import { useToast } from '../../components/useToast'
 import { get, patch, post } from '../../lib/api'
 import { keys, refreshAfterChange, useIndustries } from '../../lib/queries'
 import type { Organization } from '../../lib/types'
@@ -49,7 +50,6 @@ export function OrganizationForm({ open, onOpenChange, organizationId = null, on
     queryFn: () => get<Organization>(`/organizations/${organizationId}`),
     enabled: open && editing,
   })
-  const [formError, setFormError] = useState<string | null>(null)
   const { register, control, handleSubmit, reset, setError, formState } = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: EMPTY,
@@ -59,7 +59,6 @@ export function OrganizationForm({ open, onOpenChange, organizationId = null, on
   useEffect(() => {
     if (open && loaded) {
       reset(valuesOf(existing.data))
-      setFormError(null)
     }
   }, [open, loaded, existing.data, reset])
 
@@ -76,15 +75,12 @@ export function OrganizationForm({ open, onOpenChange, organizationId = null, on
       onSaved?.(organization)
       await refreshAfterChange(client)
     },
-    onError: (error) => setFormError(applyServerErrors(error, setError, FIELDS, 'organization')),
+    onError: (error) => setError('root', { message: applyServerErrors(error, setError, FIELDS, 'organization') }),
   })
 
   const onSubmit = handleSubmit(
-    (values) => {
-      setFormError(null)
-      save.mutate(values)
-    },
-    () => setFormError("Couldn't save the organization. Check the fields marked below."),
+    (values) => save.mutate(values),
+    () => setError('root', { message: "Couldn't save the organization. Check the fields marked below." }),
   )
 
   return (
@@ -94,7 +90,7 @@ export function OrganizationForm({ open, onOpenChange, organizationId = null, on
       title={editing ? 'Edit organization' : 'New organization'}
       onSubmit={onSubmit}
       saving={save.isPending || !loaded}
-      formError={formError}
+      formError={formState.errors.root?.message}
     >
       <TextField label="Name" autoComplete="off" error={formState.errors.name?.message} {...register('name')} />
       <TextField label="Website" optional autoComplete="off" placeholder="example.com" {...register('website')} />

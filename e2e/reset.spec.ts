@@ -35,7 +35,9 @@ test('npm run seed answered with no changes nothing', async ({ api }) => {
 })
 
 test('answered with yes, it brings back the sample data, and a refresh shows it', async ({ page, api }) => {
-  await api.delete(`/api/organizations/${(await (await api.get('/api/organizations', { params: { q: 'Halden Foods' } })).json()).items[0].id}`)
+  await api.delete(
+    `/api/organizations/${(await (await api.get('/api/organizations', { params: { q: 'Halden Foods' } })).json()).items[0].id}`,
+  )
   await page.goto('/organizations')
   await expect(page.getByRole('link', { name: 'Keep Me Ltd' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Halden Foods' })).toBeHidden()

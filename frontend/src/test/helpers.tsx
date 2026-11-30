@@ -3,6 +3,7 @@ import { render } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { MemoryRouter } from 'react-router'
 import { vi } from 'vitest'
+import { App } from '../App'
 import { ToastProvider } from '../components/Toaster'
 import type { Meta } from '../lib/types'
 
@@ -49,6 +50,11 @@ export function mockApi(handlers: Record<string, Handler | unknown>) {
 
 export function page<T>(items: T[], total = items.length) {
   return { items, total, page: 1, page_size: 25 }
+}
+
+/** The whole app at an address, as the browser shows it. */
+export function renderApp(route: string) {
+  return renderWithProviders(<App />, { route })
 }
 
 export function renderWithProviders(ui: ReactNode, { route = '/' }: { route?: string } = {}) {

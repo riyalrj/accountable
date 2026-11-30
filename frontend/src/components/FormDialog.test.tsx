@@ -4,7 +4,8 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../lib/api'
-import { applyServerErrors, TextField } from './Fields'
+import { applyServerErrors } from '../lib/serverErrors'
+import { TextField } from './Fields'
 import { FormDialog } from './FormDialog'
 
 type Values = { name: string; email: string }
@@ -86,9 +87,11 @@ describe('FormDialog', () => {
 
   it('shows each 422 message beside its field and stays open', async () => {
     const user = userEvent.setup()
-    const save = vi.fn().mockRejectedValue(
-      new ApiError(422, 'Check the fields', { email: 'Enter a valid email address, such as name@example.com' }),
-    )
+    const save = vi
+      .fn()
+      .mockRejectedValue(
+        new ApiError(422, 'Check the fields', { email: 'Enter a valid email address, such as name@example.com' }),
+      )
     render(<Harness save={save} />)
     await user.click(screen.getByRole('button', { name: 'New contact' }))
     await user.type(screen.getByLabelText('Name'), 'Maya Chen')

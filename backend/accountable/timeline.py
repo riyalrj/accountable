@@ -3,7 +3,7 @@
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Query
-from sqlalchemy import Connection, ColumnElement, Select, literal, null, select, union_all
+from sqlalchemy import ColumnElement, Connection, Select, literal, null, select, union_all
 
 from accountable import rules
 from accountable.activities import follow_up_flags
@@ -93,8 +93,8 @@ def _page(entries: list[dict[str, Any]]) -> dict[str, Any]:
 Offset = Annotated[int, Query(ge=0)]
 
 
-@router.get("/deals/{deal_id}/timeline")
-def deal_timeline(deal_id: int, connection: Conn, offset: Offset = 0) -> Timeline:
+@router.get("/deals/{deal_id}/timeline", response_model=Timeline)
+def deal_timeline(deal_id: int, connection: Conn, offset: Offset = 0) -> dict[str, Any]:
     if connection.scalar(select(deals.c.id).where(deals.c.id == deal_id)) is None:
         raise NotFound
     entries = newest_first(
@@ -107,8 +107,8 @@ def deal_timeline(deal_id: int, connection: Conn, offset: Offset = 0) -> Timelin
     return _page(entries)
 
 
-@router.get("/contacts/{contact_id}/timeline")
-def contact_timeline(contact_id: int, connection: Conn, offset: Offset = 0) -> Timeline:
+@router.get("/contacts/{contact_id}/timeline", response_model=Timeline)
+def contact_timeline(contact_id: int, connection: Conn, offset: Offset = 0) -> dict[str, Any]:
     """Their own activities, plus the activities and stage changes of the deals where they are
     the main contact now (concern 5)."""
     if connection.scalar(select(contacts.c.id).where(contacts.c.id == contact_id)) is None:

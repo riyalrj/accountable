@@ -26,7 +26,9 @@ def board(client, api):
 
 
 def move(client, deal, stage, before=None):
-    return client.post(f"/api/deals/{deal['id']}/move", json={"stage": stage, "before_id": before["id"] if before else None})
+    return client.post(
+        f"/api/deals/{deal['id']}/move", json={"stage": stage, "before_id": before["id"] if before else None}
+    )
 
 
 def test_a_move_to_another_stage_lands_just_above_before_id(client, board):

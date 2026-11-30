@@ -111,20 +111,27 @@ def test_stage_change_entries():
     assert rules.stage_change_text("proposal", "negotiation") == "Moved from Proposal to Negotiation"
     assert rules.stage_change_text(None, "qualified") == "Created at Qualified"
     assert rules.edit_deal(None, {"stage": "qualified"}, TODAY).stage_change == (None, "qualified")
-    assert rules.edit_deal(deal("proposal"), {"stage": "negotiation"}, TODAY).stage_change == ("proposal", "negotiation")
+    assert rules.edit_deal(deal("proposal"), {"stage": "negotiation"}, TODAY).stage_change == (
+        "proposal",
+        "negotiation",
+    )
     assert rules.edit_deal(deal("proposal"), {"stage": "proposal", "value": 5}, TODAY).stage_change is None
     assert rules.edit_deal(deal("proposal"), {"name": "Other"}, TODAY).stage_change is None
 
 
 def test_the_main_contact_check():
-    keep = rules.main_contact_after_edit(organization_id=1, contact_id=5, contact_organization_id=1, contact_set_by_hand=True)
+    keep = rules.main_contact_after_edit(
+        organization_id=1, contact_id=5, contact_organization_id=1, contact_set_by_hand=True
+    )
     assert keep == 5
     cleared = rules.main_contact_after_edit(
         organization_id=2, contact_id=5, contact_organization_id=1, contact_set_by_hand=False
     )
     assert cleared is None
     with pytest.raises(rules.MainContactError):
-        rules.main_contact_after_edit(organization_id=2, contact_id=5, contact_organization_id=1, contact_set_by_hand=True)
+        rules.main_contact_after_edit(
+            organization_id=2, contact_id=5, contact_organization_id=1, contact_set_by_hand=True
+        )
 
 
 def test_a_contact_leaves_deals_only_when_their_organization_changes():

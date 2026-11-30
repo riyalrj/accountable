@@ -37,7 +37,8 @@ export function funnelSummary(steps: FunnelStep[], names: Record<string, string>
 
 export function pipelineSummary(stages: StageFigures[], names: Record<string, string>): string {
   const parts = stages.map(
-    (s) => `${names[s.stage] ?? s.stage} ${plural(s.count, 'deal')} worth ${money(s.value)}, ${money(s.expected)} expected`,
+    (s) =>
+      `${names[s.stage] ?? s.stage} ${plural(s.count, 'deal')} worth ${money(s.value)}, ${money(s.expected)} expected`,
   )
   return `Open pipeline by stage: ${parts.join('; ')}.`
 }

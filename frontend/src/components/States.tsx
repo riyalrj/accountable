@@ -24,7 +24,10 @@ export function PageNotFound() {
   return (
     <div className="mx-auto mt-16 max-w-md rounded-panel bg-panel px-8 py-10 text-center shadow-panel">
       <h1 className="text-heading font-semibold">There's no page at this address</h1>
-      <Link to="/" className="mt-5 inline-flex h-10 items-center rounded-card bg-mist-fill px-4 font-semibold hover:bg-mist">
+      <Link
+        to="/"
+        className="mt-5 inline-flex h-10 items-center rounded-card bg-mist-fill px-4 font-semibold hover:bg-mist"
+      >
         Go to the dashboard
       </Link>
     </div>

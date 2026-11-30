@@ -26,7 +26,8 @@ export function OrganizationPage() {
     [organization],
   )
 
-  if (isNotFound(error) || !Number.isInteger(id)) return <NotFound backTo="/organizations" backLabel="Back to organizations" />
+  if (isNotFound(error) || !Number.isInteger(id))
+    return <NotFound backTo="/organizations" backLabel="Back to organizations" />
   if (error) return <LoadError onRetry={() => refetch()} />
   if (isPending || !organization || !self) return <Loading />
 

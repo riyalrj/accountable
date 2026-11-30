@@ -1,14 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { META } from '../../test/helpers'
 import type { Card, Column, Pipeline, StageKey } from '../../lib/types'
-import {
-  applyMove,
-  beforeIdFor,
-  CANCELLED_MESSAGE,
-  droppedMessage,
-  movedMessage,
-  pickedUpMessage,
-} from './movePlan'
+import { applyMove, beforeIdFor, CANCELLED_MESSAGE, droppedMessage, movedMessage, pickedUpMessage } from './movePlan'
 
 function card(id: number, value: number, probability: number, late = false): Card {
   return {

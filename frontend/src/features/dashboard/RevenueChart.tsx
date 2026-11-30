@@ -5,56 +5,55 @@ import { formatMonth, money, moneyShort } from '../../lib/format'
 import { LOST_GREY, SEA_MIST } from '../../lib/stageStyle'
 import type { MonthFigures } from '../../lib/types'
 import { TooltipBox } from './ChartTooltip'
+import { niceTicks } from './niceTicks'
 import { revenueSummary } from './summaries'
 
 const SEA_GREEN = '#06D6A0'
 const MIDNIGHT = '#073B4C'
 
-type DotProps = { cx?: number; cy?: number; index?: number; value?: number }
+type DotProps = { cx?: number; cy?: number; index?: number; value?: number; last: number }
+type MonthPoint = MonthFigures & { label: string; year: string }
+type TickProps = { x?: number; y?: number; payload?: { value: string }; index?: number; points: MonthPoint[] }
 
-/** Round steps for the money axis: 0, $50K, $100K, $150K rather than $35K, $70K. */
-export function niceTicks(max: number): number[] {
-  if (max <= 0) return [0, 250, 500, 750, 1000]
-  const rough = max / 4
-  const magnitude = 10 ** Math.floor(Math.log10(rough))
-  const step = [1, 2, 2.5, 5, 10].map((m) => m * magnitude).find((s) => s >= rough)!
-  const top = step * Math.ceil(max / step)
-  return Array.from({ length: Math.round(top / step) + 1 }, (_, i) => i * step)
+/** This month's point, with its value beside it. Recharts adds the position props. */
+function LastPoint({ cx, cy, index, value, last }: DotProps) {
+  if (index !== last || cx === undefined || cy === undefined) return null
+  return (
+    <g>
+      <circle cx={cx} cy={cy} r={5} fill={SEA_GREEN} stroke={MIDNIGHT} strokeWidth={2} />
+      <text x={cx + 10} y={cy + 4} fill={SEA_GREEN} className="num" fontSize={12} fontWeight={600}>
+        {moneyShort(value ?? 0)}
+      </text>
+    </g>
+  )
+}
+
+/** The month, with the year under the first month and under each January. */
+function MonthTick({ x, y, payload, index, points }: TickProps) {
+  const item = points[index ?? 0]
+  const showYear = index === 0 || item?.label === 'Jan'
+  return (
+    <g transform={`translate(${x},${y})`}>
+      <text dy={14} textAnchor="middle" fill={LOST_GREY} fontSize={12}>
+        {payload?.value}
+      </text>
+      {showYear && (
+        <text dy={30} textAnchor="middle" fill={LOST_GREY} fontSize={12}>
+          {item?.year}
+        </text>
+      )}
+    </g>
+  )
 }
 
 export function RevenueChart({ months }: { months: MonthFigures[] }) {
   const last = months.length - 1
   const ticks = niceTicks(Math.max(0, ...months.map((m) => m.revenue)))
-  const data = months.map((m) => ({ ...m, label: formatMonth(m.month, 'MMM'), year: formatMonth(m.month, 'yyyy') }))
-
-  function LastPoint({ cx, cy, index, value }: DotProps) {
-    if (index !== last || cx === undefined || cy === undefined) return null
-    return (
-      <g>
-        <circle cx={cx} cy={cy} r={5} fill={SEA_GREEN} stroke={MIDNIGHT} strokeWidth={2} />
-        <text x={cx + 10} y={cy + 4} fill={SEA_GREEN} className="num" fontSize={12} fontWeight={600}>
-          {moneyShort(value ?? 0)}
-        </text>
-      </g>
-    )
-  }
-
-  function Tick({ x, y, payload, index }: { x?: number; y?: number; payload?: { value: string }; index?: number }) {
-    const item = data[index ?? 0]
-    const showYear = index === 0 || item?.label === 'Jan'
-    return (
-      <g transform={`translate(${x},${y})`}>
-        <text dy={14} textAnchor="middle" fill={LOST_GREY} fontSize={12}>
-          {payload?.value}
-        </text>
-        {showYear && (
-          <text dy={30} textAnchor="middle" fill={LOST_GREY} fontSize={12}>
-            {item?.year}
-          </text>
-        )}
-      </g>
-    )
-  }
+  const data: MonthPoint[] = months.map((m) => ({
+    ...m,
+    label: formatMonth(m.month, 'MMM'),
+    year: formatMonth(m.month, 'yyyy'),
+  }))
 
   return (
     <figure className="m-0">
@@ -68,7 +67,14 @@ export function RevenueChart({ months }: { months: MonthFigures[] }) {
           accessibilityLayer={false}
         >
           <CartesianGrid vertical={false} stroke="rgba(205, 216, 219, 0.14)" />
-          <XAxis dataKey="label" axisLine={false} tickLine={false} interval={0} height={40} tick={<Tick />} />
+          <XAxis
+            dataKey="label"
+            axisLine={false}
+            tickLine={false}
+            interval={0}
+            height={40}
+            tick={<MonthTick points={data} />}
+          />
           <YAxis
             axisLine={false}
             tickLine={false}
@@ -89,13 +95,19 @@ export function RevenueChart({ months }: { months: MonthFigures[] }) {
               ) : null
             }
           />
-          <Area type="linear" dataKey="revenue" fill="rgba(205, 216, 219, 0.07)" stroke="none" isAnimationActive={false} />
+          <Area
+            type="linear"
+            dataKey="revenue"
+            fill="rgba(205, 216, 219, 0.07)"
+            stroke="none"
+            isAnimationActive={false}
+          />
           <Line
             type="linear"
             dataKey="revenue"
             stroke={SEA_MIST}
             strokeWidth={2}
-            dot={(props: DotProps) => <LastPoint key={`dot-${props.index}`} {...props} />}
+            dot={(props: Omit<DotProps, 'last'>) => <LastPoint key={`dot-${props.index}`} {...props} last={last} />}
             activeDot={{ r: 5, fill: SEA_MIST, stroke: MIDNIGHT, strokeWidth: 2 }}
             isAnimationActive={false}
           />
