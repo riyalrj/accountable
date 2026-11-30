@@ -10,7 +10,7 @@ Make a separate pass over every change for each of these:
 - **Security:** no secrets or personal data are exposed, and nobody can do what they shouldn't.
 - **Matches spec.md and plan.md:** the change does what those documents say, with nothing missing and nothing extra. The plan is the change's own, in `docs/changes/<branch name>/plan.md`.
 - **Described by spec.md:** flag any code that `docs/spec.md` doesn't describe, such as a screen, field, rule or endpoint it never mentions. Either the spec is missing it or the code shouldn't be there.
-- **Follows STANDARDS.md:** the change's code is written the way `docs/STANDARDS.md` says.
+- **Follows STANDARDS.md:** the change's code and tests are written the way `docs/STANDARDS.md` says.
 
 ## Important
 

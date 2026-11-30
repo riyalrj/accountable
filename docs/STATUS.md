@@ -79,4 +79,4 @@ Two differences are on purpose. The sidebar stays in view as the page scrolls, s
 - `AGENTS.md` says to read the spec first and only the current change's folder. `docs/REVIEW.md` has a pass that flags code the spec doesn't describe.
 - No code changed. Seven code comments still say "concern 4", "concern 5" or "concern 7", numbers from the old spec. Concern 4 is now Contacts 3, concern 5 is Activities and timelines 6, and concern 7 is Speed 1. They can be reworded in the next change that touches that code.
 - `npm test` passed afterwards: 196 pytest, 80 Vitest and 61 Playwright tests.
-- `AGENTS.md` points to `docs/STANDARDS.md`, and `docs/REVIEW.md` has a pass that checks changes against it. The file itself is for the person to write.
+- `AGENTS.md` points to `docs/STANDARDS.md`, and `docs/REVIEW.md` has a pass that checks changes against it.
