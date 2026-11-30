@@ -1,11 +1,17 @@
 import { expect, reseed, test } from './fixtures'
-import { allDeals, busyContact, getJson, pick } from './helpers'
-import type { Page } from '@playwright/test'
+import { allContacts, allDeals, busyContact, getJson, pick } from './helpers'
+import type { APIRequestContext, Page } from '@playwright/test'
 
 test.describe.configure({ mode: 'serial' })
 test.beforeAll(() => reseed())
 
 const contactsTable = (page: Page) => page.getByRole('table', { name: 'Contacts' })
+
+async function addContact(api: APIRequestContext, body: Record<string, unknown>): Promise<{ id: number; name: string }> {
+  const response = await api.post('/api/contacts', { data: body })
+  expect(response.status()).toBe(201)
+  return response.json()
+}
 
 test('a lead with no organization saves, and shows under the Lead filter', async ({ page }) => {
   await page.goto('/contacts')
@@ -110,4 +116,56 @@ test('deleting a contact counts their activities, and their deals stay with no m
   await page.getByRole('searchbox', { name: 'Search deals' }).fill(deals[0].name)
   const row = page.getByRole('table', { name: 'Deals' }).getByRole('row').filter({ hasText: deals[0].name })
   await expect(row).toContainText('None')
+})
+
+test("a contact's New deal starts at their organization, with them as the main contact", async ({ page, api }) => {
+  const contact = (await allContacts(api)).find((c) => c.organization !== null)!
+  await page.goto(`/contacts/${contact.id}`)
+  await page.getByRole('region', { name: 'Deals' }).getByRole('button', { name: 'New deal' }).click()
+  const dialog = page.getByRole('dialog', { name: 'New deal' })
+  await expect(dialog.getByRole('combobox', { name: 'Organization' })).toHaveValue(contact.organization!.name)
+  await expect(dialog.getByRole('combobox', { name: /Main contact/ })).toHaveValue(contact.name)
+  await dialog.getByLabel('Name').fill('Contact page deal')
+  await dialog.getByLabel('Value in US dollars').fill('12000')
+  await dialog.getByRole('button', { name: 'Save' }).click()
+  await expect(dialog).toBeHidden()
+
+  await expect(page.getByRole('table', { name: `Deals with ${contact.name} as main contact` })).toContainText(
+    'Contact page deal',
+  )
+  const [saved] = await allDeals(api, { q: 'Contact page deal' })
+  expect(saved.contact?.id).toBe(contact.id)
+  expect(saved.organization.id).toBe(contact.organization!.id)
+})
+
+test('a contact with no organization has no New deal button', async ({ page, api }) => {
+  const contact = await addContact(api, { name: 'Nomad Lead' })
+  await page.goto(`/contacts/${contact.id}`)
+  const deals = page.getByRole('region', { name: 'Deals' })
+  await expect(deals.getByText('No deals yet.')).toBeVisible()
+  await expect(deals.getByRole('button', { name: 'New deal' })).toHaveCount(0)
+})
+
+test('deleting the only row on the last page moves back to the page before', async ({ page, api }) => {
+  const total = (await getJson<{ total: number }>(api, '/api/contacts')).total
+  // Fillers sort first, so the last contact added is alone on the last page.
+  const fillers = (25 - (total % 25)) % 25
+  for (let n = 1; n <= fillers; n++) await addContact(api, { name: `Aaa Filler ${n}` })
+  await addContact(api, { name: 'Zzz Last Page' })
+  const count = total + fillers + 1
+  const lastPage = Math.ceil(count / 25)
+  expect(count % 25).toBe(1)
+
+  await page.goto(`/contacts?page=${lastPage}`)
+  const pages = page.getByRole('navigation', { name: 'Pages of contacts' })
+  await expect(pages).toContainText(`${count}-${count} of ${count}`)
+  await contactsTable(page).getByRole('button', { name: 'Delete Zzz Last Page' }).click()
+  await page.getByRole('alertdialog', { name: 'Delete contact' }).getByRole('button', { name: 'Delete' }).click()
+
+  const before = lastPage - 1
+  await expect(pages).toContainText(`${(before - 1) * 25 + 1}-${before * 25} of ${count - 1}`)
+  await expect(page).toHaveURL(before > 1 ? new RegExp(`[?&]page=${before}$`) : /\/contacts$/)
+  // The heading row and a full page of 25.
+  await expect(contactsTable(page).getByRole('row')).toHaveCount(26)
+  await expect(page.getByText('No contacts yet.')).toHaveCount(0)
 })

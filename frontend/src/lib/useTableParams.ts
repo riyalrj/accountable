@@ -28,7 +28,7 @@ export type TableParams<F extends string = string> = {
   page: number
   filters: Record<F, string>
   setSort: (column: string) => void
-  setPage: (page: number) => void
+  setPage: (page: number, options?: { replace?: boolean }) => void
   setFilter: (name: F, value: string) => void
 }
 
@@ -100,7 +100,8 @@ export function useTableParams<F extends string = never>({
   )
 
   const setPage = useCallback(
-    (next: number) => update({ page: next > 1 ? String(next) : null }, { replace: false }),
+    (next: number, options: { replace?: boolean } = {}) =>
+      update({ page: next > 1 ? String(next) : null }, { replace: options.replace ?? false }),
     [update],
   )
 
@@ -110,4 +111,35 @@ export function useTableParams<F extends string = never>({
   )
 
   return { q, searchText, setSearchText, sort, order, page, filters, setSort, setPage, setFilter }
+}
+
+type ListResult = {
+  data?: { items: unknown[]; total: number; page_size: number }
+  /** True while the list shows the last answer for another address, as TanStack Query's keepPreviousData does. */
+  isPlaceholderData: boolean
+}
+
+/**
+ * Keeps the table on a page that has rows. When a page past the end comes back empty, such as after
+ * the last row on the last page is deleted, it moves to the new last page, replacing the history
+ * entry so Back doesn't return to the empty page.
+ *
+ * Returns true while the table shouldn't say it's empty: until it has moved, and while the page it
+ * moved to loads with the empty answer still in place.
+ */
+export function usePageInRange(table: Pick<TableParams, 'page' | 'setPage'>, list: ListResult): boolean {
+  const { data, isPlaceholderData } = list
+  const empty = data !== undefined && data.items.length === 0
+  const pastEnd = !isPlaceholderData && empty && table.page > 1
+  const lastPage = data ? Math.max(1, Math.ceil(data.total / data.page_size)) : 1
+  // Always step back, so a page that can't be reached can't hold the table here.
+  const target = Math.max(1, Math.min(lastPage, table.page - 1))
+  const { setPage } = table
+
+  useEffect(() => {
+    if (pastEnd) setPage(target, { replace: true })
+  }, [pastEnd, target, setPage])
+
+  // An empty answer left over from another address says nothing about this one, which is still loading.
+  return pastEnd || (isPlaceholderData && empty)
 }

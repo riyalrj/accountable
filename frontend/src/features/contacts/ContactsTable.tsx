@@ -13,7 +13,7 @@ import { LoadError } from '../../components/States'
 import { useDeleteDialog } from '../../components/useDeleteDialog'
 import { useContacts } from '../../lib/queries'
 import type { ContactRow, Ref } from '../../lib/types'
-import { useTableParams } from '../../lib/useTableParams'
+import { usePageInRange, useTableParams } from '../../lib/useTableParams'
 import { ContactForm } from './ContactForm'
 
 const STATUS_FILTER = [
@@ -44,7 +44,9 @@ export function ContactsTable({ organization, prefix = '', showNewButton = false
     status: table.filters.status,
     organization_id: organization?.id,
   }
-  const { data, isFetching, isError, refetch } = useContacts(query)
+  const list = useContacts(query)
+  const { data, isFetching, isError, refetch } = list
+  const pastEnd = usePageInRange(table, list)
   const [editing, setEditing] = useState<number | null | undefined>(undefined)
   const remove = useDeleteDialog('contacts')
   const formOpen = editing !== undefined || Boolean(newOpen)
@@ -117,9 +119,9 @@ export function ContactsTable({ organization, prefix = '', showNewButton = false
             order={table.order}
             onSort={table.setSort}
             emptyMessage={emptyMessage('contacts', table.q, filtered)}
-            busy={!data && isFetching}
+            busy={(!data && isFetching) || pastEnd}
           />
-          {data && data.total > 0 && (
+          {data && data.total > 0 && !pastEnd && (
             <Pagination page={table.page} pageSize={data.page_size} total={data.total} onPage={table.setPage} label="contacts" />
           )}
         </>

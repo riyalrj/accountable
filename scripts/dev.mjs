@@ -1,5 +1,11 @@
 // npm run dev: installs what's missing, then runs the backend and frontend together.
 // Uses only Node's own modules, because nothing else is installed when it first runs.
+//
+// The frontend is a production build, served by vite preview: a page loads as a few files and
+// React runs its production build, so a full refresh shows its data well within a second.
+// npm run dev -- --hot uses Vite's dev server instead, which shows frontend changes as they're
+// saved. That's for changing the code: a full refresh is slower there, about 1 to 2.5 seconds
+// with a few thousand records.
 
 import { spawn, spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
@@ -12,6 +18,7 @@ const IS_WINDOWS = process.platform === 'win32'
 const HOST = '127.0.0.1'
 const API_PORT = 8000
 const WEB_PORT = 5173
+const HOT = process.argv.slice(2).includes('--hot')
 
 function fail(message) {
   console.error(`\n${message}\n`)
@@ -136,12 +143,17 @@ async function main() {
 
   await checkPorts()
 
+  if (!HOT) {
+    console.log('Building the frontend.')
+    run('npm --workspace frontend exec -- vite build --logLevel error', 'Building the frontend')
+  }
+
   process.on('SIGINT', () => stopAll(0))
   process.on('SIGTERM', () => stopAll(0))
   process.on('SIGHUP', () => stopAll(0))
 
   start('api', `uv run uvicorn accountable.main:app --host ${HOST} --port ${API_PORT} --reload --reload-dir backend/accountable`)
-  start('web', 'npm --workspace frontend run dev')
+  start('web', HOT ? 'npm --workspace frontend run dev' : 'npm --workspace frontend run preview')
 
   const [apiUp, webUp] = await Promise.all([
     waitFor(`http://${HOST}:${API_PORT}/api/meta`, 120_000),
@@ -154,6 +166,8 @@ async function main() {
     return
   }
   console.log(`\nAccountable is running. Open http://localhost:${WEB_PORT} in Google Chrome. Press Ctrl+C to stop.\n`)
+  if (HOT) console.log('Frontend changes show as you save them.\n')
+  else console.log('Frontend changes show after you restart. While changing the code, npm run dev -- --hot shows them as you save.\n')
 }
 
 main()

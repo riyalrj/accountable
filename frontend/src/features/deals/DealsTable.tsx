@@ -16,8 +16,9 @@ import { formatDate, money, percent } from '../../lib/format'
 import { useDeals, useMeta } from '../../lib/queries'
 import { STAGE_STYLE } from '../../lib/stageStyle'
 import type { DealRow, Ref } from '../../lib/types'
-import { useTableParams } from '../../lib/useTableParams'
+import { usePageInRange, useTableParams } from '../../lib/useTableParams'
 import { DealForm } from './DealForm'
+import type { DealPreset } from './dealFormLogic'
 
 const ALL_STAGES = 'all'
 
@@ -28,9 +29,19 @@ type Props = {
   showNewButton?: boolean
   newOpen?: boolean
   onNewOpenChange?: (open: boolean) => void
+  /** What a new deal starts with, when that's more than this table's organization or contact. */
+  preset?: DealPreset
 }
 
-export function DealsTable({ organization, contact, prefix = '', showNewButton = false, newOpen, onNewOpenChange }: Props) {
+export function DealsTable({
+  organization,
+  contact,
+  prefix = '',
+  showNewButton = false,
+  newOpen,
+  onNewOpenChange,
+  preset,
+}: Props) {
   const table = useTableParams({ defaultSort: 'close_date', filters: ['stage', 'late'] as const, prefix })
   const meta = useMeta()
   const stageNames = useMemo(
@@ -47,7 +58,9 @@ export function DealsTable({ organization, contact, prefix = '', showNewButton =
     organization_id: organization?.id,
     contact_id: contact?.id,
   }
-  const { data, isFetching, isError, refetch } = useDeals(query)
+  const list = useDeals(query)
+  const { data, isFetching, isError, refetch } = list
+  const pastEnd = usePageInRange(table, list)
   const [editing, setEditing] = useState<number | null | undefined>(undefined)
   const remove = useDeleteDialog('deals')
   const formOpen = editing !== undefined || Boolean(newOpen)
@@ -148,9 +161,9 @@ export function DealsTable({ organization, contact, prefix = '', showNewButton =
             order={table.order}
             onSort={table.setSort}
             emptyMessage={emptyMessage('deals', table.q, filtered)}
-            busy={!data && isFetching}
+            busy={(!data && isFetching) || pastEnd}
           />
-          {data && data.total > 0 && (
+          {data && data.total > 0 && !pastEnd && (
             <Pagination page={table.page} pageSize={data.page_size} total={data.total} onPage={table.setPage} label="deals" />
           )}
         </>
@@ -164,7 +177,7 @@ export function DealsTable({ organization, contact, prefix = '', showNewButton =
           }
         }}
         dealId={editing ?? null}
-        preset={{ organization: organization ?? null, contact: contact ?? null }}
+        preset={preset ?? { organization: organization ?? null, contact: contact ?? null }}
       />
       {remove.dialog}
     </>

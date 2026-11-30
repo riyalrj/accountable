@@ -165,7 +165,7 @@ class DealIn(BaseModel):
 
 
 class DealPatch(Changes):
-    not_null = ("name", "organization_id", "stage", "value", "close_date")
+    not_null = ("name", "organization_id", "stage", "value", "probability", "close_date")
     name: RequiredText | None = None
     organization_id: int | None = None
     contact_id: int | None = None

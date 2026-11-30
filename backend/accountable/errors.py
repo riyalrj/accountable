@@ -24,6 +24,7 @@ REQUIRED = {
     "name": "Enter a name",
     "organization_id": "Choose an organization",
     "value": "Enter a value",
+    "probability": "Enter a probability from 0 to 100",
     "stage": "Choose a stage",
     "close_date": "Enter a close date",
     "description": "Enter a description",

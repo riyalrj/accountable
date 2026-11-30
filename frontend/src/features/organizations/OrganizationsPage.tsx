@@ -13,7 +13,7 @@ import { useDeleteDialog } from '../../components/useDeleteDialog'
 import { money, websiteHref } from '../../lib/format'
 import { useOrganizations } from '../../lib/queries'
 import type { OrganizationRow } from '../../lib/types'
-import { useTableParams } from '../../lib/useTableParams'
+import { usePageInRange, useTableParams } from '../../lib/useTableParams'
 import { OrganizationForm } from './OrganizationForm'
 
 export function WebsiteLink({ website }: { website: string | null }) {
@@ -28,7 +28,9 @@ export function WebsiteLink({ website }: { website: string | null }) {
 export function OrganizationsPage() {
   const table = useTableParams({ defaultSort: 'name' })
   const query = { q: table.q, sort: table.sort, order: table.order, page: table.page }
-  const { data, isFetching, isError, refetch } = useOrganizations(query)
+  const list = useOrganizations(query)
+  const { data, isFetching, isError, refetch } = list
+  const pastEnd = usePageInRange(table, list)
   const [editing, setEditing] = useState<number | null | undefined>(undefined)
   const remove = useDeleteDialog('organizations')
 
@@ -86,9 +88,9 @@ export function OrganizationsPage() {
               order={table.order}
               onSort={table.setSort}
               emptyMessage={emptyMessage('organizations', table.q)}
-              busy={!data && isFetching}
+              busy={(!data && isFetching) || pastEnd}
             />
-            {data && data.total > 0 && (
+            {data && data.total > 0 && !pastEnd && (
               <Pagination page={table.page} pageSize={data.page_size} total={data.total} onPage={table.setPage} label="organizations" />
             )}
           </>

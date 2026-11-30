@@ -2,6 +2,8 @@ import { defineConfig } from '@playwright/test'
 
 export const API_PORT = 8100
 export const WEB_PORT = 5180
+// A production build, served as npm run dev serves it, for the full-refresh speed check.
+export const BUILD_PORT = 5181
 
 export default defineConfig({
   testDir: 'e2e',
@@ -37,6 +39,18 @@ export default defineConfig({
     {
       command: `npm --workspace frontend run dev -- --port ${WEB_PORT} --bypass-lock`,
       url: `http://127.0.0.1:${WEB_PORT}/`,
+      env: { ACCOUNTABLE_API_URL: `http://127.0.0.1:${API_PORT}` },
+      reuseExistingServer: false,
+      timeout: 120_000,
+      stdout: 'ignore',
+      stderr: 'pipe',
+    },
+    {
+      // Built into tmp/, so it never touches the build npm run dev serves from frontend/dist.
+      command:
+        'npm --workspace frontend exec -- vite build --outDir ../tmp/e2e-dist --emptyOutDir --logLevel error' +
+        ` && npm --workspace frontend run preview -- --outDir ../tmp/e2e-dist --port ${BUILD_PORT}`,
+      url: `http://127.0.0.1:${BUILD_PORT}/`,
       env: { ACCOUNTABLE_API_URL: `http://127.0.0.1:${API_PORT}` },
       reuseExistingServer: false,
       timeout: 120_000,

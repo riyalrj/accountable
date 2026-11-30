@@ -59,10 +59,18 @@ def test_a_value_of_zero_and_probabilities_at_the_ends_are_fine(api):
 
 def test_required_fields_cant_be_cleared(client, api):
     deal = api.deal(api.org()["id"])
-    for field in ("name", "organization_id", "stage", "value", "close_date"):
+    for field in ("name", "organization_id", "stage", "value", "probability", "close_date"):
         response = client.patch(f"/api/deals/{deal['id']}", json={field: None})
         assert response.status_code == 422, field
         assert field in response.json()["errors"]
+
+
+def test_a_probability_cleared_with_a_stage_change_gets_a_422_not_a_server_error(client, api):
+    deal = api.deal(api.org()["id"])
+    response = client.patch(f"/api/deals/{deal['id']}", json={"stage": "proposal", "probability": None})
+    assert response.status_code == 422
+    assert response.json() == {"errors": {"probability": "Enter a probability from 0 to 100"}}
+    assert client.get(f"/api/deals/{deal['id']}").json()["stage"] == "new"
 
 
 def test_a_main_contact_from_another_organization_gets_a_422(client, api):

@@ -1,7 +1,7 @@
 import { act, render } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { useTableParams } from './useTableParams'
+import { usePageInRange, useTableParams } from './useTableParams'
 import type { TableParams } from './useTableParams'
 
 let params: TableParams<'status'>
@@ -99,5 +99,72 @@ describe('useTableParams', () => {
     act(() => params.setPage(2))
     await act(() => router.navigate('/contacts?q=ben'))
     expect(params.searchText).toBe('ben')
+  })
+})
+
+describe('usePageInRange', () => {
+  type List = Parameters<typeof usePageInRange>[1]
+  let listFor: (page: number) => List
+  let seen: boolean[]
+
+  function RangeProbe() {
+    params = useTableParams({ defaultSort: 'name', filters: ['status'] as const })
+    seen.push(usePageInRange(params, listFor(params.page)))
+    return null
+  }
+
+  function setupRange(url: string) {
+    seen = []
+    const router = createMemoryRouter([{ path: '/contacts', element: <RangeProbe /> }], { initialEntries: [url] })
+    render(<RouterProvider router={router} />)
+    return router
+  }
+
+  const rows = (count: number) => Array.from({ length: count }, (_, index) => ({ id: index + 1 }))
+  const answer = (items: unknown[], total: number, isPlaceholderData = false): List => ({
+    data: { items, total, page_size: 25 },
+    isPlaceholderData,
+  })
+
+  it('moves back to the new last page when a page past the end comes back empty', () => {
+    // 50 contacts: the 51st was on page 3 and has just been deleted.
+    listFor = (page) => answer(page <= 2 ? rows(25) : [], 50)
+    const router = setupRange('/contacts?page=3&status=lead')
+    expect(search(router).get('page')).toBe('2')
+    expect(search(router).get('status')).toBe('lead')
+    // Replaced, so Back doesn't return to the empty page.
+    expect(router.state.historyAction).toBe('REPLACE')
+    // Past the end at first, so the table holds off saying it's empty, then in range.
+    expect(seen[0]).toBe(true)
+    expect(seen[seen.length - 1]).toBe(false)
+  })
+
+  it('goes back to page 1 when the whole list is empty', () => {
+    listFor = () => answer([], 0)
+    const router = setupRange('/contacts?page=3')
+    expect(search(router).get('page')).toBeNull()
+    expect(params.page).toBe(1)
+    expect(seen[seen.length - 1]).toBe(false)
+  })
+
+  it("leaves the page alone while the list still shows another page's answer, and holds off the empty message", () => {
+    listFor = () => answer([], 5, true)
+    const router = setupRange('/contacts?page=3')
+    expect(search(router).get('page')).toBe('3')
+    // The empty answer belongs to another address, so the table waits rather than saying it's empty.
+    expect(seen.every((value) => value === true)).toBe(true)
+  })
+
+  it('shows the rows of a page while it reloads', () => {
+    listFor = () => answer(rows(25), 50, true)
+    setupRange('/contacts?page=2')
+    expect(seen.every((value) => value === false)).toBe(true)
+  })
+
+  it('leaves an empty first page alone', () => {
+    listFor = () => answer([], 0)
+    const router = setupRange('/contacts')
+    expect(router.state.historyAction).toBe('POP')
+    expect(seen.every((value) => value === false)).toBe(true)
   })
 })

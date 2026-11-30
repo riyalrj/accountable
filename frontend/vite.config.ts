@@ -19,6 +19,9 @@ export default defineConfig({
       '/api': { target: apiUrl, changeOrigin: true },
     },
   },
+  // npm run dev serves a production build with vite preview, at the same address. It takes the
+  // host, strictPort and /api proxy from server above.
+  preview: { port: 5173 },
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],

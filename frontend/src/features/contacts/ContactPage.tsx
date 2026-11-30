@@ -74,7 +74,13 @@ export function ContactPage() {
         </Panel>
         <div className="flex min-w-0 flex-col gap-4">
           <Panel title="Deals" sub="Where they are the main contact">
-            <DealsTable contact={self} prefix="deals_" />
+            <DealsTable
+              contact={self}
+              prefix="deals_"
+              // A deal's main contact works at its organization, so a contact with none can't start a deal.
+              showNewButton={contact.organization !== null}
+              preset={{ organization: contact.organization, contact: self }}
+            />
           </Panel>
           <Timeline kind="contacts" id={contact.id} />
         </div>

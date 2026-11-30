@@ -3,6 +3,8 @@ import { test as base, expect } from '@playwright/test'
 import type { APIRequestContext } from '@playwright/test'
 
 export const API_URL = 'http://127.0.0.1:8100'
+/** The production build, served as npm run dev serves it (BUILD_PORT in playwright.config.ts). */
+export const BUILD_URL = 'http://127.0.0.1:5181'
 export const E2E_DB = 'tmp/e2e.db'
 
 /** Resets the test database with the real seed command, as a user would. */
