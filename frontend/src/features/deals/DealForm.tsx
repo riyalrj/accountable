@@ -1,17 +1,18 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { useEffectEvent, useLayoutEffect, useRef } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
 import { Combobox } from '../../components/Combobox'
-import { applyServerErrors, SelectField, TextField } from '../../components/Fields'
+import { SelectField, TextField } from '../../components/Fields'
 import { FormDialog } from '../../components/FormDialog'
-import { useToast } from '../../components/Toaster'
+import { useToast } from '../../components/useToast'
 import { get, patch, post } from '../../lib/api'
 import { keys, refreshAfterChange, useMeta } from '../../lib/queries'
 import { searchContactsAt, searchOrganizations } from '../../lib/search'
+import { applyServerErrors } from '../../lib/serverErrors'
 import { STAGE_STYLE } from '../../lib/stageStyle'
-import type { Deal } from '../../lib/types'
+import type { Deal, Meta } from '../../lib/types'
 import {
   changedFields,
   chooseOrganization,
@@ -43,6 +44,16 @@ const schema = z.object({
 
 const FIELDS = ['name', 'organization', 'contact', 'stage', 'value', 'probability', 'close_date'] as const
 const RENAME = { organization_id: 'organization', contact_id: 'contact' }
+// What the fields hold for the moment before the form is filled, so each control starts with a value.
+const EMPTY: DealFormValues = {
+  name: '',
+  organization: null,
+  contact: null,
+  stage: 'new',
+  value: '',
+  probability: '',
+  close_date: '',
+}
 
 type Props = {
   open: boolean
@@ -63,28 +74,29 @@ export function DealForm({ open, onOpenChange, dealId = null, preset, onSaved }:
     queryFn: () => get<Deal>(`/deals/${dealId}`),
     enabled: open && editing,
   })
-  const [formError, setFormError] = useState<string | null>(null)
-  const [initial, setInitial] = useState<DealFormValues | null>(null)
+  // The values the form opened with, so saving an edit sends only what changed.
+  const initial = useRef<DealFormValues | null>(null)
   const { register, control, handleSubmit, reset, setError, setValue, getValues, formState } = useForm<DealFormValues>({
     resolver: zodResolver(schema),
+    defaultValues: EMPTY,
   })
   const organization = useWatch({ control, name: 'organization' })
 
   const loaded = meta.data !== undefined && (!editing || existing.data !== undefined)
-  useEffect(() => {
-    if (open && loaded && meta.data) {
-      const values = editing && existing.data ? dealValues(existing.data) : newDealValues(meta.data, preset)
-      setInitial(values)
-      reset(values)
-      setFormError(null)
-    }
-    // The preset is read when the form opens.
-  }, [open, loaded, existing.data, meta.data, reset])
+  // The preset is read when the form opens, and doesn't refill the form if it changes later.
+  const fill = useEffectEvent((deal: Deal | undefined, meta: Meta) => {
+    initial.current = editing && deal ? dealValues(deal) : newDealValues(meta, preset)
+    reset(initial.current)
+  })
+  // A layout effect, so the form's values are in place before the fields are painted.
+  useLayoutEffect(() => {
+    if (open && meta.data && loaded) fill(existing.data, meta.data)
+  }, [open, loaded, existing.data, meta.data])
 
   const save = useMutation({
     mutationFn: (values: DealFormValues) => {
       if (!editing) return post<Deal>('/deals', toBody(values))
-      return patch<Deal>(`/deals/${dealId}`, changedFields(initial ?? values, values))
+      return patch<Deal>(`/deals/${dealId}`, changedFields(initial.current ?? values, values))
     },
     onSuccess: async (deal) => {
       toast('Deal saved')
@@ -92,18 +104,13 @@ export function DealForm({ open, onOpenChange, dealId = null, preset, onSaved }:
       onSaved?.(deal)
       await refreshAfterChange(client)
     },
-    onError: (error) => setFormError(applyServerErrors(error, setError, FIELDS, 'deal', RENAME)),
+    onError: (error) => setError('root', { message: applyServerErrors(error, setError, FIELDS, 'deal', RENAME) }),
   })
 
   const onSubmit = handleSubmit(
-    (values) => {
-      setFormError(null)
-      save.mutate(values)
-    },
-    () => setFormError("Couldn't save the deal. Check the fields marked below."),
+    (values) => save.mutate(values),
+    () => setError('root', { message: "Couldn't save the deal. Check the fields marked below." }),
   )
-
-  const stages = meta.data?.stages ?? []
 
   return (
     <FormDialog
@@ -112,9 +119,9 @@ export function DealForm({ open, onOpenChange, dealId = null, preset, onSaved }:
       title={editing ? 'Edit deal' : 'New deal'}
       onSubmit={onSubmit}
       saving={save.isPending || !loaded}
-      formError={formError}
+      formError={formState.errors.root?.message}
     >
-      {loaded && initial && (
+      {loaded && (
         <>
           <TextField label="Name" autoComplete="off" error={formState.errors.name?.message} {...register('name')} />
           <Controller
@@ -166,7 +173,11 @@ export function DealForm({ open, onOpenChange, dealId = null, preset, onSaved }:
                     setValue('probability', updated.probability, { shouldValidate: true })
                     setValue('close_date', updated.close_date, { shouldValidate: true })
                   }}
-                  options={stages.map((s) => ({ value: s.key, label: s.name, swatch: STAGE_STYLE[s.key].fill }))}
+                  options={(meta.data?.stages ?? []).map((s) => ({
+                    value: s.key,
+                    label: s.name,
+                    swatch: STAGE_STYLE[s.key].fill,
+                  }))}
                   error={formState.errors.stage?.message}
                 />
               )}
@@ -186,7 +197,12 @@ export function DealForm({ open, onOpenChange, dealId = null, preset, onSaved }:
               error={formState.errors.probability?.message}
               {...register('probability')}
             />
-            <TextField label="Close date" type="date" error={formState.errors.close_date?.message} {...register('close_date')} />
+            <TextField
+              label="Close date"
+              type="date"
+              error={formState.errors.close_date?.message}
+              {...register('close_date')}
+            />
           </div>
         </>
       )}

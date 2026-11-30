@@ -5,11 +5,8 @@ import { useId } from 'react'
 import { money } from '../../lib/format'
 import { STAGE_STYLE } from '../../lib/stageStyle'
 import type { Card, Column as ColumnData, StageKey } from '../../lib/types'
+import { columnId } from './columnIds'
 import { SortableDealCard } from './DealCard'
-
-export const columnId = (stage: StageKey) => `column:${stage}`
-export const isColumnId = (id: unknown): id is string => typeof id === 'string' && id.startsWith('column:')
-export const stageOfColumnId = (id: string) => id.slice('column:'.length) as StageKey
 
 type Props = {
   column: ColumnData

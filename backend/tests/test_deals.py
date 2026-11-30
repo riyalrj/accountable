@@ -39,8 +39,16 @@ def test_a_new_deal_defaults(client, api):
         ({"name": "X", "organization_id": 1, "value": 1.5}, "value", "Enter a whole number of dollars, 0 or more"),
         ({"name": "X", "organization_id": 1, "value": -1}, "value", "Enter a whole number of dollars, 0 or more"),
         ({"name": "X", "organization_id": 1, "value": "lots"}, "value", "Enter a whole number of dollars, 0 or more"),
-        ({"name": "X", "organization_id": 1, "value": 1, "probability": 101}, "probability", "Enter a probability from 0 to 100"),
-        ({"name": "X", "organization_id": 1, "value": 1, "probability": -1}, "probability", "Enter a probability from 0 to 100"),
+        (
+            {"name": "X", "organization_id": 1, "value": 1, "probability": 101},
+            "probability",
+            "Enter a probability from 0 to 100",
+        ),
+        (
+            {"name": "X", "organization_id": 1, "value": 1, "probability": -1},
+            "probability",
+            "Enter a probability from 0 to 100",
+        ),
         ({"name": "X", "organization_id": 999, "value": 1}, "organization_id", "Choose an organization from the list"),
     ],
 )
@@ -108,9 +116,12 @@ def test_a_changed_organization_clears_a_main_contact_who_doesnt_work_there(clie
     ).json()
     assert both["contact"]["name"] == "Maya Chen"
     assert client.patch(f"/api/deals/{deal['id']}", json={"contact_id": None}).json()["contact"] is None
-    assert client.patch(
-        f"/api/deals/{deal['id']}", json={"organization_id": orrin["id"], "contact_id": ben["id"]}
-    ).json()["contact"]["name"] == "Ben Achterberg"
+    assert (
+        client.patch(f"/api/deals/{deal['id']}", json={"organization_id": orrin["id"], "contact_id": ben["id"]}).json()[
+            "contact"
+        ]["name"]
+        == "Ben Achterberg"
+    )
 
 
 def test_a_patch_stage_change_follows_the_rules_end_to_end(client, api):
@@ -182,7 +193,10 @@ def test_the_filters(client, api):
     late_row = client.get("/api/deals", params={"late": "true"}).json()["items"][0]
     assert late_row["late"] is True
     assert {d["name"]: d["late"] for d in client.get("/api/deals").json()["items"]} == {
-        "Late one": True, "Due today": False, "Old win": False, "Future": False,
+        "Late one": True,
+        "Due today": False,
+        "Old win": False,
+        "Future": False,
     }
 
 

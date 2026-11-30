@@ -1,0 +1,11 @@
+# gitleaks' own rules, with two exceptions. npm run check:secrets uses it.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Your own keys, in .env. Git ignores it, and npm run check:secrets fails if git ever stores it."
+paths = ['''^\.env$''']
+
+[[allowlists]]
+description = "Python packages in .venv on Windows. gitleaks already skips them on Mac and Linux, where they're in lib/python3.x/site-packages."
+paths = ['''^\.venv/Lib/site-packages/''']

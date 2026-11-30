@@ -53,7 +53,10 @@ export function ContactPage() {
               [
                 'Organization',
                 contact.organization ? (
-                  <Link to={`/organizations/${contact.organization.id}`} className="font-medium text-cerulean-ink hover:underline">
+                  <Link
+                    to={`/organizations/${contact.organization.id}`}
+                    className="font-medium text-cerulean-ink hover:underline"
+                  >
                     {contact.organization.name}
                   </Link>
                 ) : null,

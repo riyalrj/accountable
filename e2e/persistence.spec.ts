@@ -23,12 +23,28 @@ async function stopBackend(child: ChildProcess) {
   if (child.pid === undefined) return
   if (process.platform === 'win32') spawnSync(`taskkill /pid ${child.pid} /T /F`, { shell: true, stdio: 'ignore' })
   else process.kill(-child.pid, 'SIGTERM')
-  await expect.poll(async () => fetch(`${RESTART_URL}/api/meta`).then(() => 'up', () => 'down'), { timeout: 15_000 }).toBe('down')
+  await expect
+    .poll(
+      async () =>
+        fetch(`${RESTART_URL}/api/meta`).then(
+          () => 'up',
+          () => 'down',
+        ),
+      { timeout: 15_000 },
+    )
+    .toBe('down')
 }
 
 async function waitUntilUp() {
   await expect
-    .poll(async () => fetch(`${RESTART_URL}/api/meta`).then((r) => r.status, () => 0), { timeout: 60_000, intervals: [250] })
+    .poll(
+      async () =>
+        fetch(`${RESTART_URL}/api/meta`).then(
+          (r) => r.status,
+          () => 0,
+        ),
+      { timeout: 60_000, intervals: [250] },
+    )
     .toBe(200)
 }
 

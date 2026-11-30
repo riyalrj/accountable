@@ -45,13 +45,17 @@ export function Hero({ data }: { data: Dashboard }) {
     >
       <div>
         <h2 className="text-body font-medium">Revenue won in {monthName}</h2>
-        <p className="num mt-1.5 text-hero font-semibold tracking-[-0.04em] text-white">{money(data.revenue_this_month)}</p>
+        <p className="num mt-1.5 text-hero font-semibold tracking-[-0.04em] text-white">
+          {money(data.revenue_this_month)}
+        </p>
         <p className="mt-1.5">{changeLine(data)}</p>
         <dl className="mt-[34px] grid grid-cols-3 gap-[18px]">
           {minis.map(([label, value, note]) => (
             <div key={label}>
               <dt className="text-[12.5px]">{label}</dt>
-              <dd className="num mt-1 text-[19px] leading-[26px] font-semibold tracking-[-0.02em] text-white">{value}</dd>
+              <dd className="num mt-1 text-[19px] leading-[26px] font-semibold tracking-[-0.02em] text-white">
+                {value}
+              </dd>
               <dd className="text-small text-lost">{note}</dd>
             </div>
           ))}

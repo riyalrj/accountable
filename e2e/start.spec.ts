@@ -36,6 +36,11 @@ test('Organizations, Contacts, Deals and Pipeline each show sample records, and 
   await nav.getByRole('link', { name: 'Pipeline' }).click()
   await expect(nav.getByRole('link', { name: 'Pipeline' })).toHaveAttribute('aria-current', 'page')
   for (const stage of ['New', 'Qualified', 'Proposal', 'Negotiation', 'Won', 'Lost']) {
-    await expect(page.getByRole('list', { name: `${stage} deals` }).getByRole('button').first()).toBeVisible()
+    await expect(
+      page
+        .getByRole('list', { name: `${stage} deals` })
+        .getByRole('button')
+        .first(),
+    ).toBeVisible()
   }
 })

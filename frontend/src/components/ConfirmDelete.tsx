@@ -27,7 +27,9 @@ export function ConfirmDelete({ open, onOpenChange, title, message, onConfirm, d
           className="fixed top-[20vh] left-1/2 z-50 w-[460px] max-w-[calc(100vw-32px)] -translate-x-1/2 rounded-panel bg-panel p-6 shadow-xl"
         >
           <AlertDialog.Title className="text-lg font-semibold">{title}</AlertDialog.Title>
-          <AlertDialog.Description className="mt-2">{message ?? 'Checking what else this deletes.'}</AlertDialog.Description>
+          <AlertDialog.Description className="mt-2">
+            {message ?? 'Checking what else this deletes.'}
+          </AlertDialog.Description>
           {error && (
             <p role="alert" className="mt-3 rounded-card bg-raspberry-tint px-3 py-2 font-medium">
               {error}

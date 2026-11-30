@@ -7,7 +7,10 @@ test.beforeAll(() => reseed())
 
 const contactsTable = (page: Page) => page.getByRole('table', { name: 'Contacts' })
 
-async function addContact(api: APIRequestContext, body: Record<string, unknown>): Promise<{ id: number; name: string }> {
+async function addContact(
+  api: APIRequestContext,
+  body: Record<string, unknown>,
+): Promise<{ id: number; name: string }> {
   const response = await api.post('/api/contacts', { data: body })
   expect(response.status()).toBe(201)
   return response.json()
@@ -69,7 +72,9 @@ test('changing the organization of a main contact warns, then leaves their deals
   api,
 }) => {
   const { contact, deals } = await busyContact(api, 2)
-  const others = (await getJson<{ items: { id: number; name: string }[] }>(api, '/api/organizations', { page_size: 100 })).items
+  const others = (
+    await getJson<{ items: { id: number; name: string }[] }>(api, '/api/organizations', { page_size: 100 })
+  ).items
   const target = others.find((o) => o.id !== contact.organization!.id)!
 
   await page.goto(`/contacts/${contact.id}`)
@@ -94,7 +99,9 @@ test('deleting a contact counts their activities, and their deals stay with no m
   const { contact, deals, activities } = await busyContact(api, 1, 1)
   await page.goto('/contacts')
   await page.getByRole('searchbox', { name: 'Search contacts' }).fill(contact.name)
-  await contactsTable(page).getByRole('button', { name: `Delete ${contact.name}` }).click()
+  await contactsTable(page)
+    .getByRole('button', { name: `Delete ${contact.name}` })
+    .click()
   const dialog = page.getByRole('alertdialog', { name: 'Delete contact' })
   const activityText = activities === 1 ? '1 activity' : `${activities} activities`
   const dealText = deals.length === 1 ? 'Their 1 deal stays' : `Their ${deals.length} deals stay`

@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import func, inspect, insert, select
+from sqlalchemy import func, insert, inspect, select
 from sqlalchemy.exc import IntegrityError
 
 from accountable import db, settings
@@ -49,19 +49,24 @@ def test_the_tables_and_indexes_exist(client):
 def test_the_checks_hold(client):
     with db.get_engine().begin() as connection:
         org_id = connection.execute(
-            insert(organizations).values(name="Acme", created_at=NOW, updated_at=NOW)
-        ).inserted_primary_key[0]
+            insert(organizations).values(name="Acme", created_at=NOW, updated_at=NOW).returning(organizations.c.id)
+        ).scalar_one()
     bad_rows = [
-        dict(stage="sideways", value=1, probability=10),
-        dict(stage="new", value=-1, probability=10),
-        dict(stage="new", value=1, probability=101),
+        {"stage": "sideways", "value": 1, "probability": 10},
+        {"stage": "new", "value": -1, "probability": 10},
+        {"stage": "new", "value": 1, "probability": 101},
     ]
     for row in bad_rows:
         with pytest.raises(IntegrityError), db.get_engine().begin() as connection:
             connection.execute(
                 insert(deals).values(
-                    name="Bad", organization_id=org_id, close_date=NOW.date(), position=0,
-                    created_at=NOW, updated_at=NOW, **row,
+                    name="Bad",
+                    organization_id=org_id,
+                    close_date=NOW.date(),
+                    position=0,
+                    created_at=NOW,
+                    updated_at=NOW,
+                    **row,
                 )
             )
 

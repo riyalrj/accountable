@@ -53,7 +53,11 @@ test('axe finds nothing on an open deal form or an open delete dialog', async ({
   await expectNoViolations(page)
   await page.keyboard.press('Escape')
 
-  await page.getByRole('table', { name: 'Deals' }).getByRole('button', { name: /^Delete / }).first().click()
+  await page
+    .getByRole('table', { name: 'Deals' })
+    .getByRole('button', { name: /^Delete / })
+    .first()
+    .click()
   const dialog = page.getByRole('alertdialog', { name: 'Delete deal' })
   await expect(dialog.getByRole('button', { name: 'Delete' })).toBeEnabled()
   await expectNoViolations(page)
@@ -63,7 +67,9 @@ test('late and overdue items say so in words', async ({ page, api }) => {
   const late = await allDeals(api, { late: true })
   await page.goto('/deals?late=true')
   for (const deal of late) {
-    await expect(page.getByRole('table', { name: 'Deals' }).getByRole('row').filter({ hasText: deal.name })).toContainText('Late')
+    await expect(
+      page.getByRole('table', { name: 'Deals' }).getByRole('row').filter({ hasText: deal.name }),
+    ).toContainText('Late')
   }
   await page.goto('/')
   const overdue = page.getByRole('region', { name: 'Overdue' }).getByRole('listitem')

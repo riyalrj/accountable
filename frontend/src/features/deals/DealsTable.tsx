@@ -3,24 +3,29 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { LateBadge, StageBadge } from '../../components/Badge'
 import { Button } from '../../components/Button'
-import { DataTable, emptyMessage } from '../../components/DataTable'
+import { emptyMessage } from '../../components/emptyMessage'
 import type { TableColumn } from '../../components/DataTable'
 import { SelectField } from '../../components/Fields'
 import { Toggle } from '../../components/Filters'
-import { Pagination } from '../../components/Pagination'
+import { PagedTable } from '../../components/PagedTable'
 import { RowActions } from '../../components/RowActions'
 import { SearchBox } from '../../components/SearchBox'
-import { LoadError } from '../../components/States'
 import { useDeleteDialog } from '../../components/useDeleteDialog'
 import { formatDate, money, percent } from '../../lib/format'
 import { useDeals, useMeta } from '../../lib/queries'
 import { STAGE_STYLE } from '../../lib/stageStyle'
 import type { DealRow, Ref } from '../../lib/types'
-import { usePageInRange, useTableParams } from '../../lib/useTableParams'
+import { useTableParams } from '../../lib/useTableParams'
 import { DealForm } from './DealForm'
 import type { DealPreset } from './dealFormLogic'
 
 const ALL_STAGES = 'all'
+
+function caption(organization: Ref | undefined, contact: Ref | undefined): string {
+  if (organization) return `Deals with ${organization.name}`
+  if (contact) return `Deals with ${contact.name} as main contact`
+  return 'Deals'
+}
 
 type Props = {
   organization?: Ref
@@ -59,10 +64,8 @@ export function DealsTable({
     contact_id: contact?.id,
   }
   const list = useDeals(query)
-  const { data, isFetching, isError, refetch } = list
-  const pastEnd = usePageInRange(table, list)
   const [editing, setEditing] = useState<number | null | undefined>(undefined)
-  const remove = useDeleteDialog('deals')
+  const { ask: askDelete, dialog: deleteDialog } = useDeleteDialog('deals')
   const formOpen = editing !== undefined || Boolean(newOpen)
 
   const columns = useMemo<TableColumn<DealRow>[]>(() => {
@@ -107,7 +110,13 @@ export function DealsTable({
         cell: (row) => <StageBadge stage={row.stage} name={stageNames[row.stage] ?? row.stage} />,
       },
       { id: 'value', header: 'Value', sortable: true, numeric: true, cell: (row) => money(row.value) },
-      { id: 'probability', header: 'Probability', sortable: true, numeric: true, cell: (row) => percent(row.probability) },
+      {
+        id: 'probability',
+        header: 'Probability',
+        sortable: true,
+        numeric: true,
+        cell: (row) => percent(row.probability),
+      },
       {
         id: 'close_date',
         header: 'Close date',
@@ -123,11 +132,11 @@ export function DealsTable({
         id: 'actions',
         header: 'Actions',
         className: 'w-24 text-right',
-        cell: (row) => <RowActions name={row.name} onEdit={() => setEditing(row.id)} onDelete={() => remove.ask(row)} />,
+        cell: (row) => <RowActions name={row.name} onEdit={() => setEditing(row.id)} onDelete={() => askDelete(row)} />,
       },
     ]
     return all.filter((column): column is TableColumn<DealRow> => column !== false)
-  }, [organization, contact, remove.ask, stageNames])
+  }, [organization, contact, askDelete, stageNames])
 
   const filtered = Boolean(table.filters.stage || table.filters.late)
   return (
@@ -138,10 +147,18 @@ export function DealsTable({
           <StageFilter
             value={table.filters.stage}
             onChange={(value) => table.setFilter('stage', value)}
-            stages={(meta.data?.stages ?? []).map((s) => ({ value: s.key, label: s.name, swatch: STAGE_STYLE[s.key].fill }))}
+            stages={(meta.data?.stages ?? []).map((s) => ({
+              value: s.key,
+              label: s.name,
+              swatch: STAGE_STYLE[s.key].fill,
+            }))}
           />
         </div>
-        <Toggle label="Late only" checked={table.filters.late === 'true'} onChange={(on) => table.setFilter('late', on ? 'true' : '')} />
+        <Toggle
+          label="Late only"
+          checked={table.filters.late === 'true'}
+          onChange={(on) => table.setFilter('late', on ? 'true' : '')}
+        />
         {showNewButton && (
           <Button className="ml-auto" onClick={() => setEditing(null)}>
             <Plus aria-hidden="true" className="size-4" />
@@ -149,25 +166,14 @@ export function DealsTable({
           </Button>
         )}
       </div>
-      {isError ? (
-        <LoadError onRetry={() => refetch()} />
-      ) : (
-        <>
-          <DataTable
-            caption={organization ? `Deals with ${organization.name}` : contact ? `Deals with ${contact.name} as main contact` : 'Deals'}
-            columns={columns}
-            rows={data?.items ?? []}
-            sort={table.sort}
-            order={table.order}
-            onSort={table.setSort}
-            emptyMessage={emptyMessage('deals', table.q, filtered)}
-            busy={(!data && isFetching) || pastEnd}
-          />
-          {data && data.total > 0 && !pastEnd && (
-            <Pagination page={table.page} pageSize={data.page_size} total={data.total} onPage={table.setPage} label="deals" />
-          )}
-        </>
-      )}
+      <PagedTable
+        caption={caption(organization, contact)}
+        columns={columns}
+        list={list}
+        table={table}
+        emptyMessage={emptyMessage('deals', table.q, filtered)}
+        label="deals"
+      />
       <DealForm
         open={formOpen}
         onOpenChange={(open) => {
@@ -179,7 +185,7 @@ export function DealsTable({
         dealId={editing ?? null}
         preset={preset ?? { organization: organization ?? null, contact: contact ?? null }}
       />
-      {remove.dialog}
+      {deleteDialog}
     </>
   )
 }

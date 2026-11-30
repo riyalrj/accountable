@@ -5,16 +5,10 @@ import { OverdueBadge } from '../../components/Badge'
 import { Checkbox } from '../../components/Checkbox'
 import { dueText, formatDate, formatDateTime } from '../../lib/format'
 import { STAGE_STYLE } from '../../lib/stageStyle'
-import type { ActivityType, Ref, StageKey, TimelineItem } from '../../lib/types'
-import { TYPE_NAMES } from './ActivityForm'
+import type { ActivityType, Ref, TimelineItem } from '../../lib/types'
+import { stageChangeText, TYPE_NAMES } from './labels'
 
 export const TYPE_ICONS: Record<ActivityType, LucideIcon> = { note: FileText, call: Phone, email: Mail }
-
-/** "Moved from Proposal to Negotiation", or "Created at Qualified" for a new deal. */
-export function stageChangeText(from: StageKey | null | undefined, to: StageKey, names: Record<string, string>): string {
-  if (!from) return `Created at ${names[to] ?? to}`
-  return `Moved from ${names[from] ?? from} to ${names[to] ?? to}`
-}
 
 export function TypeIcon({ item, size = 'md' }: { item: TimelineItem; size?: 'md' | 'sm' }) {
   const box = size === 'md' ? 'size-[30px]' : 'size-7'

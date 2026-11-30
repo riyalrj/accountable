@@ -55,7 +55,11 @@ export function DealPage() {
             items={[
               [
                 'Organization',
-                <Link key="org" to={`/organizations/${deal.organization.id}`} className="font-medium text-cerulean-ink hover:underline">
+                <Link
+                  key="org"
+                  to={`/organizations/${deal.organization.id}`}
+                  className="font-medium text-cerulean-ink hover:underline"
+                >
                   {deal.organization.name}
                 </Link>,
               ],

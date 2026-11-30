@@ -54,9 +54,7 @@ describe('ConfirmDelete', () => {
   })
 
   it('waits for the counts before Delete can be pressed', () => {
-    render(
-      <ConfirmDelete open onOpenChange={() => {}} title="Delete deal" message={null} onConfirm={() => {}} />,
-    )
+    render(<ConfirmDelete open onOpenChange={() => {}} title="Delete deal" message={null} onConfirm={() => {}} />)
     expect(screen.getByRole('button', { name: 'Delete' })).toBeDisabled()
   })
 })

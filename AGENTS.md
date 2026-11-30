@@ -18,12 +18,19 @@ A change that alters what the product does updates `docs/spec.md` so that it des
 
 Update `docs/STATUS.md` when you finish a piece of work
 
-## Tests
+## Checks and tests
 
-Run `npm test` before you call a piece of work finished, and don't call it finished until it passes. It runs every test, in this order, stops at the first suite that fails and exits with an error:
+Run `npm run check` before you call a piece of work finished, and don't call it finished until it passes. It runs these in order, stops at the first that fails and exits with an error:
 
-1. `npm run test:backend`: the pytest unit tests in `backend/tests/`
-2. `npm run test:frontend`: the TypeScript type check, then the Vitest unit tests in `frontend/src/`
-3. `npm run test:e2e`: the Playwright tests in `e2e/`, in Google Chrome
+1. `npm run check:format`: Prettier and ruff format. `npm run format` fixes what it finds.
+2. `npm run check:lint`: ESLint and ruff check, including a cyclomatic complexity of at most 15 per function
+3. `npm run check:types`: tsc for the frontend and ty for the backend
+4. `npm run check:secrets`: gitleaks over every commit on every branch and over the files on disk. It lets the git-ignored `.env` through.
+5. `npm test`, which runs every test, in this order:
+   1. `npm run test:backend`: the pytest unit tests in `backend/tests/`, which must cover at least 80% of the backend
+   2. `npm run test:frontend`: the TypeScript type check, then the Vitest unit tests in `frontend/src/`, which must cover at least 80% of the frontend
+   3. `npm run test:e2e`: the Playwright tests in `e2e/`, in Google Chrome
 
-A full run takes about 10 minutes, most of it Playwright. While you work, run one suite with its own script, or one spec with `npm run test:e2e -- e2e/deals.spec.ts`, then run `npm test` at the end. The tests use their own database and ports, so they never touch your data and can run while `npm run dev` is running. A `test.only` left in a Vitest or Playwright test fails the run.
+`npm run check:quick` runs the same without the end-to-end tests. A full `npm run check` takes about 10 minutes, most of it Playwright. While you work, run one step or suite with its own script, or one spec with `npm run test:e2e -- e2e/deals.spec.ts`, then run `npm run check` at the end. The tests use their own database and ports, so they never touch your data and can run while `npm run dev` is running. A `test.only` left in a Vitest or Playwright test fails the run.
+
+Don't loosen a rule, a coverage minimum or the gitleaks allowlist to get a check to pass. Fix what it found, or ask first.

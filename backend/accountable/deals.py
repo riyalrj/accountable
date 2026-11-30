@@ -56,7 +56,7 @@ def _row(row: Row) -> dict[str, Any]:
     }
 
 
-@router.get("")
+@router.get("", response_model=ListPage[DealRow])
 def list_deals(
     connection: Conn,
     params: Paging,
@@ -64,7 +64,7 @@ def list_deals(
     organization_id: Annotated[int | None, Query()] = None,
     contact_id: Annotated[int | None, Query()] = None,
     late: bool = False,
-) -> ListPage[DealRow]:
+) -> dict[str, Any]:
     query = _base()
     if stage:
         query = query.where(deals.c.stage == stage)
@@ -150,8 +150,8 @@ def _write_edit(connection: Connection, deal_id: int | None, edit: rules.DealEdi
     now = clock.now()
     if deal_id is None:
         deal_id = connection.execute(
-            insert(deals).values(**edit.fields, created_at=now, updated_at=now)
-        ).inserted_primary_key[0]
+            insert(deals).values(**edit.fields, created_at=now, updated_at=now).returning(deals.c.id)
+        ).scalar_one()
     elif edit.fields:
         connection.execute(update(deals).where(deals.c.id == deal_id).values(**edit.fields, updated_at=now))
     if edit.stage_change:
@@ -166,8 +166,8 @@ def _write_edit(connection: Connection, deal_id: int | None, edit: rules.DealEdi
     return deal_id
 
 
-@router.post("", status_code=201)
-def create_deal(body: DealIn, connection: Conn) -> Deal:
+@router.post("", status_code=201, response_model=Deal)
+def create_deal(body: DealIn, connection: Conn) -> dict[str, Any]:
     sent = body.model_dump(exclude_unset=True)
     for field in ("stage", "close_date"):
         if field in sent and sent[field] is None:
@@ -184,13 +184,13 @@ def create_deal(body: DealIn, connection: Conn) -> Deal:
     return read(connection, deal_id)
 
 
-@router.get("/{deal_id}")
-def get_deal(deal_id: int, connection: Conn) -> Deal:
+@router.get("/{deal_id}", response_model=Deal)
+def get_deal(deal_id: int, connection: Conn) -> dict[str, Any]:
     return read(connection, deal_id)
 
 
-@router.patch("/{deal_id}")
-def update_deal(deal_id: int, body: DealPatch, connection: Conn) -> Deal:
+@router.patch("/{deal_id}", response_model=Deal)
+def update_deal(deal_id: int, body: DealPatch, connection: Conn) -> dict[str, Any]:
     """Only the fields sent are passed to the rules, so they know what was set by hand."""
     current = _current(connection, deal_id)
     changes = body.changes()
@@ -215,14 +215,12 @@ def update_deal(deal_id: int, body: DealPatch, connection: Conn) -> Deal:
     return read(connection, deal_id)
 
 
-@router.post("/{deal_id}/move")
-def move_deal(deal_id: int, body: DealMove, connection: Conn) -> Deal:
+@router.post("/{deal_id}/move", response_model=Deal)
+def move_deal(deal_id: int, body: DealMove, connection: Conn) -> dict[str, Any]:
     """Puts the deal just above before_id, or at the bottom when it's null, and renumbers the column."""
     current = _current(connection, deal_id)
     column = list(
-        connection.scalars(
-            select(deals.c.id).where(deals.c.stage == body.stage).order_by(deals.c.position, deals.c.id)
-        )
+        connection.scalars(select(deals.c.id).where(deals.c.stage == body.stage).order_by(deals.c.position, deals.c.id))
     )
     others = [other for other in column if other != deal_id]
     if body.before_id is None or body.before_id == deal_id:
@@ -250,8 +248,8 @@ def move_deal(deal_id: int, body: DealMove, connection: Conn) -> Deal:
     return read(connection, deal_id)
 
 
-@router.get("/{deal_id}/delete-preview")
-def delete_preview(deal_id: int, connection: Conn) -> DealDeletePreview:
+@router.get("/{deal_id}/delete-preview", response_model=DealDeletePreview)
+def delete_preview(deal_id: int, connection: Conn) -> dict[str, Any]:
     current = _current(connection, deal_id)
     return {
         "name": current.name,

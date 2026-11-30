@@ -6,8 +6,14 @@ import type { TableParams } from './useTableParams'
 
 let params: TableParams<'status'>
 
+// The probes hand each render's result to the tests, which read it from params.
+function remember(latest: TableParams<'status'>) {
+  params = latest
+  return latest
+}
+
 function Probe() {
-  params = useTableParams({ defaultSort: 'name', filters: ['status'] as const })
+  remember(useTableParams({ defaultSort: 'name', filters: ['status'] as const }))
   return null
 }
 
@@ -40,7 +46,13 @@ describe('useTableParams', () => {
 
   it('falls back to the defaults', () => {
     setup()
-    expect([params.q, params.sort, params.order, params.page, params.filters.status]).toEqual(['', 'name', 'asc', 1, ''])
+    expect([params.q, params.sort, params.order, params.page, params.filters.status]).toEqual([
+      '',
+      'name',
+      'asc',
+      1,
+      '',
+    ])
   })
 
   it('writes the search after a 250 ms pause, replacing the history entry', () => {
@@ -108,8 +120,8 @@ describe('usePageInRange', () => {
   let seen: boolean[]
 
   function RangeProbe() {
-    params = useTableParams({ defaultSort: 'name', filters: ['status'] as const })
-    seen.push(usePageInRange(params, listFor(params.page)))
+    const table = remember(useTableParams({ defaultSort: 'name', filters: ['status'] as const }))
+    seen.push(usePageInRange(table, listFor(table.page)))
     return null
   }
 

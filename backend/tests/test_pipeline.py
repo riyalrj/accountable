@@ -42,7 +42,11 @@ def test_six_columns_in_stage_order_with_their_totals(client, board):
     new = by_stage["new"]
     # 10000 x 10% + 3333 x 15% = 1000 + 499.95, rounded once at the end.
     assert (new["count"], new["value"], new["expected"]) == (2, 13333, 1500)
-    assert (by_stage["qualified"]["count"], by_stage["qualified"]["value"], by_stage["qualified"]["deals"]) == (0, 0, [])
+    assert (by_stage["qualified"]["count"], by_stage["qualified"]["value"], by_stage["qualified"]["deals"]) == (
+        0,
+        0,
+        [],
+    )
     assert by_stage["proposal"]["expected"] == 501  # 500.5 rounds up
     assert by_stage["negotiation"]["expected"] == 15000
     assert [c["closed_window_days"] for c in body["columns"]] == [None, None, None, None, 90, 90]

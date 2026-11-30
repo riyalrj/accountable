@@ -10,6 +10,7 @@ Install Node.js 24 or later, uv and Google Chrome. The first run needs the inter
 - `npm run dev -- --hot` serves the frontend from Vite's dev server instead, so frontend changes show as you save them. Use it while changing the code. A full refresh is slower there, 1 to 2.5 seconds with a few thousand records.
 - `npm run seed` resets the data to the sample data after you type `yes`. `npm run seed -- --yes` skips the question.
 - `npm test` runs pytest, then the type check and Vitest, then Playwright, and fails if any of them fails. The tests use their own database and ports, so they can run while `npm run dev` is running. A full run takes about 10 minutes. `AGENTS.md` lists the script for each suite.
+- `npm run check` runs the formatting, lint, type and secrets checks, then `npm test` with at least 80% unit test coverage, and stops at the first that fails. `npm run check:quick` leaves out the end-to-end tests, and `npm run format` fixes the formatting. The secrets check needs gitleaks: `winget install -e --id Gitleaks.Gitleaks` on Windows or `brew install gitleaks` on a Mac.
 
 ## Done
 
@@ -80,3 +81,18 @@ Two differences are on purpose. The sidebar stays in view as the page scrolls, s
 - No code changed. Seven code comments still say "concern 4", "concern 5" or "concern 7", numbers from the old spec. Concern 4 is now Contacts 3, concern 5 is Activities and timelines 6, and concern 7 is Speed 1. They can be reworded in the next change that touches that code.
 - `npm test` passed afterwards: 196 pytest, 80 Vitest and 61 Playwright tests.
 - `AGENTS.md` points to `docs/STANDARDS.md`, and `docs/REVIEW.md` has a pass that checks changes against it.
+
+## Checks added (branch `harness`)
+
+- `npm run check`, `npm run check:quick` and `npm run format`, as set out under Checks in `docs/spec.md` and in `AGENTS.md`. ESLint replaces oxlint, and react-refresh's rule carries over the one rule oxlint had beyond React's.
+- Versions: TypeScript 7 has no JavaScript API yet, so typescript-eslint gets TypeScript 6 through the `typescript` package name while `tsc` stays on 7, as Microsoft recommends. ESLint stays on 9, the newest that eslint-plugin-jsx-a11y supports.
+- Two settings for Windows. Prettier keeps each file's line endings, because git checks files out with CRLF here. `.gitleaks.toml` skips `.venv/Lib/site-packages`, the Python packages, which gitleaks already skips on Mac and Linux, where the folder is `lib/python3.x/site-packages`.
+- What the checks found was fixed without loosening any rule:
+  - Formatting: about 60 files by Prettier and 18 by ruff format.
+  - `build_sample_data` in `seed.py` had a complexity of 23. It's now one function for each kind of record, and the sample data it builds is byte for byte the same, checked for two dates.
+  - ty: the routes returned dicts while promising Pydantic models. They now name their model in `response_model=`, and new ids come back through `RETURNING`. The OpenAPI schema is byte for byte the same.
+  - 41 ESLint findings. The four forms keep their form-wide message in react-hook-form's root error rather than in state set by an effect, and read their preset through `useEffectEvent`. The deal form fills its fields in a layout effect, before they're drawn. `useReturnFocus` and the pipeline board no longer write refs while drawing, and the Combobox follows its value as React suggests. Helpers moved out of component files, the three tables share `PagedTable`, the chart labels became components of their own, Ctrl+Enter is caught on the dialog rather than the form, and the deal card says it's a button. Complexity is under 15 in Combobox, the forms and the tables.
+- Coverage: the frontend's unit tests covered about 46%. 56 new Vitest tests open every page through the app's routes against a fake API (`frontend/src/test/sampleData.ts`). Coverage is now 93.5% of statements, 85.1% of branches, 93.9% of functions and 94.9% of lines. The backend's is 98%.
+- With every file running at once and coverage on, a page test takes about three times as long as it does alone. Vitest allows 15 s a test and Testing Library waits up to 5 s for something to appear, against the defaults of 5 s and 1 s, which a delete test outlasted once. The search test waits for the whole word to be searched for, because a pause in the typing can search for part of it first. That failure was reproduced, and the fixed test passes against it.
+- `npm run check` passed in full: 196 pytest tests at 98% coverage, 136 Vitest tests, 61 Playwright tests, and no secrets in 212 commits or on disk.
+- pytest warns that Starlette's test client wants `httpx2` rather than `httpx`. It's a warning from the libraries, and the tests pass.

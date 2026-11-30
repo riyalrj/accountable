@@ -82,7 +82,9 @@ def test_fifty_at_a_time_with_nothing_missed_or_repeated(client, api):
     start = datetime(2026, 6, 1, 9, 0)
     for number in range(120):
         # Pairs share a time, so the tie-breaker matters.
-        api.activity(f"Entry {number}", deal_id=deal["id"], occurred_at=(start + timedelta(hours=number // 2)).isoformat())
+        api.activity(
+            f"Entry {number}", deal_id=deal["id"], occurred_at=(start + timedelta(hours=number // 2)).isoformat()
+        )
 
     first = items(client, f"/api/deals/{deal['id']}/timeline")
     assert len(first["items"]) == 50 and first["has_more"] is True

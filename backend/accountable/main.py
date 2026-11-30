@@ -1,28 +1,39 @@
 """The FastAPI app. Every route lives under /api."""
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, FastAPI
 
-from accountable import activities, clock, contacts, dashboard, deals, errors, organizations, pipeline, rules, seed, timeline
+from accountable import (
+    activities,
+    clock,
+    contacts,
+    dashboard,
+    deals,
+    errors,
+    organizations,
+    pipeline,
+    rules,
+    seed,
+    timeline,
+)
 from accountable.db import create_tables, get_engine, tables_exist, write_connection
 
 
 def prepare_database() -> bool:
     """Creates the tables, and fills them with the sample data when the database is new.
     Returns True when it was new."""
-    with write_connection(get_engine()) as connection:
-        with connection.begin():
-            new = not tables_exist(connection)
-            create_tables(connection)
-            if new:
-                seed.fill(connection)
+    with write_connection(get_engine()) as connection, connection.begin():
+        new = not tables_exist(connection)
+        create_tables(connection)
+        if new:
+            seed.fill(connection)
     return new
 
 
 @asynccontextmanager
-async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
     prepare_database()
     yield
 
@@ -36,10 +47,7 @@ def meta() -> dict:
     today = clock.today()
     return {
         "today": today.isoformat(),
-        "stages": [
-            {"key": s.key, "name": s.name, "probability": s.probability, "open": s.open}
-            for s in rules.STAGES
-        ],
+        "stages": [{"key": s.key, "name": s.name, "probability": s.probability, "open": s.open} for s in rules.STAGES],
         "new_deal": {
             "stage": rules.NEW_DEAL_STAGE,
             "probability": rules.usual_probability(rules.NEW_DEAL_STAGE),

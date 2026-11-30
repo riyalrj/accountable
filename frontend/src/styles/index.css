@@ -1,40 +1,40 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 /* The tokens from docs/spec.md, "Visual design". */
 @theme {
-  --color-page: #F0F4F5;
-  --color-panel: #FFFFFF;
-  --color-ink: #073B4C;
-  --color-ink-muted: #4C727E;
-  --color-mist: #CDD8DB;
-  --color-mist-fill: #E3EAEC;
-  --color-row-alt: #F5F8F9;
-  --color-row-hover: #EAF1F3;
-  --color-input-line: #9DB0B6;
+  --color-page: #f0f4f5;
+  --color-panel: #ffffff;
+  --color-ink: #073b4c;
+  --color-ink-muted: #4c727e;
+  --color-mist: #cdd8db;
+  --color-mist-fill: #e3eaec;
+  --color-row-alt: #f5f8f9;
+  --color-row-hover: #eaf1f3;
+  --color-input-line: #9db0b6;
 
-  --color-sea: #06D6A0;
-  --color-sea-ink: #037C5D;
-  --color-sea-tint: #CDF7EC;
-  --color-marigold: #FFC145;
-  --color-marigold-ink: #8A6825;
-  --color-marigold-tint: #FFF3DA;
-  --color-coral: #F78C6B;
-  --color-coral-ink: #A15B46;
-  --color-coral-tint: #FDE8E1;
-  --color-cerulean: #118AB2;
-  --color-cerulean-ink: #0F7799;
-  --color-cerulean-tint: #CFE8F0;
-  --color-raspberry: #EF476F;
-  --color-raspberry-ink: #C43A5B;
-  --color-raspberry-tint: #FCDAE2;
-  --color-midnight: #073B4C;
-  --color-midnight-tint: #DAE2E4;
-  --color-lost: #9DB0B6;
-  --color-lost-tint: #E6EBED;
+  --color-sea: #06d6a0;
+  --color-sea-ink: #037c5d;
+  --color-sea-tint: #cdf7ec;
+  --color-marigold: #ffc145;
+  --color-marigold-ink: #8a6825;
+  --color-marigold-tint: #fff3da;
+  --color-coral: #f78c6b;
+  --color-coral-ink: #a15b46;
+  --color-coral-tint: #fde8e1;
+  --color-cerulean: #118ab2;
+  --color-cerulean-ink: #0f7799;
+  --color-cerulean-tint: #cfe8f0;
+  --color-raspberry: #ef476f;
+  --color-raspberry-ink: #c43a5b;
+  --color-raspberry-tint: #fcdae2;
+  --color-midnight: #073b4c;
+  --color-midnight-tint: #dae2e4;
+  --color-lost: #9db0b6;
+  --color-lost-tint: #e6ebed;
 
-  --font-sans: "Instrument Sans", system-ui, sans-serif;
-  --font-serif: "Instrument Serif", Georgia, serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-sans: 'Instrument Sans', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
   --text-title: 28px;
   --text-title--line-height: 36px;

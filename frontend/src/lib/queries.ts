@@ -118,7 +118,8 @@ export function useTimeline(kind: 'contacts' | 'deals', id: number) {
     queryKey: keys.timeline(kind, id),
     queryFn: ({ pageParam }) => get<Timeline>(`/${kind}/${id}/timeline`, { offset: pageParam }),
     initialPageParam: 0,
-    getNextPageParam: (last, pages) => (last.has_more ? pages.reduce((n, page) => n + page.items.length, 0) : undefined),
+    getNextPageParam: (last, pages) =>
+      last.has_more ? pages.reduce((n, page) => n + page.items.length, 0) : undefined,
   })
 }
 

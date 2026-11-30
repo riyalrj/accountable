@@ -18,7 +18,15 @@ const maya = {
 
 const organizations = [
   { id: 1, name: 'Halden Foods', website: null, industry: null, contact_count: 1, open_deal_count: 2, open_value: 0 },
-  { id: 2, name: 'Orrin Analytics', website: null, industry: null, contact_count: 0, open_deal_count: 0, open_value: 0 },
+  {
+    id: 2,
+    name: 'Orrin Analytics',
+    website: null,
+    industry: null,
+    contact_count: 0,
+    open_deal_count: 0,
+    open_value: 0,
+  },
 ]
 
 const WARNING = 'Maya Chen is the main contact on 2 deals at Halden Foods. Saving removes them from those deals.'

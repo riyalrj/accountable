@@ -35,7 +35,7 @@ export function FormDialog({
   const form = useRef<HTMLFormElement>(null)
   const returnFocus = useReturnFocus(open)
 
-  function onKeyDown(event: KeyboardEvent<HTMLFormElement>) {
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
       event.preventDefault()
       form.current?.requestSubmit()
@@ -48,10 +48,13 @@ export function FormDialog({
         <Dialog.Overlay className="fixed inset-0 z-40 bg-ink/40" />
         <Dialog.Content
           aria-describedby={undefined}
+          onKeyDown={onKeyDown}
           onCloseAutoFocus={returnFocus}
           onOpenAutoFocus={(event) => {
             // Start on the first field rather than the Close button.
-            const first = form.current?.querySelector<HTMLElement>('input:not([disabled]), textarea, button[role="combobox"]')
+            const first = form.current?.querySelector<HTMLElement>(
+              'input:not([disabled]), textarea, button[role="combobox"]',
+            )
             if (first) {
               event.preventDefault()
               first.focus()
@@ -66,12 +69,16 @@ export function FormDialog({
           <div className="flex items-center justify-between px-6 pt-5 pb-3">
             <Dialog.Title className="text-lg font-semibold">{title}</Dialog.Title>
             <Dialog.Close asChild>
-              <button type="button" aria-label="Close" className="grid size-8 place-items-center rounded-lg hover:bg-mist-fill">
+              <button
+                type="button"
+                aria-label="Close"
+                className="grid size-8 place-items-center rounded-lg hover:bg-mist-fill"
+              >
                 <X aria-hidden="true" className="size-4" />
               </button>
             </Dialog.Close>
           </div>
-          <form ref={form} noValidate onSubmit={onSubmit} onKeyDown={onKeyDown} className="flex min-h-0 flex-col">
+          <form ref={form} noValidate onSubmit={onSubmit} className="flex min-h-0 flex-col">
             <div className="flex min-h-0 flex-col gap-4 overflow-y-auto px-6 pt-1 pb-4">
               {formError && (
                 <p role="alert" className="rounded-card bg-raspberry-tint px-3 py-2 font-medium">

@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { META } from '../../test/helpers'
-import { changedFields, chooseOrganization, chooseStage, dealValues, newDealValues, parseMoney, toBody } from './dealFormLogic'
+import {
+  changedFields,
+  chooseOrganization,
+  chooseStage,
+  dealValues,
+  newDealValues,
+  parseMoney,
+  toBody,
+} from './dealFormLogic'
 import type { Deal } from '../../lib/types'
 
 const halden = { id: 1, name: 'Halden Foods' }
@@ -78,6 +86,9 @@ describe('dealFormLogic', () => {
     expect(parseMoney('48.5')).toBeNull()
     expect(parseMoney('-1')).toBeNull()
     expect(parseMoney('lots')).toBeNull()
-    expect(toBody({ ...dealValues(deal), value: '$1,000', probability: '' })).toMatchObject({ value: 1000, probability: null })
+    expect(toBody({ ...dealValues(deal), value: '$1,000', probability: '' })).toMatchObject({
+      value: 1000,
+      probability: null,
+    })
   })
 })

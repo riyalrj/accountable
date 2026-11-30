@@ -7,7 +7,7 @@ from accountable.tables import activities, contacts, deals, organizations, stage
 def counts() -> dict[str, int]:
     with db.get_engine().connect() as connection:
         return {
-            table.name: connection.scalar(select(func.count()).select_from(table))
+            table.name: connection.execute(select(func.count()).select_from(table)).scalar_one()
             for table in (organizations, contacts, deals, activities, stage_changes)
         }
 
@@ -94,4 +94,6 @@ def test_deleting_an_activity_removes_only_that_activity(client, api):
     assert client.delete(f"/api/activities/{activity['id']}").status_code == 204
     after = counts()
     assert before["activities"] - after["activities"] == 1
-    assert {k: v for k, v in after.items() if k != "activities"} == {k: v for k, v in before.items() if k != "activities"}
+    assert {k: v for k, v in after.items() if k != "activities"} == {
+        k: v for k, v in before.items() if k != "activities"
+    }

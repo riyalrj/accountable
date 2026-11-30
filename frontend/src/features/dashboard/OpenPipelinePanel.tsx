@@ -7,7 +7,13 @@ import { STAGE_STYLE } from '../../lib/stageStyle'
 import type { StageFigures } from '../../lib/types'
 import { pipelineSummary } from './summaries'
 
-type Props = { stages: StageFigures[]; names: Record<string, string>; openValue: number; openCount: number; expected: number }
+type Props = {
+  stages: StageFigures[]
+  names: Record<string, string>
+  openValue: number
+  openCount: number
+  expected: number
+}
 
 export function OpenPipelinePanel({ stages, names, openValue, openCount, expected }: Props) {
   const shown = stages.filter((s) => s.value > 0)

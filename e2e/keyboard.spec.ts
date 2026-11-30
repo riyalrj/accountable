@@ -15,7 +15,9 @@ const column = (page: Page, name: string) => page.getByRole('list', { name: `${n
 const liveRegion = (page: Page) => page.locator('[id^="DndLiveRegion"]')
 
 async function namesIn(page: Page, name: string): Promise<string[]> {
-  return column(page, name).getByRole('button').evaluateAll((cards) => cards.map((c) => c.firstElementChild!.textContent!))
+  return column(page, name)
+    .getByRole('button')
+    .evaluateAll((cards) => cards.map((c) => c.firstElementChild!.textContent!))
 }
 
 test.describe('pipeline', () => {
@@ -45,9 +47,13 @@ test.describe('pipeline', () => {
     await expect(liveRegion(page)).toHaveText(`Dropped in Proposal, place 2 of ${total}`)
     expect((await saved).status()).toBe(200)
 
-    await expect.poll(() => namesIn(page, 'Proposal')).toEqual([proposal.deals[0].name, deal.name, ...proposal.deals.slice(1).map((d) => d.name)])
+    await expect
+      .poll(() => namesIn(page, 'Proposal'))
+      .toEqual([proposal.deals[0].name, deal.name, ...proposal.deals.slice(1).map((d) => d.name)])
     await page.reload()
-    await expect.poll(() => namesIn(page, 'Proposal')).toEqual([proposal.deals[0].name, deal.name, ...proposal.deals.slice(1).map((d) => d.name)])
+    await expect
+      .poll(() => namesIn(page, 'Proposal'))
+      .toEqual([proposal.deals[0].name, deal.name, ...proposal.deals.slice(1).map((d) => d.name)])
     const after = await board(page)
     expect(after.columns.find((c) => c.stage === 'proposal')!.deals[1].id).toBe(deal.id)
   })
@@ -119,7 +125,9 @@ test('a contact can be added from the keyboard alone', async ({ page }) => {
   await expect(page.getByRole('table', { name: 'Contacts' }).getByRole('link', { name: 'Kit Keyboard' })).toBeVisible()
 })
 
-test('a dialog keeps focus inside while Tab cycles, and Esc returns focus to the button that opened it', async ({ page }) => {
+test('a dialog keeps focus inside while Tab cycles, and Esc returns focus to the button that opened it', async ({
+  page,
+}) => {
   await page.goto('/deals')
   const opener = page.getByRole('button', { name: 'New deal' })
   await opener.focus()

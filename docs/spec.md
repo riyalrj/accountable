@@ -369,8 +369,22 @@ The speed test data (see Speed) is generated the same way, but larger. Only the 
 
 ### Testing
 
-`npm test` runs every suite, and `AGENTS.md` says how to run each one. None of them touch `backend/data/accountable.db`.
+`npm test` runs every suite, and `AGENTS.md` says how to run each one. None of them touch `backend/data/accountable.db`. pytest and Vitest each fail the run if their unit tests cover less than 80% of the code: statements and branches together for the backend, and each of statements, branches, functions and lines for the frontend.
 
 - **pytest** (`backend/tests/`): every business rule, every delete, search, sort and paging, the dashboard and pipeline figures against data with known answers, the seed and its confirm question, and the 200 ms target for every API call. Each test gets a new database file, with today fixed at Nov 29, 2026.
-- **Vitest** (beside the code in `frontend/src/`): money and date formatting, the deal form's probability and close date behavior, the table state kept in the address, and the main components. It runs in a US timezone, so a date that lands a day early shows up.
+- **Vitest** (beside the code in `frontend/src/`): money and date formatting, the deal form's probability and close date behavior, the table state kept in the address, and every page, opened through the app's routes against a fake API (`frontend/src/test/sampleData.ts`) and used as a person would. It runs in a US timezone, so a date that lands a day early shows up.
 - **Playwright Test, in Google Chrome** (`e2e/`): each requirement from a user's point of view, including a keyboard-only pipeline move, an axe-core contrast check on every page, form and dialog, a check that no page asks for anything outside `127.0.0.1`, and the speed checks against a production build. Any console error or uncaught page error fails the test.
+
+### Checks
+
+`npm run check` runs these in order and stops at the first that fails. `npm run check:quick` runs the same without the end-to-end tests, and `npm run format` fixes the formatting.
+
+1. **Formatting:** Prettier for the code and config files (not Markdown), and ruff format for Python. Both allow 120 characters a line.
+2. **Lint:** ESLint with the recommended rules of ESLint, typescript-eslint, React Hooks and jsx-a11y, plus react-refresh's rule that a component file exports only components. Any warning fails it. Then ruff check with its default rules. Both fail a function with a cyclomatic complexity over 15.
+3. **Types:** `tsc` for the frontend and ty for the backend, where a warning fails it too.
+4. **Secrets:** gitleaks over every commit on every branch and over the files on disk (`scripts/check-secrets.mjs`). `.gitleaks.toml` lets `.env` through, because git ignores it. So that stays true, the check fails if git doesn't ignore `.env` or has ever stored it.
+5. **Tests:** `npm test`, with the 80% coverage minimum above.
+
+Course material in `course/` and `community_contributions/` is left out of formatting and lint, so updates from the course merge cleanly.
+
+TypeScript 7 runs `tsc`. It has no JavaScript API yet, so the `typescript` package name points to TypeScript 6's compatibility package, which typescript-eslint uses, as Microsoft recommends. ESLint stays on version 9 because eslint-plugin-jsx-a11y doesn't support 10.

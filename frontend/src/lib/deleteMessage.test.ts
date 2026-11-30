@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { activityDeleteMessage, contactDeleteMessage, dealDeleteMessage, organizationDeleteMessage } from './deleteMessage'
+import {
+  activityDeleteMessage,
+  contactDeleteMessage,
+  dealDeleteMessage,
+  organizationDeleteMessage,
+} from './deleteMessage'
 
 const halden = { id: 1, name: 'Halden Foods' }
 

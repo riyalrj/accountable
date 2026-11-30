@@ -81,8 +81,8 @@ def _row(row: Row) -> dict[str, Any]:
     }
 
 
-@router.get("")
-def list_organizations(connection: Conn, params: Paging) -> ListPage[OrganizationRow]:
+@router.get("", response_model=ListPage[OrganizationRow])
+def list_organizations(connection: Conn, params: Paging) -> dict[str, Any]:
     query, sorts = _listing_query()
     return run_list(
         connection,
@@ -132,35 +132,33 @@ def read(connection: Connection, organization_id: int) -> dict[str, Any]:
     return {**_row(row), **details._asdict(), "deal_count": deal_count, "won_value": won_value}
 
 
-@router.post("", status_code=201)
-def create_organization(body: OrganizationIn, connection: Conn) -> Organization:
+@router.post("", status_code=201, response_model=Organization)
+def create_organization(body: OrganizationIn, connection: Conn) -> dict[str, Any]:
     now = clock.now()
     new_id = connection.execute(
-        insert(organizations).values(**body.model_dump(), created_at=now, updated_at=now)
-    ).inserted_primary_key[0]
+        insert(organizations).values(**body.model_dump(), created_at=now, updated_at=now).returning(organizations.c.id)
+    ).scalar_one()
     return read(connection, new_id)
 
 
-@router.get("/{organization_id}")
-def get_organization(organization_id: int, connection: Conn) -> Organization:
+@router.get("/{organization_id}", response_model=Organization)
+def get_organization(organization_id: int, connection: Conn) -> dict[str, Any]:
     return read(connection, organization_id)
 
 
-@router.patch("/{organization_id}")
-def update_organization(organization_id: int, body: OrganizationPatch, connection: Conn) -> Organization:
+@router.patch("/{organization_id}", response_model=Organization)
+def update_organization(organization_id: int, body: OrganizationPatch, connection: Conn) -> dict[str, Any]:
     if not exists(connection, organization_id):
         raise NotFound
     changes = body.changes()
     connection.execute(
-        update(organizations)
-        .where(organizations.c.id == organization_id)
-        .values(**changes, updated_at=clock.now())
+        update(organizations).where(organizations.c.id == organization_id).values(**changes, updated_at=clock.now())
     )
     return read(connection, organization_id)
 
 
-@router.get("/{organization_id}/delete-preview")
-def delete_preview(organization_id: int, connection: Conn) -> OrganizationDeletePreview:
+@router.get("/{organization_id}/delete-preview", response_model=OrganizationDeletePreview)
+def delete_preview(organization_id: int, connection: Conn) -> dict[str, Any]:
     name = connection.scalar(select(organizations.c.name).where(organizations.c.id == organization_id))
     if name is None:
         raise NotFound

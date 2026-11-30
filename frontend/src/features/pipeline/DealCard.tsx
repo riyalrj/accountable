@@ -49,6 +49,9 @@ export function SortableDealCard({ card }: { card: Card }) {
       ref={setNodeRef}
       {...attributes}
       {...listeners}
+      // The same as dnd-kit's attributes. Written out, they show the linter that the card is a button.
+      role="button"
+      tabIndex={0}
       onKeyDown={onKeyDown}
       onClick={open}
       data-deal-id={card.id}

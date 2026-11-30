@@ -99,7 +99,10 @@ test('dragging between columns changes the totals before the server answers', as
   await expect(row).toContainText('50%')
 })
 
-test('a card dropped between two cards, then higher and lower in its own column, stays exactly there', async ({ page, api }) => {
+test('a card dropped between two cards, then higher and lower in its own column, stays exactly there', async ({
+  page,
+  api,
+}) => {
   const before = await boardOf(api)
   const deal = before.columns.find((c) => c.stage === 'new')!.deals[0]
   await page.goto('/pipeline')
@@ -145,7 +148,10 @@ test('Add deal in a column adds a deal at the top of that column, at that stage'
   expect(created.probability).toBe(75)
 })
 
-test('late cards say so, Won and Lost show the last 90 days, and older wins stay in the Deals table', async ({ page, api }) => {
+test('late cards say so, Won and Lost show the last 90 days, and older wins stay in the Deals table', async ({
+  page,
+  api,
+}) => {
   const late = await allDeals(api, { late: true })
   const day = await today(api)
   const cutoff = new Date(`${day}T00:00:00Z`)
@@ -164,7 +170,9 @@ test('late cards say so, Won and Lost show the last 90 days, and older wins stay
 
   await page.goto('/deals')
   await page.getByRole('searchbox', { name: 'Search deals' }).fill(oldWin.name)
-  await expect(page.getByRole('table', { name: 'Deals' }).getByRole('link', { name: oldWin.name, exact: true })).toBeVisible()
+  await expect(
+    page.getByRole('table', { name: 'Deals' }).getByRole('link', { name: oldWin.name, exact: true }),
+  ).toBeVisible()
 })
 
 test('when the move fails, the card and totals go back and a message says so', async ({ page, api, consoleWatch }) => {

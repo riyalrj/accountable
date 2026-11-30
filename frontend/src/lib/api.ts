@@ -37,7 +37,11 @@ export async function request<T>(method: Method, path: string, body?: unknown): 
   if (!response.ok) {
     if (response.status === 404) throw new ApiError(404, 'This record no longer exists.')
     if (response.status === 422) {
-      throw new ApiError(422, 'Check the fields marked below.', (data as { errors?: Record<string, string> })?.errors ?? {})
+      throw new ApiError(
+        422,
+        'Check the fields marked below.',
+        (data as { errors?: Record<string, string> })?.errors ?? {},
+      )
     }
     throw new ApiError(response.status, 'Something went wrong on the server. Try again.')
   }

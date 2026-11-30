@@ -46,7 +46,12 @@ type Check = { name: string; from: string; trigger: string; ready: string }
 
 const CHECKS: Check[] = [
   { name: 'dashboard', from: '/contacts', trigger: 'nav a[href="/"]', ready: 'section[aria-label="Sales this month"]' },
-  { name: 'organizations', from: '/', trigger: 'nav a[href="/organizations"]', ready: '[data-table="Organizations"] tbody tr a' },
+  {
+    name: 'organizations',
+    from: '/',
+    trigger: 'nav a[href="/organizations"]',
+    ready: '[data-table="Organizations"] tbody tr a',
+  },
   { name: 'contacts', from: '/', trigger: 'nav a[href="/contacts"]', ready: '[data-table="Contacts"] tbody tr a' },
   { name: 'deals', from: '/', trigger: 'nav a[href="/deals"]', ready: '[data-table="Deals"] tbody tr a' },
   { name: 'pipeline', from: '/', trigger: 'nav a[href="/pipeline"]', ready: '[data-deal-id]' },
@@ -139,15 +144,18 @@ const REFRESHES: [string, string][] = [
 test('a full browser refresh shows its data within a second, as npm run dev serves it', async ({ page }) => {
   test.setTimeout(120_000)
   // Timed in the page from the start of the refresh, so Playwright's own work isn't counted.
-  await page.addInitScript((selectors: string[]) => {
-    const shownAt: Record<string, number> = {}
-    window.__shownAt = shownAt
-    new MutationObserver(() => {
-      for (const selector of selectors) {
-        if (!(selector in shownAt) && document.querySelector(selector)) shownAt[selector] = performance.now()
-      }
-    }).observe(document, { childList: true, subtree: true })
-  }, REFRESHES.map(([, ready]) => ready))
+  await page.addInitScript(
+    (selectors: string[]) => {
+      const shownAt: Record<string, number> = {}
+      window.__shownAt = shownAt
+      new MutationObserver(() => {
+        for (const selector of selectors) {
+          if (!(selector in shownAt) && document.querySelector(selector)) shownAt[selector] = performance.now()
+        }
+      }).observe(document, { childList: true, subtree: true })
+    },
+    REFRESHES.map(([, ready]) => ready),
+  )
 
   const results: Record<string, number> = {}
   for (const [path, ready] of REFRESHES) {

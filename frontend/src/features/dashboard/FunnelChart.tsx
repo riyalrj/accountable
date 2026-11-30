@@ -10,24 +10,26 @@ import { TooltipBox } from './ChartTooltip'
 import { funnelSummary } from './summaries'
 
 type Props = { steps: FunnelStep[]; names: Record<string, string> }
+type NamedStep = FunnelStep & { name: string }
+
+/** The stage's name, with its share of the stage before underneath. Recharts adds the position props. */
+function StageTick({ x, y, index, steps }: { x?: number; y?: number; index?: number; steps: NamedStep[] }) {
+  const step = steps[index ?? 0]
+  if (!step) return null
+  return (
+    <g transform={`translate(${x},${y})`}>
+      <text dy={14} textAnchor="middle" fill={INK} fontSize={12.5} fontWeight={600}>
+        {step.name}
+      </text>
+      <text dy={30} textAnchor="middle" fill={INK_MUTED} fontSize={12} fontFamily="JetBrains Mono">
+        {step.share_of_previous === null ? 'Start' : `${step.share_of_previous}%`}
+      </text>
+    </g>
+  )
+}
 
 export function FunnelChart({ steps, names }: Props) {
-  const data = steps.map((step) => ({ ...step, name: names[step.stage] ?? step.stage }))
-
-  function Tick({ x, y, index }: { x?: number; y?: number; index?: number }) {
-    const step = data[index ?? 0]
-    if (!step) return null
-    return (
-      <g transform={`translate(${x},${y})`}>
-        <text dy={14} textAnchor="middle" fill={INK} fontSize={12.5} fontWeight={600}>
-          {step.name}
-        </text>
-        <text dy={30} textAnchor="middle" fill={INK_MUTED} fontSize={12} fontFamily="JetBrains Mono">
-          {step.share_of_previous === null ? 'Start' : `${step.share_of_previous}%`}
-        </text>
-      </g>
-    )
-  }
+  const data: NamedStep[] = steps.map((step) => ({ ...step, name: names[step.stage] ?? step.stage }))
 
   return (
     <Panel title="Sales funnel" sub="Deals created in the last 12 months">
@@ -43,7 +45,14 @@ export function FunnelChart({ steps, names }: Props) {
             barCategoryGap={4}
             accessibilityLayer={false}
           >
-            <XAxis dataKey="name" axisLine={false} tickLine={false} interval={0} height={46} tick={<Tick />} />
+            <XAxis
+              dataKey="name"
+              axisLine={false}
+              tickLine={false}
+              interval={0}
+              height={46}
+              tick={<StageTick steps={data} />}
+            />
             <YAxis hide domain={[0, 'dataMax']} />
             <Tooltip
               cursor={{ fill: 'rgba(7, 59, 76, 0.05)' }}

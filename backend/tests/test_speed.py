@@ -35,21 +35,21 @@ def speed_client(db_file):
 
 def busiest_contact_and_deal() -> tuple[int, int]:
     with db.get_engine().connect() as connection:
-        deal_id = connection.scalar(
+        deal_id = connection.execute(
             select(activities.c.deal_id)
             .where(activities.c.deal_id.is_not(None))
             .group_by(activities.c.deal_id)
             .order_by(func.count().desc())
             .limit(1)
-        )
-        contact_id = connection.scalar(
+        ).scalar_one()
+        contact_id = connection.execute(
             select(deals.c.contact_id)
             .select_from(deals.join(stage_changes, stage_changes.c.deal_id == deals.c.id))
             .where(deals.c.contact_id.is_not(None))
             .group_by(deals.c.contact_id)
             .order_by(func.count().desc())
             .limit(1)
-        )
+        ).scalar_one()
     return contact_id, deal_id
 
 
@@ -75,6 +75,8 @@ def test_every_call_is_under_200_ms(speed_client):
 def test_the_pipeline_shows_every_open_deal(speed_client):
     body = speed_client.get("/api/pipeline").json()
     with db.get_engine().connect() as connection:
-        open_deals = connection.scalar(select(func.count()).where(deals.c.stage.in_(("new", "qualified", "proposal", "negotiation"))))
+        open_deals = connection.scalar(
+            select(func.count()).where(deals.c.stage.in_(("new", "qualified", "proposal", "negotiation")))
+        )
     assert body["open_count"] == open_deals
     assert sum(len(c["deals"]) for c in body["columns"][:4]) == open_deals

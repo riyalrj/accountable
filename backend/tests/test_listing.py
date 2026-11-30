@@ -24,15 +24,28 @@ def data(api):
     halden = api.org("Halden Foods", industry="Retail", website="haldenfoods.example.com")
     orrin = api.org("Orrin Analytics", industry="Software", website="https://orrin.example.com")
     blank = api.org("Zephyr 100% Ltd")
-    maya = api.contact("Maya Chen", email="maya@haldenfoods.example.com", phone="(555) 555-0101",
-                       job_title="Head of Operations", organization_id=halden["id"], status="customer")
-    ben = api.contact("Ben Achterberg", email="ben@orrin.example.com", job_title="Finance Director",
-                      organization_id=orrin["id"], status="qualified")
+    maya = api.contact(
+        "Maya Chen",
+        email="maya@haldenfoods.example.com",
+        phone="(555) 555-0101",
+        job_title="Head of Operations",
+        organization_id=halden["id"],
+        status="customer",
+    )
+    ben = api.contact(
+        "Ben Achterberg",
+        email="ben@orrin.example.com",
+        job_title="Finance Director",
+        organization_id=orrin["id"],
+        status="qualified",
+    )
     api.contact("Under_score Lead")
-    api.deal(halden["id"], "Renewal 2027", value=48000, contact_id=maya["id"], stage="proposal",
-             close_date="2026-12-12")
-    api.deal(orrin["id"], "Analyst seats", value=36000, contact_id=ben["id"], stage="qualified",
-             close_date="2026-12-20")
+    api.deal(
+        halden["id"], "Renewal 2027", value=48000, contact_id=maya["id"], stage="proposal", close_date="2026-12-12"
+    )
+    api.deal(
+        orrin["id"], "Analyst seats", value=36000, contact_id=ben["id"], stage="qualified", close_date="2026-12-20"
+    )
     api.deal(blank["id"], "Discount 50% off", value=1000, stage="won", close_date="2026-11-01")
     return {"halden": halden, "orrin": orrin, "maya": maya, "ben": ben}
 
@@ -82,25 +95,39 @@ def test_every_allowed_column_sorts_both_ways(client, data, path):
 
 def test_sorting_follows_the_values(client, data):
     assert names(client.get("/api/organizations", params={"sort": "name", "order": "desc"})) == [
-        "Zephyr 100% Ltd", "Orrin Analytics", "Halden Foods",
+        "Zephyr 100% Ltd",
+        "Orrin Analytics",
+        "Halden Foods",
     ]
     assert names(client.get("/api/deals", params={"sort": "value"})) == [
-        "Discount 50% off", "Analyst seats", "Renewal 2027",
+        "Discount 50% off",
+        "Analyst seats",
+        "Renewal 2027",
     ]
     assert names(client.get("/api/organizations", params={"sort": "open_value", "order": "desc"})) == [
-        "Halden Foods", "Orrin Analytics", "Zephyr 100% Ltd",
+        "Halden Foods",
+        "Orrin Analytics",
+        "Zephyr 100% Ltd",
     ]
 
 
 def test_stage_and_status_sort_in_their_own_order(client, data):
     assert [d["stage"] for d in client.get("/api/deals", params={"sort": "stage"}).json()["items"]] == [
-        "qualified", "proposal", "won",
+        "qualified",
+        "proposal",
+        "won",
     ]
-    assert [d["stage"] for d in client.get("/api/deals", params={"sort": "stage", "order": "desc"}).json()["items"]] == [
-        "won", "proposal", "qualified",
+    assert [
+        d["stage"] for d in client.get("/api/deals", params={"sort": "stage", "order": "desc"}).json()["items"]
+    ] == [
+        "won",
+        "proposal",
+        "qualified",
     ]
     assert [c["status"] for c in client.get("/api/contacts", params={"sort": "status"}).json()["items"]] == [
-        "lead", "qualified", "customer",
+        "lead",
+        "qualified",
+        "customer",
     ]
 
 
@@ -126,7 +153,9 @@ def test_default_sorts(client, data):
     assert names(client.get("/api/contacts"))[0] == "Ben Achterberg"
     # Deals: close date, soonest first.
     assert [d["close_date"] for d in client.get("/api/deals").json()["items"]] == [
-        "2026-11-01", "2026-12-12", "2026-12-20",
+        "2026-11-01",
+        "2026-12-12",
+        "2026-12-20",
     ]
 
 
