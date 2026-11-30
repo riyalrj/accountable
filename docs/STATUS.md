@@ -130,3 +130,8 @@ Two differences are on purpose. The sidebar stays in view as the page scrolls, s
   - In that clone with `CI=true`: `npm ci` (lefthook set up no git hook, as intended under CI), `uv sync --locked`, then `npm run check` passed: 196 pytest tests at 98.45% coverage, 136 Vitest tests and 61 Playwright tests in 9.1 minutes. It wrote the HTML report.
   - With one end-to-end test broken on purpose, the report held the failed test's screenshot, trace and error context, 2.5 MB in all.
 - Not tested: a run on GitHub's own Ubuntu runner and its Chrome, and actionlint, which this session wasn't allowed to download. The first push to a GitHub repo of your own will show that.
+
+## Improve step added (branch `harness`)
+
+- `docs/IMPROVE.md` sets out how to improve the harness at Deploy, after the review fixes and before the merge, and `AGENTS.md` says to follow it then.
+- The checks passed afterwards, run as `npm run check:quick` then `npm run test:e2e`: 196 pytest tests at 98% coverage, 136 Vitest tests, 61 Playwright tests, and no secrets in 215 commits or on disk.

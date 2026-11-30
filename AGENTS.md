@@ -18,6 +18,8 @@ A change that alters what the product does updates `docs/spec.md` so that it des
 
 Update `docs/STATUS.md` when you finish a piece of work
 
+At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`.
+
 ## Checks and tests
 
 Run `npm run check` before you call a piece of work finished, and don't call it finished until it passes. It runs these in order, stops at the first that fails and exits with an error:
