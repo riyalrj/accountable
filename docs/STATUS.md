@@ -1,6 +1,6 @@
 # Status
 
-The MVP is built, following `docs/plan.md`. All nine phases are done except the hands-on walk-through, which is for a person to do (see Next). `npm test` passed in full twice in a row on the final code, and again after the fixes from the review.
+The MVP is built, following `docs/changes/mvp/plan.md`. All nine phases are done except the hands-on walk-through, which is for a person to do (see Next). `npm test` passed in full twice in a row on the final code, and again after the fixes from the review.
 
 ## Running it
 
@@ -13,7 +13,7 @@ Install Node.js 24 or later, uv and Google Chrome. The first run needs the inter
 
 ## Done
 
-- Plan, design and the chosen mockup (C, Midnight hero), as recorded in `docs/intent.md`, `docs/spec.md` and `docs/plan.md`.
+- Plan, design and the chosen mockup (C, Midnight hero), as recorded in `docs/changes/mvp/intent.md`, `docs/spec.md` and `docs/changes/mvp/plan.md`.
 - Phase 1: the one command. Ctrl+C frees ports 8000 and 5173 (checked on Windows).
 - Phase 2: the five tables, the rules in `backend/accountable/rules.py`, the sample data and `npm run seed`.
 - Phases 3 and 4: the whole API. With the speed test data, the slowest call takes about 30 ms.
@@ -70,4 +70,13 @@ Two differences are on purpose. The sidebar stays in view as the page scrolls, s
 
 ## Next
 
-- The manual walk-through in `docs/plan.md` (criterion 10): use the app end to end in Chrome with the console open, and note anything that looks off here.
+- The manual walk-through in `docs/changes/mvp/plan.md` (criterion 10): use the app end to end in Chrome with the console open, and note anything that looks off here.
+
+## Docs reorganized (branch `harness`)
+
+- `docs/intent.md` and `docs/plan.md` moved to `docs/changes/mvp/`. Each later change gets its own folder, `docs/changes/<branch name>/`, with its intent and plan.
+- `docs/spec.md` now describes the whole product as it stands, starting with the problem statement from the MVP intent. The seven agreed concerns are written into the requirements and design they decided. The plan's decisions on what the spec left open moved into the spec too: the funnel's rules, rounding, empty figures, the order of entries, card positions, ports and settings. So did the dashboard's layout below 1400 px and the contact page's "New deal" button. Apart from the walk-through listed under Next, which is for a person, nothing in the MVP's folder needs reading again.
+- `AGENTS.md` says to read the spec first and only the current change's folder. `docs/REVIEW.md` has a pass that flags code the spec doesn't describe.
+- No code changed. Seven code comments still say "concern 4", "concern 5" or "concern 7", numbers from the old spec. Concern 4 is now Contacts 3, concern 5 is Activities and timelines 6, and concern 7 is Speed 1. They can be reworded in the next change that touches that code.
+- `npm test` passed afterwards: 196 pytest, 80 Vitest and 61 Playwright tests.
+- `AGENTS.md` points to `docs/STANDARDS.md`, and `docs/REVIEW.md` has a pass that checks changes against it. The file itself is for the person to write.
