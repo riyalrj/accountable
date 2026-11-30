@@ -35,6 +35,8 @@ Run `npm run check` before you call a piece of work finished, and don't call it 
 
 Don't loosen a rule, a coverage minimum or the gitleaks allowlist to get a check to pass. Fix what it found, or ask first.
 
+On every push, GitHub runs gitleaks and then `npm run check` (`.github/workflows/ci.yml`). When the end-to-end tests fail there, the run has a `playwright-report` artifact with the failed tests' traces and screenshots.
+
 ## Hooks
 
 - `git commit` runs a pre-commit hook (lefthook, `lefthook.yml`) that formats the staged files, then runs lint, types and gitleaks on what's being committed. `npm install` sets it up. Don't skip it with `--no-verify`.

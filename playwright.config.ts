@@ -15,7 +15,10 @@ export default defineConfig({
   retries: 0,
   timeout: 30_000,
   expect: { timeout: 5_000 },
-  reporter: [['list']],
+  // On GitHub (CI is set), an HTML report too, which .github/workflows/ci.yml uploads when the run fails.
+  reporter: process.env.CI
+    ? [['list'], ['html', { outputFolder: 'tmp/playwright-report', open: 'never' }]]
+    : [['list']],
   outputDir: 'tmp/test-results',
   use: {
     baseURL: `http://127.0.0.1:${WEB_PORT}`,

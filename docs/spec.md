@@ -395,3 +395,12 @@ TypeScript 7 runs `tsc`. It has no JavaScript API yet, so the `typescript` packa
 - **Claude Code** has two hooks, set in `.claude/settings.json` with their scripts in `.claude/hooks/`:
   - When Claude finishes a turn, `npm run check:quick` runs. If it fails, Claude carries on with the end of the output, to fix it. That happens once in a row: the next time Claude finishes, it stops whatever the result. If no file has changed since the last run that passed, the checks don't run again.
   - Claude can't change `.env`. Edit and Write are blocked on any file named `.env`, and so is any Bash or PowerShell command that names `.env`, whatever it does with it.
+
+### CI
+
+On every push to any branch, GitHub Actions runs `.github/workflows/ci.yml`: one job, named `check`, on Ubuntu. It uses no secrets and can only read the repo.
+
+1. It checks out every branch with all its history, installs gitleaks 8.30.1 after checking its SHA-256, and runs `scripts/check-secrets.mjs` before installing anything else. So a leaked secret, in any commit on any branch, fails the run straight away.
+2. It installs Node 24 and the latest uv, then the packages with `npm ci` and `uv sync --locked`, which fail if `package-lock.json` or `uv.lock` is out of date.
+3. It runs `npm run check`, with the end-to-end tests in the Google Chrome already on GitHub's runner.
+4. If the run fails, it uploads Playwright's HTML report as `playwright-report`, with the traces and screenshots of the tests that failed. Playwright writes that report to `tmp/playwright-report/` only when `CI` is set, as it is on GitHub.
