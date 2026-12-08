@@ -1,10 +1,35 @@
-# Spec: the Accountable MVP
+# Spec: Accountable
 
-This spec turns `docs/intent.md` into requirements and a design. It follows `docs/TECH_STACK.md` and the brand skill (`.claude/skills/brand`).
+This file describes Accountable as it is today: the problem it solves, what it does and how it's built. Read it before anything else.
 
-## Decisions on the concerns
+- **It's the authority on what the product does.** Where the code and this spec disagree, one of them is wrong, and the change that finds it fixes it.
+- **Each change keeps it current.** A change's intent and plan sit in `docs/changes/<branch name>/`. The change updates this spec on its branch, so once it merges, the spec describes the product with that change in it.
+- **It follows** `docs/TECH_STACK.md` and the brand skill (`.claude/skills/brand`). The brand takes priority over any general design guidance.
+- **Numbers stay put.** Code and tests refer to the requirement IDs (R-...), the numbered design decisions and the section numbers below. A new item takes the next free number, and a removed item's number isn't reused.
 
-These concerns came up while writing the spec. The proposed answers were accepted on Dec 8, 2026, and the rest of the spec follows them.
+## The problem
+
+A small business keeps track of its customers and sales in spreadsheets, inboxes and people's heads. Nobody can see at a glance which companies we deal with, who our contacts are, what's in the sales pipeline, what happened last with a customer or what needs doing next.
+
+## The product
+
+Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. Today it's a complete sales CRM for one person, running on their own computer, that does the everyday CRM essentials really well. It should feel sharp, modern and professional, and be a pleasure to use.
+
+**Who uses it:** one salesperson at a small B2B software company, on their own computer every day. The rest of the sales team joins later. No other systems are connected.
+
+**Five sections:**
+
+- **Dashboard**, the landing page: how sales are going at a glance. Revenue and deals won over the last 12 months, the open pipeline and its expected revenue, a sales funnel, recent activity, and the follow-ups that are due or overdue.
+- **Organizations:** the companies we do business with, each with its contacts and deals.
+- **Contacts:** the people we deal with, from leads to customers, each with their organization and a timeline of everything that has happened with them.
+- **Deals:** the potential sales, with their stage, value and close date, each with its details and timeline. Late deals stand out.
+- **Pipeline:** the deals as cards on a board, one column per stage, moved by dragging, by keyboard or from a menu.
+
+**Four kinds of record:** organizations, contacts, deals and activities (notes, calls and emails, with optional follow-ups). Stage changes, and contacts becoming customers, are recorded by themselves. Section 2.1 has the details.
+
+## Design decisions
+
+These choices shape the rest of the spec. Code and tests refer to them by number.
 
 1. **Two brand colors fail WCAG AA with their own text color.** Cerulean `#118AB2` with white text is 3.96:1 and Raspberry `#EF476F` with white text is 3.62:1. Normal text needs 4.5:1. All five accent colors also fail as text on the light background.
    *Decision:* keep the brand colors for fills, dots, chart marks and large text. Where small white text sits on them (buttons, the Late tag), use darker shades: Cerulean `#0F7799` (5.10:1) and Raspberry `#C43A5B` (5.12:1). Colored text on light backgrounds uses the dark shades in section 3.8.
@@ -12,48 +37,48 @@ These concerns came up while writing the spec. The proposed answers were accepte
 2. **Six pipeline stages, five brand colors.** The brand orders Sea Green, Marigold, Coral, Cerulean, Raspberry for things side by side, and Raspberry is also the alert color.
    *Decision:* New Sea Green, Qualified Marigold, Proposal Coral, Negotiation Cerulean, Won Midnight, Lost Sea Mist (grey). Raspberry is kept for alerts only: late deals and overdue follow-ups.
 
-3. **The Won and Lost columns grow forever.** With a few thousand deals, these two columns can hold thousands of cards, and dragging over that many cards gets slow.
-   *Decision:* the Won and Lost columns show deals closed in the last 90 days. The column footer says how many older deals there are and links to the Deals table filtered to that stage. That adds a stage filter to the Deals table, which the intent doesn't ask for. The four open columns show every deal.
+3. **The Won and Lost columns would grow forever.** With a few thousand deals, these two columns could hold thousands of cards, and dragging over that many cards gets slow.
+   *Decision:* the Won and Lost columns show deals closed in the last 90 days. The column footer says how many older deals there are and links to the Deals table filtered to that stage, which is why the Deals table has a stage filter. The four open columns show every deal.
 
-4. **"How much value reaches each stage" can be read two ways:** the value sitting in each stage now, or the value that ever got as far as each stage.
+4. **A funnel can show two things:** the value sitting in each stage now, or the value that ever got as far as each stage.
    *Decision:* the second, which is what a funnel usually shows. It covers deals created in the last 12 months. A deal counts at every stage up to the furthest one it reached, so a deal in Negotiation counts at New, Qualified, Proposal and Negotiation. For a lost deal, the furthest stage comes from its stage history. The funnel shows the conversion between each step.
 
-5. **"One command" has prerequisites.** Node.js 24 or later and uv must already be installed, and the packages must be installed before the app can start.
+5. **Starting the app has prerequisites.** Node.js 24 or later and uv must already be installed, and the packages must be installed before the app can start.
    *Decision:* `npm run dev` installs whatever is missing on its first run (npm packages and the Python environment), using a small Node script with no dependencies of its own. After installing Node.js and uv, `npm run dev` is the only command. The first run needs an internet connection, and later runs don't.
 
 6. **Deals with no organization.** A deal needs an organization when it's added, but deleting an organization leaves its deals with none.
    *Decision:* the organization is required when adding a deal. When editing, it can't be cleared, but a deal that already has no organization can be saved without choosing one. Its form and pages show "No organization" until one is chosen.
 
-7. **Changing the stage from the edit form.** The intent says moving to Won or Lost sets the close date to today, and that it can be edited afterwards.
+7. **Changing the stage from the edit form.** Moving a deal to Won or Lost sets its close date to today, and the date can be edited afterwards (R-DEAL-4).
    *Decision:* in the deal form, choosing a new stage fills in that stage's probability and, for Won or Lost, today's date. You can change either before saving, so last week's win can be logged in one step. Dragging on the pipeline and the Move menu always use the stage's probability and today's date.
 
-8. **Close date is required.** The intent lists it as a field, and late deals depend on it.
+8. **Close date is required.** Late deals depend on it.
    *Decision:* required. A new deal defaults to 30 days from today. A deal is late when its stage is open (New to Negotiation) and its close date is before today.
 
 9. **Money and its currency.** The brand says money is always shown with its currency. The app has one currency.
    *Decision:* show amounts as `$45,000`. Form labels and table headings say "Value (USD)".
 
-10. **What a contact's timeline holds.** The intent names the contact's activities and the activities on deals where they're the main contact.
-    *Decision:* the contact's timeline shows those two, plus the "became a customer" entry. Stage changes stay on the deal's timeline. Activities on a deal show on the timeline of whoever is the deal's main contact now.
+10. **What a contact's timeline holds.** What happens with a contact includes the activities on their deals as well as the ones logged on them.
+    *Decision:* the contact's timeline shows their own activities, the activities on deals where they're the main contact, and the "became a customer" entry. Stage changes stay on the deal's timeline. Activities on a deal show on the timeline of whoever is the deal's main contact now.
 
 ## 1. Scope
 
-**In the MVP:** the five sections (Dashboard, Organizations, Contacts, Deals, Pipeline), the four kinds of record, activities and follow-ups, automatic timeline entries, the delete rules, sample data, one command to run and one to reset, and keyboard access throughout. One person on one computer, light mode, laptop or desktop screen.
+**What Accountable does today:** the five sections (Dashboard, Organizations, Contacts, Deals, Pipeline), the four kinds of record, activities and follow-ups, automatic timeline entries, the delete rules, sample data, one command to run and one to reset, and keyboard access throughout. One person on one computer, light mode, laptop or desktop screen, US dollars.
 
-**Not in the MVP** (from the intent): sign-in, accounts or several users; dark mode or a phone layout; AI features; email, calendar or phone integrations; other currencies; reports beyond the dashboard; tags or custom fields; changing the stages; import or export.
+**What it doesn't do yet:** sign-in, user accounts or several users sharing the data; a record of who did what; use from anywhere but the computer it runs on; dark mode or a phone layout; AI features; email, calendar or phone integrations; other currencies; reports beyond the dashboard; tags or custom fields; changing the stages; import or export.
 
-**Kept open for later:** the API is plain JSON and the database code uses portable SQLAlchemy Core (no SQLite-only features), so the move to Supabase's Postgres is a change of connection. Monthly figures are grouped in Python, not with SQLite date functions, for the same reason.
+**Ready for later:** Supabase will provide sign-in and the database, and the app will be deployed to Render. The API is plain JSON and the database code uses portable SQLAlchemy Core (no SQLite-only features), so the move to Supabase's Postgres is a change of connection. For the same reason, monthly figures are grouped in Python, not with SQLite date functions, and text sorts use `lower()` and put empty values last explicitly, since SQLite and Postgres differ on both.
 
 ## 2. Requirements
 
-Requirement IDs are used by `docs/plan.md` and the tests.
+Code, tests and each change's plan refer to these IDs.
 
 ### 2.1 Records
 
 | ID | Requirement |
 |---|---|
 | R-ORG-1 | An organization has a name (required), website, industry and notes. |
-| R-CON-1 | A contact has a name (required), email, phone, job title, an optional organization and a status: Lead, Qualified or Customer. New contacts default to Lead. |
+| R-CON-1 | A contact has a name (required), email, phone, job title, an optional organization and a status: Lead, Qualified or Customer. New contacts default to Lead. A lead is a contact with the Lead status, so there's no separate list of leads. |
 | R-DEAL-1 | A deal has a name (required), an organization (required when added, see decision 6), an optional main contact, a stage, a value in whole US dollars (0 or more), a probability of close (0 to 100) and a close date (required, see decision 8). |
 | R-DEAL-2 | Stages, in order: New, Qualified, Proposal, Negotiation, Won, Lost. The first four are open. Usual probabilities: 10, 25, 50, 75, 100, 0. |
 | R-DEAL-3 | When a deal's stage changes, its probability becomes the new stage's usual figure unless a probability is given with the change. A probability set by hand stays until the stage changes. |
@@ -84,7 +109,7 @@ Requirement IDs are used by `docs/plan.md` and the tests.
 | R-PAGE-2 | **Contact page:** details, status, organization (or "No organization"), the deals where they're the main contact, and their timeline with a form to log an activity. |
 | R-PAGE-3 | **Deal page:** details, stage, value, probability, expected revenue, close date (with a Late tag if late), organization and main contact, and its timeline with a form to log an activity. |
 | R-PAGE-4 | Timelines show newest first and load 50 entries at a time with a "Show older" button. |
-| R-PAGE-5 | A link to a record that no longer exists shows "This deal doesn't exist. It may have been deleted." with a link back to the list. |
+| R-PAGE-5 | A link to a record that no longer exists shows "This deal doesn't exist. It may have been deleted." with a link back to the list. An address that matches no page shows "Page not found" with a link to the dashboard. |
 
 ### 2.4 Deleting
 
@@ -110,7 +135,7 @@ Dialog text, for example:
 | R-PIPE-3 | The board header shows the total value, expected revenue and count of the open deals. Each column header shows its own count, total value and expected revenue. All figures change the moment a card is dropped, before the server replies. |
 | R-PIPE-4 | Each column has an "Add deal" button that opens the deal form with that stage chosen. A new deal goes to the top of its column. A deal whose stage is changed from its form also goes to the top of the new column. |
 | R-PIPE-5 | Every card can be moved without dragging, through its actions menu: Move to (each stage), Move up, Move down, Move to top. Keyboard dragging also works (section 3.9). |
-| R-PIPE-6 | Won and Lost columns show deals closed in the last 90 days (decision 3). |
+| R-PIPE-6 | Won and Lost columns show deals closed in the last 90 days (decision 3). Their footer links to the older ones: "See 12 older deals". |
 | R-PIPE-7 | If saving a move fails, the card goes back and a message says "Couldn't move the deal. Try again." |
 
 ### 2.6 Dashboard
@@ -173,18 +198,25 @@ FastAPI (uvicorn :8000)  ->  SQLAlchemy Core  ->  SQLite file data/accountable.d
 - `frontend/`: React + TypeScript + Vite, an npm workspace.
 - `backend/`: FastAPI app, database tables, business rules, sample data. `pyproject.toml` and `uv.lock` at the repo root.
 - `e2e/`: Playwright Test against the installed Google Chrome.
-- `scripts/`: small Node scripts used by the npm commands (dependency check, starting both servers for tests).
+- `scripts/`: small Node scripts used by the npm commands (dependency check, starting both servers, starting the test servers).
 - `data/`: the SQLite file, git-ignored.
+- `docs/`: this spec, the stack, the status, the review policy, the mockups, and a folder per change in `docs/changes/`.
+
+Both servers listen on `127.0.0.1` only, and the Vite proxy targets `127.0.0.1`.
 
 The server owns every business rule (stage defaults, close dates, positions, customer conversion, delete effects, late flags, dashboard figures). The frontend repeats only what it needs to show a move instantly (the pipeline totals and the new probability), and the server's reply replaces it.
 
 ### 3.2 Libraries
 
-The libraries, with the reason for each, are listed in `docs/TECH_STACK.md`. In short: React Router, TanStack Query, TanStack Table, dnd-kit, Recharts, Radix UI, cmdk, React Hook Form with Zod, Tailwind CSS 4, Sonner, Lucide, date-fns and Fontsource on the frontend; FastAPI, Pydantic, SQLAlchemy Core and uvicorn on the backend.
+The libraries, with the reason for each, are listed in `docs/TECH_STACK.md`. In short: React Router, TanStack Query, TanStack Table, TanStack Virtual (long pipeline columns), dnd-kit, Recharts (the revenue and deals-won charts), Radix UI, cmdk, React Hook Form with Zod, Tailwind CSS 4, Sonner, Lucide, date-fns and Fontsource on the frontend; FastAPI, Pydantic, SQLAlchemy Core and uvicorn on the backend.
 
 ### 3.3 Data model
 
-All tables have `id` (integer primary key), `created_at` and `updated_at` (UTC). SQLite foreign keys are switched on for every connection (`PRAGMA foreign_keys = ON`), because SQLite ignores them otherwise and the delete rules depend on them.
+All tables have `id` (integer primary key), `created_at` and `updated_at` (UTC). The backend creates any missing tables when it starts. There are no migrations yet; they come with the move to Postgres.
+
+**Connections.** Every SQLite connection switches on foreign keys (`PRAGMA foreign_keys = ON`, because SQLite ignores them otherwise and the delete rules depend on them), uses WAL and waits up to 5 seconds for a lock. Writes start with `BEGIN IMMEDIATE`, so a second writer waits its turn. These settings live only in the connection hook in `backend/db.py`.
+
+**Dates and times.** Close dates and follow-up dates are stored and sent as `YYYY-MM-DD` and read as local dates. Times (`occurred_at`, `changed_at`, `created_at`, `updated_at`) are stored as UTC without a zone and sent with a `Z`. `backend/clock.py` is the one place the server asks for today or now, so tests can fix it.
 
 **organizations**
 
@@ -237,7 +269,7 @@ A check constraint makes exactly one of `contact_id` and `deal_id` set. Indexes:
 
 **status_changes**: `contact_id` (FK, ON DELETE CASCADE), `from_status`, `to_status`, `deal_id` (FK, ON DELETE SET NULL), `deal_name` (text, kept if the deal goes), `changed_at`. Only the automatic change to Customer is recorded (R-DEAL-5).
 
-Contacts have one name field, as in the intent, so sorting by name sorts by first name.
+Contacts have one name field, so sorting by name sorts by first name.
 
 ### 3.4 Server rules
 
@@ -248,8 +280,8 @@ All of these run in one database transaction per request.
 - **Move a deal** (`POST /api/deals/{id}/move` with `stage` and `before_id`): `before_id` is the card it's dropped above, or null for the bottom of the column. The new position is halfway between `before_id` and the card above it. If the gap gets too small (under 1e-6), the column is renumbered 1, 2, 3 and so on first. A move to another stage applies the stage rules above with the stage's probability and today's date. Hidden cards in Won and Lost keep their positions.
 - **Customer conversion:** only when the main contact exists and isn't already a customer.
 - **Late:** the API returns `is_late` on every deal so sorting, the table and the board agree.
-- **Search:** SQLAlchemy `ilike` with `%term%`, which works on SQLite and Postgres. A few thousand rows scan in well under the 100 ms budget.
-- **Sorting:** only the listed columns are accepted, with the id as a tie-breaker so paging is stable.
+- **Search:** SQLAlchemy `icontains` (`%term%`, with `%` and `_` in the term escaped), which works on SQLite and Postgres. A few thousand rows scan in well under the 100 ms budget.
+- **Sorting:** only the listed columns are accepted. Text sorts ignore case, empty values sort last, and the id breaks ties so paging is stable.
 
 ### 3.5 API
 
@@ -274,9 +306,11 @@ JSON under `/api`. Lists return `{ "items": [...], "total": n }`. Validation err
 | `POST /api/deals/{id}/move` | Pipeline move |
 | `GET /api/deals/{id}/timeline?offset&limit` | Activities and stage changes |
 | `GET /api/pipeline` | Columns with cards, and the count of hidden older Won and Lost deals |
-| `POST /api/activities`, `PATCH /api/activities/{id}`, `DELETE /api/activities/{id}` | Activities, including marking done |
+| `POST /api/activities`, `GET`, `PATCH`, `DELETE /api/activities/{id}` | Activities, including marking done |
 | `GET /api/dashboard` | Everything the dashboard shows, in one call |
 | `GET /api/health` | For the test runner to know the server is up |
+
+Fixed paths such as `/options` and `/delete-impact` are declared before `/{id}`, so they aren't read as an id.
 
 Sortable columns: organizations `name, industry, website, contacts, open_deals, open_value`; contacts `name, status, organization, job_title, email, phone`; deals `name, organization, contact, stage, value, probability, close_date`. Defaults: name A to Z for organizations and contacts, close date newest first for deals. Stage sorts in stage order.
 
@@ -294,7 +328,7 @@ Sortable columns: organizations `name, industry, website, contacts, open_deals, 
 
 ### 3.7 Screens
 
-**Layout.** The look follows mockup C (section 3.11). A fixed white rail on the left, 100 px wide, holds the wordmark and the five sections, each an icon above its name. The current section is filled in Midnight with white text and a Sea Green icon. Every page starts with a Midnight band holding its title and main action (on record pages: the name, its tags, Edit and Delete). Below the band, the content sits on the page background in white panels. Designed for 1280 to 1920 px wide, and still works at 1024 px.
+**Layout.** The look follows mockup C (section 3.11). A fixed white rail on the left, 100 px wide, holds the wordmark and the five sections, each an icon above its name. The current section is filled in Midnight with white text and a Sea Green icon. Every page starts with a Midnight band holding its title and main action (on record pages: the name, its tags, Edit and Delete). Below the band, the content sits on the page background in white panels. Designed for 1280 to 1920 px wide, and still works at 1024 px: no page scrolls sideways at 1024 px or wider, and only the pipeline board scrolls sideways, inside itself, when its columns don't fit.
 
 **Dashboard**, from the top:
 
@@ -312,9 +346,17 @@ Sortable columns: organizations `name, industry, website, contacts, open_deals, 
 
 Chart tooltips give the full figures, for example "Nov 2026: $245,000 from 4 deals". The current month is marked "so far".
 
-**Tables.** Toolbar with search on the left and the "New ..." button on the right. The Contacts status filter sits beside the search as a segmented control. Money and percentages are right-aligned in JetBrains Mono. Row Edit and Delete are always-visible icon buttons. Empty results say "No deals match 'acme'." with a "Clear search" button. While a new page loads, the old rows stay in place (no flashing empty table).
+**Tables.**
+- Toolbar with search on the left and the "New ..." button on the right. The Contacts status filter sits beside the search as a segmented control.
+- Money and percentages are right-aligned in JetBrains Mono. Row Edit and Delete are always-visible icon buttons.
+- Below 1280 px, cells use 8 px padding, and emails and websites wrap after the `@` or before a dot, so no table scrolls sideways.
+- Empty results say "No deals match 'acme'." with a "Clear search" button. A table with no records at all says "No deals yet." If the list can't load, it says "Couldn't load the deals. Check that the server is running."
+- While a new page loads, the old rows stay in place (no flashing empty table), and the next page starts loading as soon as the search, sort or page changes.
+- Rows are memoized, and each row's Edit and Delete dialogs build their form only when opened, which keeps search and sort within R-PERF-1.
 
-**Forms** open in a dialog. Required fields are marked. Enter saves, Escape cancels. On success, a toast ("Deal saved.") and the list or page refreshes. Organization and contact fields are search-as-you-type pickers. The deal form's contact picker lists the chosen organization's contacts first, then others.
+**Forms** open in a dialog. Required fields are marked. Enter saves, Escape cancels. On success, a toast ("Deal saved.") and the list or page refreshes.
+
+**Pickers.** Organization and contact fields are search-as-you-type pickers. After typing, the first match is highlighted, so Enter picks it; Enter pressed before the results for the typed text arrive waits for them, then picks the first match. While results load, the list is dimmed and marked busy. The deal form's contact picker lists the chosen organization's contacts first, then others.
 
 **Record pages.** A Midnight band with the name, the key facts as tags (status or stage, Late), and Edit and Delete. Below, two columns: details and linked records on one side, the timeline on the other. The timeline starts with the "Log activity" form: type as a three-way toggle, description, when (defaults to now), and an optional follow-up date.
 
@@ -322,12 +364,14 @@ Chart tooltips give the full figures, for example "Nov 2026: $245,000 from 4 dea
 
 **Pipeline.**
 - **Band:** a Midnight band holds the title, the open totals (R-PIPE-3), the "New deal" button, and a thin bar showing open value by stage.
-- **Columns:** six side by side, scrolling sideways if needed. Each heading is a block filled with its stage color, showing the name and count. Negotiation uses `cerulean-strong`, so its white text passes. Below the heading come the total value and expected revenue ("Last 90 days" for Won and Lost), an "Add deal" button, then the cards.
-- **Cards:** white panels on the page background. Each leads with the value and probability, then the deal name, organization and main contact, and ends with the close date and the actions button. The whole card can be focused and shows the focus ring.
-- **Dragging:** a dragged card lifts with a shadow, and the drop position shows as a gap.
+- **Columns:** six side by side, scrolling sideways if needed. Each heading is a block filled with its stage color, showing the name and count. Negotiation uses `cerulean-strong`, so its white text passes. Below the heading come the total value and expected revenue ("Last 90 days" for Won and Lost), an "Add deal" button, then the cards. Won and Lost end with the "See 12 older deals" link when there are older ones (R-PIPE-6).
+- **Long columns:** each column draws only the cards in view and six more either side, with padding standing in for the rest, and measures each card's real height (TanStack Virtual). Every card can still be reached by scrolling and by keyboard, and dropped anywhere. The browser's own find (Ctrl+F) only finds the cards that are drawn; the Deals table search covers that.
+- **Cards:** white panels on the page background. Each leads with the value and probability, then the deal name, organization and main contact, and ends with the close date and the actions button. A long organization name is cut short with "..." and never widens the column. The whole card can be focused and shows the focus ring.
+- **Dragging:** a dragged card lifts with a shadow, and the drop position shows as a gap. The drop target is found by column first, then the closest card in that column.
+- **Saving a move:** the board and its totals change at once. If the save fails, the board goes back to how it was, shows the message in R-PIPE-7 and reloads. The server's board replaces the one on screen only when no other move is waiting, so a slow reply can't undo a newer move.
 - Selecting a card's name opens the deal.
 
-**Not found and errors.** If the server can't be reached, a banner says "Can't reach the Accountable server. Check that it's running." Failed saves show a toast with the reason and keep the form open.
+**Not found and errors.** If the server can't be reached (no reply, or a 502, 503 or 504 from the Vite proxy), a banner says "Can't reach the Accountable server. Check that it's running." Failed saves show a toast with the reason and keep the form open.
 
 ### 3.8 Visual design
 
@@ -353,9 +397,11 @@ Chart tooltips give the full figures, for example "Nov 2026: $245,000 from 4 dea
 
 The `-text` and `-strong` shades are darker versions of the brand colors, made to pass 4.5:1 on both white and the page background (decision 1).
 
+Coral and Marigold sit close together for normal vision, and Marigold is lighter than a chart palette would usually allow. They're the brand's colors, so they stay, and every colored mark has its name or figures beside it in text.
+
 **Stages and statuses.** Stages as in decision 2. Contact status: Lead Coral, Qualified Marigold, Customer Sea Green. Tags use a light tint of the color (about 15% on white) with Midnight text and a solid dot of the full color, so they pass contrast whatever the color.
 
-**Type.** Instrument Sans for everything (page titles 28 px semibold, panel titles 18 px semibold, body 14 to 15 px, nothing under 12 px). Instrument Serif only for the dashboard greeting (56 px). JetBrains Mono with tabular figures for money, counts and percentages.
+**Type.** Instrument Sans for everything (page titles 28 px semibold, panel titles 18 px semibold, body 14 to 15 px, nothing under 12 px). Instrument Serif only for the dashboard greeting (56 px). JetBrains Mono with tabular figures for money, counts and percentages. Text keeps a line height of 1.45 at every size.
 
 **Surfaces.**
 - White panels with 16 px corners, no outline, and a soft shadow. Cards have 12 px corners.
@@ -366,7 +412,8 @@ The `-text` and `-strong` shades are darker versions of the brand colors, made t
 - Flat color fills. Gradients only if a chart needs one, and sparingly.
 
 **Charts.**
-- Revenue: a Sea Green line, 3 px, with points and a 10% Sea Green wash below it.
+- The revenue and deals-won charts use Recharts. The funnel, the stage bar on the dashboard and the bar in the pipeline band are plain HTML, so their labels and the "78% carried on" pills are real text.
+- Revenue: a Sea Green line, 3 px, with round joins, points and a 10% Sea Green wash below it.
 - Deals won: Sea Green columns, at most 24 px wide, with rounded tops.
 - The current month is a hollow point and a hollow column.
 - Charts too narrow for twelve month names label every other month.
@@ -378,7 +425,8 @@ The `-text` and `-strong` shades are darker versions of the brand colors, made t
 - Focus ring: 2 px `cerulean-strong` outline with a 2 px gap, on every focusable element. On dark surfaces, Sea Green.
 - Dialogs, menus and pickers come from Radix and cmdk: focus moves in, is held while open, and returns to the button that opened it.
 - Table headings are buttons with `aria-sort`. Rows are not click targets; the name link and the row buttons are.
-- **Pipeline by keyboard:** Tab reaches each card. Enter on the name opens the deal. The card's actions button opens Move to, Move up, Move down, Move to top. Keyboard dragging through dnd-kit: Space picks the card up, arrow keys move it within and across columns, Space drops it, Escape cancels. Each step is announced, for example "Northwind renewal moved to Negotiation, position 2 of 5".
+- **Pipeline by keyboard:** Tab reaches each card. Enter on the name opens the deal. The card's actions button opens Move to, Move up, Move down, Move to top. Keyboard dragging through dnd-kit: Space picks the card up, arrow keys move it within and across columns, Space drops it, Escape cancels. Each step is announced, for example "Northwind renewal moved to Negotiation, position 2 of 5". Move to top from far down a column scrolls back up and returns focus to the card's actions button.
+- Pipeline cards carry `aria-posinset` and `aria-setsize`, so a screen reader hears "5 of 250" even though most cards in a long column aren't drawn.
 - Toasts and table result counts are announced through a polite live region.
 - Each chart has a visually hidden summary or table with the same figures.
 
@@ -393,29 +441,33 @@ The user sells software for a small B2B software company. The data is generated 
 - **About 250 activities** across contacts and deals over the past year, including about 4 overdue follow-ups, 6 due in the next 7 days, a few later and many done.
 - The main contact of every won deal is a customer, with the matching "became a customer" entry.
 
-A separate, test-only option generates the large dataset in R-PERF-1 to check speed. It's not part of the user's commands.
+`npm run seed` clears and refills the tables in one transaction instead of deleting the file, so it works while the app has the database open (R-RUN-5).
+
+A separate, test-only option (`node scripts/test-server.mjs api --large`) generates the large dataset in R-PERF-1 for the speed tests. It's not one of the user's commands.
 
 ### 3.11 Commands and settings
 
 | Command | Does |
 |---|---|
-| `npm run dev` | Checks and installs dependencies (`npm install`, `uv sync`) if needed, then starts FastAPI on port 8000 and Vite on port 5173 together, and prints "Accountable is running at http://localhost:5173". |
+| `npm run dev` | Checks and installs dependencies (`npm install`, `uv sync`) if needed, then starts FastAPI on port 8000 and Vite on port 5173 together, and prints "Accountable is running at http://localhost:5173". Ctrl+C stops both. |
 | `npm run seed` | Replaces all data with fresh sample data and prints what it loaded. |
-| `npm test` | Runs pytest, Vitest and the Playwright tests, and fails if any fail. The Playwright tests start their own servers on other ports with their own database. |
+| `npm test` | Runs every test: pytest, then a type check and Vitest, then Playwright. All three parts run even after one fails, and the command fails if any test fails. A `test.only` left in a file fails it too. |
+| `npm run test:api`, `npm run test:web`, `npm run test:e2e` | One part each. Playwright has three projects: `e2e`, `reset` and `perf` (for example `npx playwright test --project=perf`). |
 
 Settings by environment variable, with defaults: `ACCOUNTABLE_DB` (`data/accountable.db`), `ACCOUNTABLE_API_PORT` (8000), `ACCOUNTABLE_WEB_PORT` (5173).
+
+The Playwright tests start their own servers with their own databases in the system temp folder: ports 8101 and 5174 for the end-to-end tests, 8102 and 5175 for the speed tests on the large dataset, and 8103 for the restart test. Their Vite servers skip Vite's lock (`--bypass-lock`), so they run alongside `npm run dev`.
 
 **Chosen look:** mockup C, Midnight band, chosen on Dec 8, 2026. The files are `docs/mockups/c-midnight-band.html`, with the screenshots `c-midnight-band-dashboard.png` and `c-midnight-band-pipeline.png` beside it.
 - Sections 3.7 and 3.8 describe the look.
 - Where the mockup and the spec differ, the spec wins.
 - The mockup's figures and names are sample data for show only.
 - Mockups A (Classic) and B (Today rail) stay in `docs/mockups/` for reference.
+- The record pages and tables have no mockup; they follow its band and panel style.
 
 ### 3.12 Testing approach
 
-`docs/plan.md` lists the tests. In outline:
-
-- **Backend (pytest):** every rule in 3.4, every delete rule, stage defaults and close dates, positions and renumbering, customer conversion, search and sort on each table, the dashboard figures against hand-worked data, sample data invariants (every stage present, late deals, overdue follow-ups, won contacts are customers), and the speed check with the large dataset.
-- **Frontend (Vitest):** date and money formats, board totals and the optimistic move, table state in the URL, form defaults when the stage changes.
-- **End to end (Playwright, installed Chrome):** one test per success criterion in the intent, including a refresh and a server restart to prove data is kept, moving a card by mouse and by keyboard, and no console errors on any page.
-- **By hand, in a real browser:** every section and every action, each screen checked against the brand and the chosen mockup (success criterion 9).
+- **Backend (pytest, `backend/tests/`):** every test gets a new temporary database and a clock fixed at Tuesday, Dec 8, 2026, 10:00 local time. The tests cover every rule in 3.4, every delete rule, stage defaults and close dates, positions and renumbering, customer conversion, search and sort on each table, the dashboard figures against hand-worked data, sample data invariants (every stage present, late deals, overdue follow-ups, won contacts are customers), and the speed check with the large dataset.
+- **Frontend (Vitest, `frontend/src/**/*.test.ts`):** a type check runs first. The tests cover pure functions only, in the `America/Los_Angeles` time zone so a date shifted by a day shows up: date and money formats, board totals and the optimistic move, table state in the URL, form defaults when the stage changes.
+- **End to end (Playwright, `e2e/`, installed Chrome):** one worker, on the tests' own servers. Every test fails on a console error, a page error or a request that leaves the computer, and creates its own records with unique names. The tests cover every section and action, a refresh and a server restart to prove data is kept, the reset command, moving a card by mouse, by keyboard and from its menu, axe (WCAG 2.2 A and AA) on every page and dialog, no sideways scrolling at 1440 and 1024 px, and the speed limits on the large dataset.
+- **By hand, in a real browser:** before a change is called done, someone uses what it touches the way a salesperson would, checks each screen against the brand and the chosen mockup, and watches the console for errors. Passing tests is necessary, but it isn't enough.

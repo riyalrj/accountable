@@ -4,10 +4,17 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Where to find things
 
-- `docs/intent.md`: what we're building
-- `docs/TECH_STACK.md`: the stack
+Read `docs/spec.md` first. It describes the whole product as it stands today: the problem it solves, the requirements and the design.
 
+- `docs/TECH_STACK.md`: the stack
 - `docs/STATUS.md`: what's done so far
+- `docs/REVIEW.md`: how a change is reviewed before it merges
+
+## Changes
+
+- Each change has its own branch and a folder named after the branch, `docs/changes/<branch name>/`. The folder holds the change's `intent.md` (what it's for and how we'll know it worked) and `plan.md` (how it gets built and proved).
+- Only read the current change's folder: the one named after the branch you're on (`git branch --show-current`). The other folders are history, and `docs/spec.md` already describes what they built.
+- A change that alters the product updates `docs/spec.md` on its branch, so the spec describes the product as it will be once the change merges.
 
 ## Tests
 

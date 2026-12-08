@@ -1,6 +1,6 @@
 # Status
 
-The MVP in `docs/plan.md` is built: all eight phases. `npm test` passes, and the walkthrough in the plan (SC9) has been done, from a fresh copy in a folder whose path has a space. The walkthrough found four bugs, now fixed and covered by tests. A few small things are under "Still open".
+The MVP in `docs/changes/mvp/plan.md` is built: all eight phases. `npm test` passes, and the walkthrough in the plan (SC9) has been done, from a fresh copy in a folder whose path has a space. The walkthrough found four bugs, now fixed and covered by tests. A few small things are under "Still open".
 
 ## Run, test and reset
 
@@ -84,6 +84,7 @@ The tests never touch `data/accountable.db`. Playwright runs its own servers on 
 
 ## History
 
+- Harness: docs reorganized for future changes. `intent.md` and `plan.md` moved to `docs/changes/mvp/` (the History entries below give their old paths). `docs/spec.md` rewritten to describe the whole product as it stands, with the problem statement from the intent and the changes from the plan listed above; the requirement IDs, decision numbers and section numbers that the code cites are unchanged. `AGENTS.md` says to read the spec first and only the current branch's folder in `docs/changes/`. `docs/REVIEW.md` flags code the spec doesn't describe.
 - Test: the dashboard and pipeline measured against mockup C with Playwright, and the spacing fixed to match.
 - Test: `npm test` checked to run every test and fail if any fails; a stray `test.only` now fails it; the command is in `AGENTS.md`.
 - Build: pipeline columns virtualized (the student's choice when the board missed its speed limit); walkthrough by hand done, with four fixes from it.
