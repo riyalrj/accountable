@@ -74,6 +74,7 @@ Requirement IDs are used by `docs/plan.md` and the tests.
 | R-TAB-4 | Search, sort, page and filter are kept in the address, so a refresh or the Back button returns to the same view. |
 | R-TAB-5 | The record's name in each row links to its page. |
 | R-TAB-6 | Contacts can be filtered by status: All, Leads, Qualified, Customers, each with its count. |
+| R-TAB-7 | Deals can be filtered to one stage (decision 3) or to late deals (the dashboard's alert link, section 3.7). |
 
 ### 2.3 Record pages
 
@@ -268,7 +269,7 @@ JSON under `/api`. Lists return `{ "items": [...], "total": n }`. Validation err
 | `POST`, `GET`, `PATCH`, `DELETE /api/contacts/{id}`, `GET .../delete-impact` | As for organizations |
 | `GET /api/contacts/options?q&organization_id` | Picker; that organization's contacts first |
 | `GET /api/contacts/{id}/timeline?offset&limit` | Timeline (decision 10) |
-| `GET /api/deals?q&stage&sort&dir&page&size` | Table |
+| `GET /api/deals?q&stage&late&sort&dir&page&size` | Table. `stage` is one stage; `late=true` gives late deals only (R-TAB-7) |
 | `POST`, `GET`, `PATCH`, `DELETE /api/deals/{id}`, `GET .../delete-impact` | As above |
 | `POST /api/deals/{id}/move` | Pipeline move |
 | `GET /api/deals/{id}/timeline?offset&limit` | Activities and stage changes |
@@ -293,15 +294,21 @@ Sortable columns: organizations `name, industry, website, contacts, open_deals, 
 
 ### 3.7 Screens
 
-**Layout.** A fixed left sidebar holds the wordmark and the five sections, with the current one marked. Each page has a header with its title and main action, then its content on the page background, in white panels. Designed for 1280 to 1920 px wide, and still works at 1024 px. Arrangement and visual detail are settled by the chosen mockup (section 3.11).
+**Layout.** The look follows mockup C (section 3.11). A fixed white rail on the left, 100 px wide, holds the wordmark and the five sections, each an icon above its name. The current section is filled in Midnight with white text and a Sea Green icon. Every page starts with a Midnight band holding its title and main action (on record pages: the name, its tags, Edit and Delete). Below the band, the content sits on the page background in white panels. Designed for 1280 to 1920 px wide, and still works at 1024 px.
 
-**Dashboard.** A suggested arrangement, for the mockups to improve on:
+**Dashboard**, from the top:
 
-1. Header: a short greeting in Instrument Serif and today's date.
-2. Four headline tiles (R-DASH-1). Numbers in JetBrains Mono.
-3. Revenue won line chart (wide) next to the Follow-ups panel.
-4. Deals won bar chart, the pipeline-by-stage visual (one bar split by stage, with a row per stage) and the funnel.
-5. Recent activity.
+1. The Midnight band:
+   - the greeting in Instrument Serif;
+   - the weekday and date;
+   - two alert links with Raspberry dots. "4 follow-ups are overdue" jumps to the Follow-ups panel. "4 deals are past their close date" opens the Deals table filtered to late deals (R-TAB-7). Each link is hidden when its count is zero;
+   - the "New deal" button;
+   - the four headline figures (R-DASH-1) in JetBrains Mono. Won this month is shown in Sea Green, and the win rate has a meter.
+2. Open pipeline by stage next to the funnel:
+   - Open pipeline by stage: a segmented bar, then a table with each stage's deals, value, expected revenue and share, and a total.
+   - The funnel: centered bars, with "78% carried on" between steps.
+3. Revenue won (line chart, with the 12-month total) next to Deals won (column chart, with the 12-month count).
+4. Follow-ups next to Recent activity. Recent activity shows its icons in tinted squares. A stage change is tinted with the new stage's color, and "became a customer" with Sea Green.
 
 Chart tooltips give the full figures, for example "Nov 2026: $245,000 from 4 deals". The current month is marked "so far".
 
@@ -309,11 +316,16 @@ Chart tooltips give the full figures, for example "Nov 2026: $245,000 from 4 dea
 
 **Forms** open in a dialog. Required fields are marked. Enter saves, Escape cancels. On success, a toast ("Deal saved.") and the list or page refreshes. Organization and contact fields are search-as-you-type pickers. The deal form's contact picker lists the chosen organization's contacts first, then others.
 
-**Record pages.** A header with the name, the key facts as tags (status or stage, Late), and Edit and Delete. Below, two columns: details and linked records on one side, the timeline on the other. The timeline starts with the "Log activity" form: type as a three-way toggle, description, when (defaults to now), and an optional follow-up date.
+**Record pages.** A Midnight band with the name, the key facts as tags (status or stage, Late), and Edit and Delete. Below, two columns: details and linked records on one side, the timeline on the other. The timeline starts with the "Log activity" form: type as a three-way toggle, description, when (defaults to now), and an optional follow-up date.
 
 **Timeline entries** show an icon for the type (note, call, email, stage change, became a customer), a title line, the description, and the date and time. Activities on a deal, shown on a contact's timeline, say "On deal: *name*" with a link. Follow-ups show "Follow up by Dec 12, 2026", "Overdue since Dec 1, 2026" (Raspberry) or "Done", and a "Mark done" button. Activities have Edit and Delete; automatic entries have neither.
 
-**Pipeline.** Board header with the open totals (R-PIPE-3). Six columns side by side, scrolling sideways if needed, each with a colored stage dot, name, count, total value and expected revenue, an "Add deal" button, then the cards. Cards are white panels on the page background. A dragged card lifts with a shadow and the drop position shows as a gap. Selecting a card's name opens the deal.
+**Pipeline.**
+- **Band:** a Midnight band holds the title, the open totals (R-PIPE-3), the "New deal" button, and a thin bar showing open value by stage.
+- **Columns:** six side by side, scrolling sideways if needed. Each heading is a block filled with its stage color, showing the name and count. Negotiation uses `cerulean-strong`, so its white text passes. Below the heading come the total value and expected revenue ("Last 90 days" for Won and Lost), an "Add deal" button, then the cards.
+- **Cards:** white panels on the page background. Each leads with the value and probability, then the deal name, organization and main contact, and ends with the close date and the actions button. The whole card can be focused and shows the focus ring.
+- **Dragging:** a dragged card lifts with a shadow, and the drop position shows as a gap.
+- Selecting a card's name opens the deal.
 
 **Not found and errors.** If the server can't be reached, a banner says "Can't reach the Accountable server. Check that it's running." Failed saves show a toast with the reason and keep the form open.
 
@@ -343,11 +355,22 @@ The `-text` and `-strong` shades are darker versions of the brand colors, made t
 
 **Stages and statuses.** Stages as in decision 2. Contact status: Lead Coral, Qualified Marigold, Customer Sea Green. Tags use a light tint of the color (about 15% on white) with Midnight text and a solid dot of the full color, so they pass contrast whatever the color.
 
-**Type.** Instrument Sans for everything (page titles 28 px semibold, panel titles 18 px semibold, body 14 to 15 px, nothing under 12 px). Instrument Serif only for the dashboard greeting and the sidebar tagline. JetBrains Mono with tabular figures for money, counts and percentages.
+**Type.** Instrument Sans for everything (page titles 28 px semibold, panel titles 18 px semibold, body 14 to 15 px, nothing under 12 px). Instrument Serif only for the dashboard greeting (56 px). JetBrains Mono with tabular figures for money, counts and percentages.
 
-**Surfaces.** White panels with 12 px corners, no outline, and a soft shadow. No borders on one edge of a panel and no line across the top of the page. Table rows are separated by a light hover and spacing, not by divider lines. The sidebar is set apart by its background color. Flat color fills; gradients only if a chart needs one, and sparingly.
+**Surfaces.**
+- White panels with 16 px corners, no outline, and a soft shadow. Cards have 12 px corners.
+- The Midnight band at the top of each page has 18 px corners. Text on it is white or Sea Mist, and focus rings on it are Sea Green.
+- The sidebar is a white rail on the page background.
+- No borders on one edge of a panel, and no line across the top of the page.
+- Table rows are separated by a light hover and spacing, not by divider lines.
+- Flat color fills. Gradients only if a chart needs one, and sparingly.
 
-**Charts.** Revenue line in Sea Green, 3 px, with points. Deals won bars in Sea Green. Light grid lines in `mist`, axis labels in `ink-muted`.
+**Charts.**
+- Revenue: a Sea Green line, 3 px, with points and a 10% Sea Green wash below it.
+- Deals won: Sea Green columns, at most 24 px wide, with rounded tops.
+- The current month is a hollow point and a hollow column.
+- Charts too narrow for twelve month names label every other month.
+- Light grid lines in `mist`, axis labels in `ink-muted`.
 
 ### 3.9 Keyboard and accessibility
 
@@ -382,7 +405,11 @@ A separate, test-only option generates the large dataset in R-PERF-1 to check sp
 
 Settings by environment variable, with defaults: `ACCOUNTABLE_DB` (`data/accountable.db`), `ACCOUNTABLE_API_PORT` (8000), `ACCOUNTABLE_WEB_PORT` (5173).
 
-**Chosen look:** to be recorded here after the mockups are compared.
+**Chosen look:** mockup C, Midnight band, chosen on Dec 8, 2026. The files are `docs/mockups/c-midnight-band.html`, with the screenshots `c-midnight-band-dashboard.png` and `c-midnight-band-pipeline.png` beside it.
+- Sections 3.7 and 3.8 describe the look.
+- Where the mockup and the spec differ, the spec wins.
+- The mockup's figures and names are sample data for show only.
+- Mockups A (Classic) and B (Today rail) stay in `docs/mockups/` for reference.
 
 ### 3.12 Testing approach
 

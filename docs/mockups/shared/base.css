@@ -1,0 +1,120 @@
+/* Shared tokens and small parts for the three Accountable mockups.
+   Colors and type follow docs/spec.md section 3.8 and the brand skill. */
+
+:root {
+  --page: #F0F4F5;
+  --panel: #FFFFFF;
+  --ink: #073B4C;
+  --ink-muted: #52707A;
+  --mist: #CDD8DB;
+  --sea: #06D6A0;
+  --marigold: #FFC145;
+  --coral: #F78C6B;
+  --cerulean: #118AB2;
+  --raspberry: #EF476F;
+  --sea-text: #047D5E;
+  --marigold-text: #8A6825;
+  --coral-text: #A15B46;
+  --cerulean-strong: #0F7799;
+  --raspberry-strong: #C43A5B;
+  --control-ring: #7A949C;
+  --sans: 'Instrument Sans', system-ui, sans-serif;
+  --serif: 'Instrument Serif', Georgia, serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: inherit; }
+button { font: inherit; color: inherit; cursor: pointer; }
+table { border-collapse: collapse; }
+[hidden] { display: none !important; }
+
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.skip-link {
+  position: absolute; left: 12px; top: -60px; z-index: 100;
+  background: var(--panel); color: var(--ink); padding: 10px 14px; border-radius: 8px; font-weight: 600;
+}
+.skip-link:focus { top: 12px; }
+
+:focus-visible { outline: 2px solid var(--cerulean-strong); outline-offset: 2px; }
+
+.icon {
+  width: 1em; height: 1em; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px;
+  border: 0; border-radius: 10px; font-size: 14px; font-weight: 600; white-space: nowrap;
+}
+.btn .icon { font-size: 16px; }
+.btn-primary { background: var(--sea); color: var(--ink); }
+.btn-primary:hover { background: #05C493; }
+.icon-btn {
+  display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0;
+  border: 0; border-radius: 8px; background: transparent; color: var(--ink-muted); font-size: 16px;
+}
+.icon-btn:hover { background: var(--page); color: var(--ink); }
+.done-btn {
+  display: grid; place-items: center; width: 20px; height: 20px; padding: 0; flex: none;
+  border: 2px solid var(--control-ring); border-radius: 50%; background: var(--panel); color: transparent;
+}
+.done-btn .icon { font-size: 12px; stroke-width: 3; }
+.done-btn:hover { border-color: var(--sea-text); color: var(--sea-text); }
+
+/* Tags: a light tint with Midnight text and a solid dot (spec 3.8) */
+.tag {
+  display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px;
+  border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1; white-space: nowrap;
+  background: color-mix(in srgb, var(--c, var(--mist)) 15%, #fff); color: var(--ink);
+}
+.tag::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--c, var(--mist)); }
+.tag-late { background: var(--raspberry-strong); color: #fff; }
+.tag-late::before { background: #fff; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; }
+
+/* Charts */
+.chart { position: relative; }
+.chart svg { display: block; overflow: visible; }
+.chart .grid { stroke: var(--mist); stroke-width: 1; opacity: 0.6; }
+.chart .grid.base { opacity: 1; }
+.chart .axis { font: 12px var(--mono); fill: var(--ink-muted); }
+.chart .axis-m { font: 500 12px var(--sans); fill: var(--ink-muted); }
+.chart .axis-sub { font: 12px var(--sans); fill: var(--ink-muted); }
+.chart .peak { font: 600 12px var(--mono); fill: var(--ink); }
+.chart .cross { stroke: var(--ink-muted); stroke-width: 1; opacity: 0.5; }
+.chart .bar.on { filter: brightness(0.92); }
+.chart-tip {
+  position: absolute; z-index: 5; pointer-events: none; white-space: nowrap;
+  background: var(--panel); color: var(--ink); border-radius: 10px; padding: 8px 12px;
+  box-shadow: 0 8px 28px rgba(7, 59, 76, 0.18), 0 1px 3px rgba(7, 59, 76, 0.12);
+  opacity: 0; transition: opacity 0.12s;
+}
+.chart-tip.show { opacity: 1; }
+.tip-when { font-size: 12px; color: var(--ink-muted); }
+.tip-val { font: 600 16px var(--mono); letter-spacing: -0.02em; }
+.tip-sub { font-size: 13px; color: var(--ink-muted); }
+.segbar { display: flex; position: relative; }
+.segbar .seg { min-width: 4px; }
+.segbar .seg:hover { filter: brightness(1.05); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
