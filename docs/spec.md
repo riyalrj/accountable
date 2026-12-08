@@ -1,40 +1,40 @@
 # Spec: the Accountable MVP
 
-This spec turns `docs/intent.md` into requirements and a design. It follows `docs/TECH_STACK.md` and the brand skill (`.claude/skills/brand`). Where this spec and the intent disagree, the intent wins until the concerns below are answered.
+This spec turns `docs/intent.md` into requirements and a design. It follows `docs/TECH_STACK.md` and the brand skill (`.claude/skills/brand`).
 
-## Concerns to answer first
+## Decisions on the concerns
 
-Each concern comes with a proposed answer. The rest of this spec assumes the proposal. Change it here if you disagree.
+These concerns came up while writing the spec. The proposed answers were accepted on Dec 8, 2026, and the rest of the spec follows them.
 
 1. **Two brand colors fail WCAG AA with their own text color.** Cerulean `#118AB2` with white text is 3.96:1 and Raspberry `#EF476F` with white text is 3.62:1. Normal text needs 4.5:1. All five accent colors also fail as text on the light background.
-   *Proposal:* keep the brand colors for fills, dots, chart marks and large text. Where small white text sits on them (buttons, the Late tag), use darker shades: Cerulean `#0F7799` (5.10:1) and Raspberry `#C43A5B` (5.12:1). Colored text on light backgrounds uses the dark shades in section 3.8.
+   *Decision:* keep the brand colors for fills, dots, chart marks and large text. Where small white text sits on them (buttons, the Late tag), use darker shades: Cerulean `#0F7799` (5.10:1) and Raspberry `#C43A5B` (5.12:1). Colored text on light backgrounds uses the dark shades in section 3.8.
 
 2. **Six pipeline stages, five brand colors.** The brand orders Sea Green, Marigold, Coral, Cerulean, Raspberry for things side by side, and Raspberry is also the alert color.
-   *Proposal:* New Sea Green, Qualified Marigold, Proposal Coral, Negotiation Cerulean, Won Midnight, Lost Sea Mist (grey). Raspberry is kept for alerts only: late deals and overdue follow-ups.
+   *Decision:* New Sea Green, Qualified Marigold, Proposal Coral, Negotiation Cerulean, Won Midnight, Lost Sea Mist (grey). Raspberry is kept for alerts only: late deals and overdue follow-ups.
 
 3. **The Won and Lost columns grow forever.** With a few thousand deals, these two columns can hold thousands of cards, and dragging over that many cards gets slow.
-   *Proposal:* the Won and Lost columns show deals closed in the last 90 days. The column footer says how many older deals there are and links to the Deals table filtered to that stage. That adds a stage filter to the Deals table, which the intent doesn't ask for. The four open columns show every deal.
+   *Decision:* the Won and Lost columns show deals closed in the last 90 days. The column footer says how many older deals there are and links to the Deals table filtered to that stage. That adds a stage filter to the Deals table, which the intent doesn't ask for. The four open columns show every deal.
 
 4. **"How much value reaches each stage" can be read two ways:** the value sitting in each stage now, or the value that ever got as far as each stage.
-   *Proposal:* the second, which is what a funnel usually shows. It covers deals created in the last 12 months. A deal counts at every stage up to the furthest one it reached, so a deal in Negotiation counts at New, Qualified, Proposal and Negotiation. For a lost deal, the furthest stage comes from its stage history. The funnel shows the conversion between each step.
+   *Decision:* the second, which is what a funnel usually shows. It covers deals created in the last 12 months. A deal counts at every stage up to the furthest one it reached, so a deal in Negotiation counts at New, Qualified, Proposal and Negotiation. For a lost deal, the furthest stage comes from its stage history. The funnel shows the conversion between each step.
 
 5. **"One command" has prerequisites.** Node.js 24 or later and uv must already be installed, and the packages must be installed before the app can start.
-   *Proposal:* `npm run dev` installs whatever is missing on its first run (npm packages and the Python environment), using a small Node script with no dependencies of its own. After installing Node.js and uv, `npm run dev` is the only command. The first run needs an internet connection, and later runs don't.
+   *Decision:* `npm run dev` installs whatever is missing on its first run (npm packages and the Python environment), using a small Node script with no dependencies of its own. After installing Node.js and uv, `npm run dev` is the only command. The first run needs an internet connection, and later runs don't.
 
 6. **Deals with no organization.** A deal needs an organization when it's added, but deleting an organization leaves its deals with none.
-   *Proposal:* the organization is required when adding a deal. When editing, it can't be cleared, but a deal that already has no organization can be saved without choosing one. Its form and pages show "No organization" until one is chosen.
+   *Decision:* the organization is required when adding a deal. When editing, it can't be cleared, but a deal that already has no organization can be saved without choosing one. Its form and pages show "No organization" until one is chosen.
 
 7. **Changing the stage from the edit form.** The intent says moving to Won or Lost sets the close date to today, and that it can be edited afterwards.
-   *Proposal:* in the deal form, choosing a new stage fills in that stage's probability and, for Won or Lost, today's date. You can change either before saving, so last week's win can be logged in one step. Dragging on the pipeline and the Move menu always use the stage's probability and today's date.
+   *Decision:* in the deal form, choosing a new stage fills in that stage's probability and, for Won or Lost, today's date. You can change either before saving, so last week's win can be logged in one step. Dragging on the pipeline and the Move menu always use the stage's probability and today's date.
 
 8. **Close date is required.** The intent lists it as a field, and late deals depend on it.
-   *Proposal:* required. A new deal defaults to 30 days from today. A deal is late when its stage is open (New to Negotiation) and its close date is before today.
+   *Decision:* required. A new deal defaults to 30 days from today. A deal is late when its stage is open (New to Negotiation) and its close date is before today.
 
 9. **Money and its currency.** The brand says money is always shown with its currency. The app has one currency.
-   *Proposal:* show amounts as `$45,000`. Form labels and table headings say "Value (USD)".
+   *Decision:* show amounts as `$45,000`. Form labels and table headings say "Value (USD)".
 
 10. **What a contact's timeline holds.** The intent names the contact's activities and the activities on deals where they're the main contact.
-    *Proposal:* the contact's timeline shows those two, plus the "became a customer" entry. Stage changes stay on the deal's timeline. Activities on a deal show on the timeline of whoever is the deal's main contact now.
+    *Decision:* the contact's timeline shows those two, plus the "became a customer" entry. Stage changes stay on the deal's timeline. Activities on a deal show on the timeline of whoever is the deal's main contact now.
 
 ## 1. Scope
 
@@ -54,7 +54,7 @@ Requirement IDs are used by `docs/plan.md` and the tests.
 |---|---|
 | R-ORG-1 | An organization has a name (required), website, industry and notes. |
 | R-CON-1 | A contact has a name (required), email, phone, job title, an optional organization and a status: Lead, Qualified or Customer. New contacts default to Lead. |
-| R-DEAL-1 | A deal has a name (required), an organization (required when added, see concern 6), an optional main contact, a stage, a value in whole US dollars (0 or more), a probability of close (0 to 100) and a close date (required, see concern 8). |
+| R-DEAL-1 | A deal has a name (required), an organization (required when added, see decision 6), an optional main contact, a stage, a value in whole US dollars (0 or more), a probability of close (0 to 100) and a close date (required, see decision 8). |
 | R-DEAL-2 | Stages, in order: New, Qualified, Proposal, Negotiation, Won, Lost. The first four are open. Usual probabilities: 10, 25, 50, 75, 100, 0. |
 | R-DEAL-3 | When a deal's stage changes, its probability becomes the new stage's usual figure unless a probability is given with the change. A probability set by hand stays until the stage changes. |
 | R-DEAL-4 | When a deal moves to Won or Lost, its close date becomes today unless a close date is given with the change. It can be edited afterwards. |
@@ -109,7 +109,7 @@ Dialog text, for example:
 | R-PIPE-3 | The board header shows the total value, expected revenue and count of the open deals. Each column header shows its own count, total value and expected revenue. All figures change the moment a card is dropped, before the server replies. |
 | R-PIPE-4 | Each column has an "Add deal" button that opens the deal form with that stage chosen. A new deal goes to the top of its column. A deal whose stage is changed from its form also goes to the top of the new column. |
 | R-PIPE-5 | Every card can be moved without dragging, through its actions menu: Move to (each stage), Move up, Move down, Move to top. Keyboard dragging also works (section 3.9). |
-| R-PIPE-6 | Won and Lost columns show deals closed in the last 90 days (concern 3). |
+| R-PIPE-6 | Won and Lost columns show deals closed in the last 90 days (decision 3). |
 | R-PIPE-7 | If saving a move fails, the card goes back and a message says "Couldn't move the deal. Try again." |
 
 ### 2.6 Dashboard
@@ -119,7 +119,7 @@ Dialog text, for example:
 | R-DASH-1 | Headline figures: open pipeline (value and count), expected revenue of the open pipeline, revenue won this month (and deal count), win rate over the last 12 months. |
 | R-DASH-2 | A line chart of revenue won per month and a bar chart of deals won per month, over the last 12 calendar months including this one. |
 | R-DASH-3 | A pipeline visual: open value by stage, with each stage's count, value and expected revenue. |
-| R-DASH-4 | A funnel of the value that reached each stage (concern 4). |
+| R-DASH-4 | A funnel of the value that reached each stage (decision 4). |
 | R-DASH-5 | Recent activity: the 10 newest entries across activities, stage changes and "became a customer" entries, each linking to its record. |
 | R-DASH-6 | Follow-ups: not done, grouped as Overdue, Today and Next 7 days, oldest first, with a count of later ones. Each can be marked done in place, and then leaves the list. |
 | R-DASH-7 | The figures match the data and update after any change, such as a deal marked won or a new follow-up, the next time the dashboard is shown. |
@@ -130,7 +130,7 @@ The calculations are defined in section 3.6.
 
 | ID | Requirement |
 |---|---|
-| R-RUN-1 | `npm run dev` starts the backend and frontend together on Mac, Linux and Windows, installs anything missing first (concern 5) and prints the address to open. |
+| R-RUN-1 | `npm run dev` starts the backend and frontend together on Mac, Linux and Windows, installs anything missing first (decision 5) and prints the address to open. |
 | R-RUN-2 | The app works with no internet connection. Fonts are bundled, nothing loads from a CDN. |
 | R-RUN-3 | Every change is saved to the database when it's made and survives a refresh and a restart. |
 | R-RUN-4 | When the database doesn't exist yet, the backend creates it and loads the sample data. |
@@ -179,24 +179,7 @@ The server owns every business rule (stage defaults, close dates, positions, cus
 
 ### 3.2 Libraries
 
-| Need | Library | Why |
-|---|---|---|
-| Routing | React Router | Standard, keeps table state in the URL |
-| Server data | TanStack Query | Caching, keeps the previous page while loading, optimistic updates for the board |
-| Tables | TanStack Table (manual sorting and paging) | Headless, so it takes the brand styling; the server does the work |
-| Drag and drop | dnd-kit (`@dnd-kit/core`, `@dnd-kit/sortable`) | Multi-column sorting, keyboard sensor and screen reader announcements. The newer `@dnd-kit/react` is still before 1.0 |
-| Charts | Recharts | Line, bar and custom bar layouts for the funnel, SVG and easy to style |
-| Dialogs, menus, selects, tooltips | Radix UI | Accessible primitives with focus handling |
-| Search-as-you-type pickers | cmdk in a Radix popover | Picking from thousands of organizations or contacts |
-| Forms | React Hook Form + Zod | Field errors and validation shared with the API's rules |
-| Styling | Tailwind CSS 4 | Brand tokens as theme variables |
-| Messages | Sonner | Short confirmation and error toasts, announced to screen readers |
-| Icons | Lucide | Consistent line icons |
-| Dates | date-fns | Date maths in local time |
-| Fonts | Fontsource (`@fontsource-variable/instrument-sans`, `@fontsource/instrument-serif`, `@fontsource-variable/jetbrains-mono`) | Fonts bundled with the app |
-| Run both servers | concurrently | Works the same on every OS |
-| Backend | FastAPI, Pydantic, SQLAlchemy Core, uvicorn | From the tech stack |
-| Tests | Vitest, pytest, Playwright Test | From the tech stack |
+The libraries, with the reason for each, are listed in `docs/TECH_STACK.md`. In short: React Router, TanStack Query, TanStack Table, dnd-kit, Recharts, Radix UI, cmdk, React Hook Form with Zod, Tailwind CSS 4, Sonner, Lucide, date-fns and Fontsource on the frontend; FastAPI, Pydantic, SQLAlchemy Core and uvicorn on the backend.
 
 ### 3.3 Data model
 
@@ -260,7 +243,7 @@ Contacts have one name field, as in the intent, so sorting by name sorts by firs
 All of these run in one database transaction per request.
 
 - **Add a deal:** organization required (error "Choose an organization"). Probability defaults to the stage's figure. Close date defaults to today for Won or Lost, otherwise 30 days from today. Position goes to the top of its column (lowest position minus 1). Added at Won, R-DEAL-5 applies.
-- **Edit a deal** (`PATCH`, only the fields sent): if the stage changes, record a stage change, apply the stage's probability and (for Won or Lost) today's date to any of those fields the request didn't include, move the deal to the top of the new column, and apply R-DEAL-5 for Won. The organization can't be set to empty if it has one (concern 6).
+- **Edit a deal** (`PATCH`, only the fields sent): if the stage changes, record a stage change, apply the stage's probability and (for Won or Lost) today's date to any of those fields the request didn't include, move the deal to the top of the new column, and apply R-DEAL-5 for Won. The organization can't be set to empty if it has one (decision 6).
 - **Move a deal** (`POST /api/deals/{id}/move` with `stage` and `before_id`): `before_id` is the card it's dropped above, or null for the bottom of the column. The new position is halfway between `before_id` and the card above it. If the gap gets too small (under 1e-6), the column is renumbered 1, 2, 3 and so on first. A move to another stage applies the stage rules above with the stage's probability and today's date. Hidden cards in Won and Lost keep their positions.
 - **Customer conversion:** only when the main contact exists and isn't already a customer.
 - **Late:** the API returns `is_late` on every deal so sorting, the table and the board agree.
@@ -284,7 +267,7 @@ JSON under `/api`. Lists return `{ "items": [...], "total": n }`. Validation err
 | `GET /api/contacts?q&status&sort&dir&page&size` | Table, plus counts per status for the filter |
 | `POST`, `GET`, `PATCH`, `DELETE /api/contacts/{id}`, `GET .../delete-impact` | As for organizations |
 | `GET /api/contacts/options?q&organization_id` | Picker; that organization's contacts first |
-| `GET /api/contacts/{id}/timeline?offset&limit` | Timeline (concern 10) |
+| `GET /api/contacts/{id}/timeline?offset&limit` | Timeline (decision 10) |
 | `GET /api/deals?q&stage&sort&dir&page&size` | Table |
 | `POST`, `GET`, `PATCH`, `DELETE /api/deals/{id}`, `GET .../delete-impact` | As above |
 | `POST /api/deals/{id}/move` | Pipeline move |
@@ -356,9 +339,9 @@ Chart tooltips give the full figures, for example "Nov 2026: $245,000 from 4 dea
 | `cerulean-strong` | `#0F7799` | Cerulean behind white text, as text, and focus rings (5.1:1) |
 | `raspberry-strong` | `#C43A5B` | Raspberry behind white text (delete buttons, Late tag) and as text (5.1:1) |
 
-The `-text` and `-strong` shades are darker versions of the brand colors, made to pass 4.5:1 on both white and the page background (concern 1).
+The `-text` and `-strong` shades are darker versions of the brand colors, made to pass 4.5:1 on both white and the page background (decision 1).
 
-**Stages and statuses.** Stages as in concern 2. Contact status: Lead Coral, Qualified Marigold, Customer Sea Green. Tags use a light tint of the color (about 15% on white) with Midnight text and a solid dot of the full color, so they pass contrast whatever the color.
+**Stages and statuses.** Stages as in decision 2. Contact status: Lead Coral, Qualified Marigold, Customer Sea Green. Tags use a light tint of the color (about 15% on white) with Midnight text and a solid dot of the full color, so they pass contrast whatever the color.
 
 **Type.** Instrument Sans for everything (page titles 28 px semibold, panel titles 18 px semibold, body 14 to 15 px, nothing under 12 px). Instrument Serif only for the dashboard greeting and the sidebar tagline. JetBrains Mono with tabular figures for money, counts and percentages.
 
