@@ -16,10 +16,10 @@ function Item({ item, group, onDone }: { item: FollowUp; group: Group; onDone: (
   const record = item.deal ?? item.contact
   const to = item.deal ? `/deals/${item.deal.id}` : item.contact ? `/contacts/${item.contact.id}` : null
   return (
-    <li className="group -mx-2 grid grid-cols-[22px_minmax(0,1fr)_auto] items-start gap-3 rounded-lg p-2 hover:bg-page">
+    <li className="group -mx-2 grid grid-cols-[20px_minmax(0,1fr)_auto] items-start gap-3 rounded-lg p-2 hover:bg-page">
       <button
         type="button"
-        className="done-btn mt-px"
+        className="done-btn"
         aria-label={`Mark done: ${item.description}`}
         data-follow-up={item.id}
         onClick={() => onDone(item.id)}

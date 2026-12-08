@@ -16,7 +16,7 @@ export function DealsWonChart({ months }: { months: MonthFigure[] }) {
   return (
     <div ref={ref}>
       <div role="img" aria-label={dealsSummary(months)}>
-        <BarChart data={months} responsive style={{ width: '100%', height: 250 }} margin={{ top: 26, right: 16, bottom: 4, left: 0 }} accessibilityLayer={false}>
+        <BarChart data={months} responsive style={{ width: '100%', height: 250 }} margin={{ top: 16, right: 16, bottom: 8, left: 0 }} accessibilityLayer={false}>
           <CartesianGrid vertical={false} stroke={GRID} />
           <XAxis
             dataKey="month"
@@ -27,13 +27,14 @@ export function DealsWonChart({ months }: { months: MonthFigure[] }) {
             tick={(props: object) => <MonthTick {...props} labels={labels} current={current} />}
           />
           <YAxis
-            width={36}
+            width={40}
             ticks={ticks}
             domain={[0, ticks[ticks.length - 1]]}
             interval={0}
             allowDecimals={false}
             axisLine={false}
             tickLine={false}
+            tickMargin={4}
             tick={{ fill: INK_MUTED, fontSize: 12, fontFamily: MONO }}
           />
           <Tooltip

@@ -38,11 +38,11 @@ export const CardBody = memo(function CardBody({ deal, isFirst, isLast, onMove, 
           {deal.name}
         </Link>
       )}
-      <p className="mt-0.5 text-[13px] leading-[1.4] text-ink-muted">
+      <p className="mt-[3px] text-[13px] leading-[1.4] text-ink-muted">
         <span className="block truncate">{deal.organization_name ?? 'No organization'}</span>
         <span className="block truncate">{deal.contact_name ?? 'No main contact'}</span>
       </p>
-      <div className="mt-1 flex min-h-8 items-center justify-between gap-1.5">
+      <div className="mt-1.5 flex min-h-7 items-center justify-between gap-1.5">
         <span
           className={`flex items-center gap-1.5 text-[13px] ${deal.is_late ? 'font-semibold text-raspberry-strong' : 'text-ink-muted'}`}
         >
@@ -57,7 +57,7 @@ export const CardBody = memo(function CardBody({ deal, isFirst, isLast, onMove, 
   )
 })
 
-const CARD = 'rounded-card bg-panel px-3 pt-3 pb-1.5 shadow-card'
+const CARD = 'rounded-card bg-panel px-3 pt-3 pb-2 shadow-card'
 
 interface SortableProps extends Omit<BodyProps, 'overlay'> {
   /** The card's place in its whole column, which is only partly drawn. */

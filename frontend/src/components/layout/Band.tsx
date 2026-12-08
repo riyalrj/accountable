@@ -26,5 +26,5 @@ export function Band({
 }
 
 export function PageTitle({ children }: { children: ReactNode }) {
-  return <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.02em]">{children}</h1>
+  return <h1 className="text-[28px] font-semibold tracking-[-0.02em]">{children}</h1>
 }

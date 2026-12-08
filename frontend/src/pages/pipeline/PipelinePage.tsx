@@ -266,7 +266,7 @@ export function PipelinePage() {
   const valueOf = (stage: StageKey) => shown.columns.find((c) => c.stage === stage)?.value ?? 0
 
   return (
-    <div className="flex h-[calc(100vh-64px)] min-h-[600px] flex-col">
+    <div className="flex h-[calc(100vh-48px)] min-h-[600px] flex-col" data-page="pipeline">
       <Band
         padding="px-6 py-[18px]"
         title={<PageTitle>Pipeline</PageTitle>}
@@ -275,19 +275,19 @@ export function PipelinePage() {
             <dl className="mr-4 flex gap-8">
               <div>
                 <dt className="text-[13px] text-mist">Open pipeline</dt>
-                <dd className="num text-xl font-semibold" data-testid="total-value">
+                <dd className="num text-xl leading-[1.3] font-semibold" data-testid="total-value">
                   {money(totals.value)}
                 </dd>
               </div>
               <div>
                 <dt className="text-[13px] text-mist">Expected revenue</dt>
-                <dd className="num text-xl font-semibold" data-testid="total-expected">
+                <dd className="num text-xl leading-[1.3] font-semibold" data-testid="total-expected">
                   {money(totals.expected)}
                 </dd>
               </div>
               <div>
                 <dt className="text-[13px] text-mist">Open deals</dt>
-                <dd className="num text-xl font-semibold" data-testid="total-count">
+                <dd className="num text-xl leading-[1.3] font-semibold" data-testid="total-count">
                   {count(totals.count)}
                 </dd>
               </div>
@@ -325,11 +325,13 @@ export function PipelinePage() {
       >
         {/* Each column's card list reaches 4px past the column for the focus
             outline; the padding here keeps the last one from making the
-            board scroll sideways. "relative" keeps the hidden heading text
-            of columns scrolled out of view inside the board: otherwise it
-            widens the whole page when the board is narrower than its
-            columns. */}
-        <div className="relative -mx-1 mt-4 grid min-h-0 flex-1 auto-cols-[minmax(196px,1fr)] grid-flow-col gap-3 overflow-x-auto px-1 pb-1">
+            board scroll sideways. The bottom padding keeps the focus outline
+            of a card at the bottom from being cut off, and the negative
+            margin puts the columns' bottom edge where the mockup has it.
+            "relative" keeps the hidden heading text of columns scrolled out
+            of view inside the board: otherwise it widens the whole page when
+            the board is narrower than its columns. */}
+        <div className="relative -mx-1 mt-4 -mb-1 grid min-h-0 flex-1 auto-cols-[minmax(196px,1fr)] grid-flow-col gap-3 overflow-x-auto px-1 pb-1">
           {shown.columns.map((column) => (
             <PipelineColumn key={column.stage} column={column} onMove={onMenuMove} scrollers={scrollers.current} />
           ))}

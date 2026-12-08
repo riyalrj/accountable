@@ -18,7 +18,7 @@ export type Scrollers = Map<StageKey, (index: number) => void>
 
 // A card's usual height, until it's measured; the gap and padding match the
 // list's gap-2.5 and the 4px padding above and below the cards.
-const CARD_ESTIMATE = 140
+const CARD_ESTIMATE = 142
 const CARD_GAP = 10
 const LIST_PADDING = 4
 

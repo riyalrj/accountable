@@ -29,7 +29,7 @@ export function Funnel({ steps }: { steps: Dashboard['funnel'] }) {
             </li>
             {step.carried_on !== null && (
               <li className="flex justify-center py-[5px] sm:mx-[118px]">
-                <span className="inline-flex items-center gap-1 rounded-full bg-page px-2.5 py-px text-xs text-ink-muted">
+                <span className="inline-flex items-center gap-1 rounded-full bg-page px-[9px] py-px text-xs text-ink-muted">
                   <ArrowDown size={12} aria-hidden="true" />
                   {percent(step.carried_on)} carried on
                 </span>

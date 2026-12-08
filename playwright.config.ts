@@ -52,6 +52,9 @@ export default defineConfig({
   workers: 1,
   fullyParallel: false,
   retries: 0,
+  // A test.only left in by mistake fails the run instead of quietly
+  // skipping every other test.
+  forbidOnly: true,
   timeout: 30_000,
   expect: { timeout: 5_000 },
   reporter: [['list']],

@@ -17,7 +17,7 @@ function Aside({ value, testId }: { value: string; testId: string }) {
       <span className="num block text-lg font-semibold" data-testid={testId}>
         {value}
       </span>
-      <small className="text-[13px] text-ink-muted">in the last 12 months</small>
+      <small className="block text-[13px] text-ink-muted">in the last 12 months</small>
     </>
   )
 }

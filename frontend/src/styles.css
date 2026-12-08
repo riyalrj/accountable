@@ -23,6 +23,13 @@
   --font-serif: 'Instrument Serif', Georgia, serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
 
+  /* Tailwind's text sizes bring their own line heights (16 px for text-xs,
+     20 px for text-sm). Mockup C keeps the body's 1.45 at every size. */
+  --text-xs--line-height: 1.45;
+  --text-sm--line-height: 1.45;
+  --text-lg--line-height: 1.45;
+  --text-xl--line-height: 1.45;
+
   --radius-panel: 16px;
   --radius-card: 12px;
   --radius-band: 18px;
@@ -192,8 +199,8 @@
   .done-btn {
     display: grid;
     place-items: center;
-    width: 22px;
-    height: 22px;
+    width: 20px;
+    height: 20px;
     padding: 0;
     flex: none;
     border: 2px solid var(--color-control);

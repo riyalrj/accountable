@@ -47,5 +47,8 @@ export default defineConfig({
     include: ['src/**/*.test.ts'],
     setupFiles: ['src/test-setup.ts'],
     environment: 'node',
+    // A test.only left in by mistake fails the run instead of quietly
+    // skipping every other test.
+    allowOnly: false,
   },
 })

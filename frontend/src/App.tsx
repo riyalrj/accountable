@@ -18,7 +18,7 @@ export function App() {
       <SkipLink />
       <div className="grid min-h-screen grid-cols-[100px_minmax(0,1fr)]">
         <Rail />
-        <main id="main" tabIndex={-1} className="min-w-0 px-7 pt-6 pb-10 outline-none">
+        <main id="main" tabIndex={-1} className="min-w-0 px-7 pt-6 pb-10 outline-none has-[[data-page=pipeline]]:pb-6">
           <ServerBanner />
           <Routes>
             <Route path="/" element={<DashboardPage />} />

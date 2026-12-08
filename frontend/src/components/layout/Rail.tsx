@@ -14,9 +14,9 @@ export function Rail() {
   return (
     <nav aria-label="Sections" className="bg-panel">
       <div className="sticky top-0 px-2.5 py-5">
-        <div className="mb-5 grid justify-items-center gap-1.5 text-xs font-bold">
+        <div className="mb-[22px] grid justify-items-center gap-1.5 text-xs font-bold">
           <span className="grid size-10 place-items-center rounded-card bg-ink text-sea-green" aria-hidden="true">
-            <Check size={22} strokeWidth={3} />
+            <Check size={20} strokeWidth={3} />
           </span>
           Accountable
         </div>
@@ -27,14 +27,14 @@ export function Rail() {
                 to={to}
                 end={end}
                 className={({ isActive }) =>
-                  `group grid justify-items-center gap-1.5 rounded-card px-0.5 pt-2.5 pb-2 text-xs no-underline ${
+                  `group grid justify-items-center gap-[5px] rounded-card px-0.5 pt-2.5 pb-[9px] text-xs no-underline ${
                     isActive ? 'bg-ink font-semibold text-white' : 'font-medium hover:bg-page'
                   }`
                 }
               >
                 {({ isActive }) => (
                   <>
-                    <Icon size={21} strokeWidth={1.8} aria-hidden="true" className={isActive ? 'text-sea-green' : ''} />
+                    <Icon size={21} strokeWidth={1.8} aria-hidden="true" className={`mb-[4.4px] ${isActive ? 'text-sea-green' : ''}`} />
                     {label}
                   </>
                 )}

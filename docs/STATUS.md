@@ -7,7 +7,7 @@ The MVP in `docs/plan.md` is built: all eight phases. `npm test` passes, and the
 | What | Command | Notes |
 |---|---|---|
 | Run the app | `npm run dev` | Installs what's missing (npm and uv), starts FastAPI on 8000 and Vite on 5173, then prints `Accountable is running at http://localhost:5173`. Ctrl+C stops both. |
-| Run all tests | `npm test` | pytest, then Vitest (with `tsc --noEmit` first), then Playwright, in turn. Fails if any of them fails. |
+| Run all tests | `npm test` | pytest, then Vitest (with `tsc --noEmit` first), then Playwright, in turn. All three run even after one fails, and it exits non-zero if any test fails. A `test.only` left in a Vitest or Playwright file fails it too. |
 | One test suite | `npm run test:api`, `npm run test:web`, `npm run test:e2e` | Playwright projects: `npx playwright test --project=e2e`, `--project=reset`, `--project=perf` (use `=`, not a space). |
 | Reset the data | `npm run seed` | Puts the sample data back. Safe while the app is running; refresh the page after. |
 
@@ -37,6 +37,7 @@ The tests never touch `data/accountable.db`. Playwright runs its own servers on 
 ## Checked
 
 - `npm test`: see "Last full test run" below.
+- **`npm test` fails when a test fails**, checked Dec 8, 2026, by planting a failing test in each runner: `npm run test:api`, `test:web` and `test:e2e` each exit 1, and `concurrently --success all` exits 1 when any part does, after running the rest. Every test file sits where its runner looks (pytest `backend/tests`, Vitest `src/**/*.test.ts`, Playwright `e2e/` across the e2e, reset and perf projects), and none is skipped. Before this check, a stray `test.only` quietly ran just that test and passed; Vitest (`allowOnly: false`) and Playwright (`forbidOnly: true`) now fail on it, which was checked the same way.
 - **Walkthrough by hand (SC9), Dec 8, 2026**, in Chrome at 1440×900 with the console watched, from a fresh copy in a folder whose path has a space. The copy had the files a commit would hold, since the app isn't committed yet, so a `git clone` would only have the docs. All ten steps passed after the fixes below:
   1. The dashboard matches the mockup C screenshot panel by panel.
   2. Added Walkthrough Harbor Supply, Priya Walker (a lead) and a $48,000 deal for them; found each by search; sorted each table both ways.
@@ -56,27 +57,35 @@ The tests never touch `data/accountable.db`. Playwright runs its own servers on 
   - **A long organization name widened its pipeline column** instead of being cut short with "...", so that column's cards scrolled sideways. The card list's grid column can now shrink (`grid-cols-1`).
   - The last three show only with visible scrollbars, as on Windows; headless Chrome hides them, so the screenshots in the tests looked fine. `look.spec.ts` now measures it: on every screen at both sizes the page doesn't scroll sideways, and no pipeline column does, with a long organization name on the board.
 - A copy of the files a commit would hold, in a folder whose path has a space (no `node_modules`, `.venv` or database), ran `npm run dev`: it installed everything, created and seeded its database and printed the address after 145 s.
-- Dashboard and pipeline screenshots at 1440×900 compared with mockup C: layout, type, colors and spacing match. The record pages and tables have no mockup; they follow its band and panel style.
+- **Compared with mockup C, Dec 8, 2026**, with Playwright at 1440×900: the position and size of about 50 matching elements on the dashboard and the pipeline, the chart gridlines and labels, and the colors, fonts, radii and shadows of about 45 elements. Colors, fonts and radii already matched; the spacing was off by 1 to 20 px in places, now fixed:
+  - Tailwind's `text-xs`, `text-sm`, `text-lg` and `text-xl` set their own line heights (16 px for 12 px text, 20 px for 14 px); the mockup keeps the body's 1.45 at every size. The theme now does the same (`styles.css`). This made table rows, funnel pills, the rail labels and activity times 0.4 to 1.4 px short each.
+  - The pipeline board ended 20 px above the mockup's: the page height left room for the 40 px bottom padding of other pages. The pipeline page now has 24 px, as in the mockup.
+  - The stage table's total row had no padding under it (7 px in the mockup).
+  - The chart margins: the revenue plot was 180 px tall (172 in the mockup) and the deals-won plot 180 (186). The revenue line now has round joins, and this month's hollow point is 4.5 px.
+  - Smaller ones: the rail's gaps and checkmark (22 px, now 20), the follow-up circles (22 px, now 20), the card menu button (32 px, now 28) and the gaps inside a card, the pipeline band's title and figures, and the chart headings' "in the last 12 months".
+  - After the fixes every element measured is within 0.5 px of the mockup, apart from what depends on the data (the app has 10 follow-ups, the mockup 9). Screenshots before and after, and side by side with the mockup, are in `test-results/mockup-compare/` (git ignores it).
+  - The record pages and tables have no mockup; they follow its band and panel style, and pick up the line-height change.
 - axe (WCAG 2.2 A and AA rules) finds nothing on any page, dialog or the not-found page.
 - Brand palette check (dataviz validator, light mode): CVD separation passes. Two checks fail: Marigold is lighter than the band the validator wants, and Coral and Marigold are close for normal vision (ΔE 14.5, the floor is 15). These are the brand colors (spec decision 2), so they're kept, and every colored mark has its name or figures beside it in text.
 
 ## Still open
 
-- **Commit.** Nothing is committed yet; the app is untracked on the `mvp` branch.
 - **Small:** at 1024 px the Contacts search placeholder is cut short. The box has its own label, so it still works.
 - **Small:** at 1024 px a late card's close date wraps onto two lines ("Dec 4, / 2026") beside the Late tag.
 - **Windows note:** in `cmd.exe`, Ctrl+C on `npm run dev` stops both servers, then Windows asks "Terminate batch job (Y/N)?" because npm runs as a batch file there; either answer is fine. PowerShell doesn't ask. `concurrently` also reports the API as "exited with code 1", which is how uvicorn ends on Ctrl+C on Windows.
 
 ## Last full test run
 
-`npm test` on Dec 8, 2026, after the walkthrough fixes, passes (exit code 0):
+`npm test` on Dec 8, 2026, after the fixes from the mockup comparison, passes (exit code 0), with the app running alongside on 8000 and 5173:
 
-- pytest: 194 passed.
+- pytest: 194 passed (20 s).
 - Vitest: 59 passed (type check clean).
-- Playwright: 59 passed (e2e, reset and perf). On the large dataset, table search took 202 to 209 ms after the last key and sorting 115 to 133 ms; a keyboard move on the 1,400-card board updated the totals in a median of 56 ms (134, 42, 56, 114 and 46 ms). The limit is 300 ms.
+- Playwright: 59 passed (e2e, reset and perf, 3.8 min), including axe on every page and dialog and the check that nothing scrolls sideways at 1440 and 1024 px. On the large dataset, table search took 217 to 239 ms after the last key and sorting 115 to 123 ms; a keyboard move on the 1,400-card board updated the totals in a median of 50 ms (133, 56, 48, 47 and 50 ms). The limit is 300 ms.
 
 ## History
 
+- Test: the dashboard and pipeline measured against mockup C with Playwright, and the spacing fixed to match.
+- Test: `npm test` checked to run every test and fail if any fails; a stray `test.only` now fails it; the command is in `AGENTS.md`.
 - Build: pipeline columns virtualized (the student's choice when the board missed its speed limit); walkthrough by hand done, with four fixes from it.
 - Build: phases 1 to 8 of `docs/plan.md`.
 - Build: `docs/plan.md` written. It lists the files that change, eight phases of work, the risks, and the tests that prove each requirement.

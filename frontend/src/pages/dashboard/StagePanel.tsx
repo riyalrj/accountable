@@ -52,13 +52,13 @@ export function StagePanel({ data }: { data: Dashboard }) {
         </tbody>
         <tfoot>
           <tr className="text-right font-semibold">
-            <th scope="row" className="pt-3 text-left">
+            <th scope="row" className="pt-3 pb-[7px] text-left">
               Total
             </th>
-            <td className="num pt-3">{count(total.count)}</td>
-            <td className="num pt-3">{money(total.value)}</td>
-            <td className="num pt-3">{money(total.expected)}</td>
-            <td className="pt-3" />
+            <td className="num pt-3 pb-[7px]">{count(total.count)}</td>
+            <td className="num pt-3 pb-[7px]">{money(total.value)}</td>
+            <td className="num pt-3 pb-[7px]">{money(total.expected)}</td>
+            <td className="pt-3 pb-[7px]" />
           </tr>
         </tfoot>
       </table>

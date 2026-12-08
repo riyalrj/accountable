@@ -28,7 +28,7 @@ export function RevenueChart({ months }: { months: MonthFigure[] }) {
     return (
       <g key={index}>
         {isCurrent ? (
-          <circle cx={cx} cy={cy} r={5} fill="#fff" stroke={SEA_GREEN} strokeWidth={2.5} />
+          <circle cx={cx} cy={cy} r={4.5} fill="#fff" stroke={SEA_GREEN} strokeWidth={2.5} />
         ) : (
           <circle cx={cx} cy={cy} r={4.5} fill={SEA_GREEN} stroke="#fff" strokeWidth={2} />
         )}
@@ -44,7 +44,7 @@ export function RevenueChart({ months }: { months: MonthFigure[] }) {
   return (
     <div ref={ref}>
       <div role="img" aria-label={summary}>
-        <AreaChart data={months} responsive style={{ width: '100%', height: 250 }} margin={{ top: 26, right: 16, bottom: 4, left: 0 }} accessibilityLayer={false}>
+        <AreaChart data={months} responsive style={{ width: '100%', height: 250 }} margin={{ top: 30, right: 16, bottom: 8, left: 0 }} accessibilityLayer={false}>
           <CartesianGrid vertical={false} stroke={GRID} />
           <XAxis
             dataKey="month"
@@ -62,6 +62,7 @@ export function RevenueChart({ months }: { months: MonthFigure[] }) {
             interval={0}
             axisLine={false}
             tickLine={false}
+            tickMargin={4}
             tickFormatter={(v: number) => shortMoney(v)}
             tick={{ fill: INK_MUTED, fontSize: 12, fontFamily: MONO }}
           />
@@ -71,6 +72,8 @@ export function RevenueChart({ months }: { months: MonthFigure[] }) {
             dataKey="revenue"
             stroke={SEA_GREEN}
             strokeWidth={3}
+            strokeLinejoin="round"
+            strokeLinecap="round"
             fill={SEA_GREEN}
             fillOpacity={0.1}
             dot={dot}

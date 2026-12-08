@@ -36,7 +36,7 @@ export function CardMenu({
   return (
     <DropdownMenu.Root modal={false}>
       <DropdownMenu.Trigger asChild>
-        <button type="button" className="icon-btn -mr-1.5 size-8" aria-label={`Actions for ${name}`} data-actions-for={dealId}>
+        <button type="button" className="icon-btn size-7" aria-label={`Actions for ${name}`} data-actions-for={dealId}>
           <Ellipsis size={18} aria-hidden="true" />
         </button>
       </DropdownMenu.Trigger>

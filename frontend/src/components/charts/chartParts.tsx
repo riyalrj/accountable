@@ -61,7 +61,7 @@ export function MonthTick({
         {info.label}
       </text>
       {under && (
-        <text textAnchor="middle" dy={29} fill={INK_MUTED} fontSize={12} fontFamily={SANS}>
+        <text textAnchor="middle" dy={30} fill={INK_MUTED} fontSize={12} fontFamily={SANS}>
           {under}
         </text>
       )}
