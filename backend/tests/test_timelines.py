@@ -2,6 +2,8 @@
 
 from datetime import datetime, timedelta
 
+from sqlalchemy import select
+
 from backend import db
 from backend.tests.conftest import set_row
 
@@ -74,7 +76,7 @@ def test_entries_at_the_same_time_keep_a_stable_order(make, client):
     client.patch(f"/api/deals/{deal['id']}", json={"stage": "won"})
     activity = make.activity(deal_id=deal["id"])
     with db.transaction(write=False) as conn:
-        changed_at = conn.execute(db.stage_changes.select()).first().changed_at
+        changed_at = conn.execute(select(db.stage_changes.c.changed_at)).scalar_one()
     set_row(db.activities, activity["id"], occurred_at=changed_at)
     items = client.get(f"/api/deals/{deal['id']}/timeline").json()["items"]
     assert kinds(items) == ["stage_change", "activity"]
@@ -90,4 +92,4 @@ def test_entry_times_are_utc_with_z(make, client):
     make.activity(deal_id=deal["id"], occurred_at="2026-12-08T09:15:00")
     item = client.get(f"/api/deals/{deal['id']}/timeline").json()["items"][0]
     assert item["at"] == "2026-12-08T09:15:00Z"
-    assert datetime.fromisoformat(item["at"].replace("Z", "+00:00")).utcoffset() == timedelta(0)
+    assert datetime.fromisoformat(item["at"]).utcoffset() == timedelta(0)

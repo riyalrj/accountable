@@ -50,7 +50,14 @@ export const CardBody = memo(function CardBody({ deal, isFirst, isLast, onMove, 
           {formatDate(deal.close_date)}
         </span>
         {!overlay && (
-          <CardMenu dealId={deal.id} name={deal.name} stage={deal.stage} isFirst={isFirst} isLast={isLast} onMove={onMove} />
+          <CardMenu
+            dealId={deal.id}
+            name={deal.name}
+            stage={deal.stage}
+            isFirst={isFirst}
+            isLast={isLast}
+            onMove={onMove}
+          />
         )}
       </div>
     </>

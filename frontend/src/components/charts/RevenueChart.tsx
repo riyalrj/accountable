@@ -44,7 +44,13 @@ export function RevenueChart({ months }: { months: MonthFigure[] }) {
   return (
     <div ref={ref}>
       <div role="img" aria-label={summary}>
-        <AreaChart data={months} responsive style={{ width: '100%', height: 250 }} margin={{ top: 30, right: 16, bottom: 8, left: 0 }} accessibilityLayer={false}>
+        <AreaChart
+          data={months}
+          responsive
+          style={{ width: '100%', height: 250 }}
+          margin={{ top: 30, right: 16, bottom: 8, left: 0 }}
+          accessibilityLayer={false}
+        >
           <CartesianGrid vertical={false} stroke={GRID} />
           <XAxis
             dataKey="month"
@@ -66,7 +72,11 @@ export function RevenueChart({ months }: { months: MonthFigure[] }) {
             tickFormatter={(v: number) => shortMoney(v)}
             tick={{ fill: INK_MUTED, fontSize: 12, fontFamily: MONO }}
           />
-          <Tooltip content={(props) => <MonthTooltip {...props} current={current} />} cursor={{ stroke: '#CDD8DB' }} isAnimationActive={false} />
+          <Tooltip
+            content={(props) => <MonthTooltip {...props} current={current} />}
+            cursor={{ stroke: '#CDD8DB' }}
+            isAnimationActive={false}
+          />
           <Area
             type="linear"
             dataKey="revenue"
@@ -82,7 +92,12 @@ export function RevenueChart({ months }: { months: MonthFigure[] }) {
           />
         </AreaChart>
       </div>
-      <ChartSummary caption="Revenue won per month" heading="Revenue won" months={months} value={(m) => money(m.revenue)} />
+      <ChartSummary
+        caption="Revenue won per month"
+        heading="Revenue won"
+        months={months}
+        value={(m) => money(m.revenue)}
+      />
     </div>
   )
 }

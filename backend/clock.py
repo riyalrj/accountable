@@ -4,7 +4,7 @@ Call these as `clock.today()` and `clock.now()` (not imported by name), so a
 test that replaces them is seen everywhere.
 """
 
-from datetime import date, datetime, time, timezone
+from datetime import UTC, date, datetime, time
 
 
 def today() -> date:
@@ -14,12 +14,12 @@ def today() -> date:
 
 def now() -> datetime:
     """The current time as naive UTC, the way the database stores it."""
-    return datetime.now(timezone.utc).replace(tzinfo=None)
+    return datetime.now(UTC).replace(tzinfo=None)
 
 
 def local_to_utc(value: datetime) -> datetime:
     """A naive local date and time as naive UTC."""
-    return value.astimezone(timezone.utc).replace(tzinfo=None)
+    return value.astimezone(UTC).replace(tzinfo=None)
 
 
 def start_of_local_day(day: date) -> datetime:

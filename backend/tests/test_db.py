@@ -26,14 +26,19 @@ def test_activity_needs_exactly_one_of_contact_and_deal(make, contact, deal):
     contact_id = make.contact()["id"] if contact else None
     deal_id = make.deal()["id"] if deal else None
     now = datetime(2026, 12, 8, 10)
-    with pytest.raises(IntegrityError):
-        with db.transaction() as conn:
-            conn.execute(
-                insert(db.activities).values(
-                    type="note", contact_id=contact_id, deal_id=deal_id, description="x",
-                    occurred_at=now, done=False, created_at=now, updated_at=now,
-                )
+    with pytest.raises(IntegrityError), db.transaction() as conn:
+        conn.execute(
+            insert(db.activities).values(
+                type="note",
+                contact_id=contact_id,
+                deal_id=deal_id,
+                description="x",
+                occurred_at=now,
+                done=False,
+                created_at=now,
+                updated_at=now,
             )
+        )
 
 
 def test_a_new_database_gets_tables_and_sample_data(test_db):

@@ -1,5 +1,6 @@
 """Sample data: R-RUN-5, R-RUN-6, spec 3.10."""
 
+import itertools
 from collections import Counter
 from datetime import date, datetime, timedelta
 
@@ -88,7 +89,7 @@ def test_every_deal_has_a_valid_history(loaded):
             continue
         assert changes, deal["name"]
         assert changes[0]["from_stage"] == "new"
-        for before, after in zip(changes, changes[1:]):
+        for before, after in itertools.pairwise(changes):
             assert before["to_stage"] == after["from_stage"]
         assert changes[-1]["to_stage"] == deal["stage"]
         times = [c["changed_at"] for c in changes]

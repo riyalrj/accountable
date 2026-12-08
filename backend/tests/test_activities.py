@@ -22,18 +22,14 @@ def test_description_is_required(make, client):
     person = make.contact()
     response = client.post("/api/activities", json={"type": "call", "contact_id": person["id"]})
     assert response.json()["errors"]["description"] == "Enter a description."
-    blank = client.post(
-        "/api/activities", json={"type": "call", "contact_id": person["id"], "description": "  "}
-    )
+    blank = client.post("/api/activities", json={"type": "call", "contact_id": person["id"], "description": "  "})
     assert blank.json()["errors"]["description"] == "Enter a description."
 
 
 @pytest.mark.parametrize("type_, ok", [("note", True), ("call", True), ("email", True), ("meeting", False)])
 def test_type_is_note_call_or_email(make, client, type_, ok):
     person = make.contact()
-    response = client.post(
-        "/api/activities", json={"type": type_, "contact_id": person["id"], "description": "x"}
-    )
+    response = client.post("/api/activities", json={"type": type_, "contact_id": person["id"], "description": "x"})
     assert (response.status_code == 201) is ok
     if not ok:
         assert response.json()["errors"]["type"] == "Choose Note, Call or Email."
@@ -45,9 +41,7 @@ def test_occurred_at_defaults_to_now_and_is_sent_as_utc(make):
 
 
 def test_a_time_with_an_offset_is_stored_as_utc(make):
-    activity = make.activity(
-        contact_id=make.contact()["id"], occurred_at="2026-12-08T09:30:00-05:00"
-    )
+    activity = make.activity(contact_id=make.contact()["id"], occurred_at="2026-12-08T09:30:00-05:00")
     assert activity["occurred_at"] == "2026-12-08T14:30:00Z"
 
 

@@ -29,7 +29,12 @@ export function Timeline({ kind, id }: { kind: 'contacts' | 'deals'; id: number 
           <span className="text-[13px] text-ink-muted">
             Showing {entries.length} of {total}
           </span>
-          <button type="button" className="btn btn-quiet btn-sm" disabled={timeline.isFetchingNextPage} onClick={() => timeline.fetchNextPage()}>
+          <button
+            type="button"
+            className="btn btn-quiet btn-sm"
+            disabled={timeline.isFetchingNextPage}
+            onClick={() => timeline.fetchNextPage()}
+          >
             {timeline.isFetchingNextPage ? 'Loading...' : 'Show older'}
           </button>
         </div>

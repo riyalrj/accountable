@@ -6,8 +6,18 @@ const today = '2026-12-08'
 
 function deal(id: number, stage: StageKey, value: number, probability: number, close = '2027-01-15'): Deal {
   return {
-    id, name: `Deal ${id}`, organization_id: 1, organization_name: 'Org', contact_id: null,
-    contact_name: null, stage, value, probability, close_date: close, position: id, is_late: false,
+    id,
+    name: `Deal ${id}`,
+    organization_id: 1,
+    organization_name: 'Org',
+    contact_id: null,
+    contact_name: null,
+    stage,
+    value,
+    probability,
+    close_date: close,
+    position: id,
+    is_late: false,
   }
 }
 
@@ -21,7 +31,12 @@ function board(): Board {
     lost: [],
   }
   const columns = (Object.keys(cards) as StageKey[]).map((stage) => ({
-    stage, count: 0, value: 0, expected: 0, hidden: stage === 'won' ? 3 : 0, cards: cards[stage],
+    stage,
+    count: 0,
+    value: 0,
+    expected: 0,
+    hidden: stage === 'won' ? 3 : 0,
+    cards: cards[stage],
   }))
   // Start from the real totals by moving nothing.
   const start: Board = { columns, totals: { count: 0, value: 0, expected: 0 }, today }

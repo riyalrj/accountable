@@ -4,9 +4,9 @@ SQLite-only settings live in the connection hook, so the move to Postgres
 later is a change of connection.
 """
 
+from collections.abc import Generator
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Iterator
 
 from sqlalchemy import (
     Boolean,
@@ -224,7 +224,7 @@ def dispose_all() -> None:
 
 
 @contextmanager
-def transaction(write: bool = True) -> Iterator[Connection]:
+def transaction(write: bool = True) -> Generator[Connection]:
     """One transaction: committed at the end, rolled back on any error."""
     with engine().connect() as conn:
         conn.execution_options(write=write)

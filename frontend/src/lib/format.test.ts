@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import {
-  count, dayAndTime, formatDate, formatDateTime, fromLocalInput, money, monthLabels, niceTicks, percent, shortDate, shortMoney, todayIso,
+  count,
+  dayAndTime,
+  formatDate,
+  formatDateTime,
+  fromLocalInput,
+  money,
+  monthLabels,
+  niceTicks,
+  percent,
+  shortDate,
+  shortMoney,
+  todayIso,
 } from './format'
 
 describe('the time zone', () => {
@@ -74,8 +85,20 @@ describe('dates', () => {
 })
 
 describe('month labels', () => {
-  const months = ['2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06',
-    '2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12']
+  const months = [
+    '2026-01',
+    '2026-02',
+    '2026-03',
+    '2026-04',
+    '2026-05',
+    '2026-06',
+    '2026-07',
+    '2026-08',
+    '2026-09',
+    '2026-10',
+    '2026-11',
+    '2026-12',
+  ]
 
   it('puts the year under January and the first month', () => {
     const labels = monthLabels(['2025-11', '2025-12', '2026-01', '2026-02'])
@@ -89,7 +112,9 @@ describe('month labels', () => {
   })
 
   it('labels every other month when narrow, ending with this month', () => {
-    const shown = monthLabels(months, true).filter((l) => l.show).map((l) => l.label)
+    const shown = monthLabels(months, true)
+      .filter((l) => l.show)
+      .map((l) => l.label)
     expect(shown).toEqual(['Feb', 'Apr', 'Jun', 'Aug', 'Oct', 'Dec'])
   })
 

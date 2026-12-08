@@ -11,7 +11,7 @@ the app is running (R-RUN-5); the database file is never deleted.
 
 import random
 import sys
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import UTC, date, datetime, time, timedelta
 
 from sqlalchemy import Connection, Table, delete, insert
 
@@ -23,83 +23,247 @@ SEED = 20261208
 
 ORGANIZATIONS = [
     # name, short name for deals, industry, website, notes
-    ("Northwind Logistics", "Northwind", "Logistics", "www.northwindlogistics.com",
-     "Runs 40 trucks across three states. Renewal is due each December."),
+    (
+        "Northwind Logistics",
+        "Northwind",
+        "Logistics",
+        "www.northwindlogistics.com",
+        "Runs 40 trucks across three states. Renewal is due each December.",
+    ),
     ("Tidewater Freight", "Tidewater", "Logistics", "www.tidewaterfreight.com", None),
-    ("Harbor Line Couriers", "Harbor Line", "Logistics", "www.harborlinecouriers.com",
-     "Same-day courier work in the city. Very price-sensitive."),
-    ("Bramble Health", "Bramble Health", "Healthcare", "www.bramblehealth.com",
-     "Four clinics. Moving off paper records this year."),
+    (
+        "Harbor Line Couriers",
+        "Harbor Line",
+        "Logistics",
+        "www.harborlinecouriers.com",
+        "Same-day courier work in the city. Very price-sensitive.",
+    ),
+    (
+        "Bramble Health",
+        "Bramble Health",
+        "Healthcare",
+        "www.bramblehealth.com",
+        "Four clinics. Moving off paper records this year.",
+    ),
     ("Cobalt Clinics", "Cobalt", "Healthcare", "www.cobaltclinics.com", None),
     ("Meadowvale Care Homes", "Meadowvale", "Healthcare", "www.meadowvalecare.com", None),
-    ("Silverpine Dental", "Silverpine", "Healthcare", "www.silverpinedental.com",
-     "Two practices, a third opening in the spring."),
-    ("Kestrel Manufacturing", "Kestrel", "Manufacturing", "www.kestrelmfg.com",
-     "Three production lines. The plant manager signs off anything over $50,000."),
+    (
+        "Silverpine Dental",
+        "Silverpine",
+        "Healthcare",
+        "www.silverpinedental.com",
+        "Two practices, a third opening in the spring.",
+    ),
+    (
+        "Kestrel Manufacturing",
+        "Kestrel",
+        "Manufacturing",
+        "www.kestrelmfg.com",
+        "Three production lines. The plant manager signs off anything over $50,000.",
+    ),
     ("Marlow Textiles", "Marlow", "Manufacturing", "www.marlowtextiles.com", None),
     ("Ashgrove Plastics", "Ashgrove", "Manufacturing", "www.ashgroveplastics.com", None),
-    ("Calder Foods", "Calder Foods", "Manufacturing", "www.calderfoods.com",
-     "Bakery and ready meals for regional grocers."),
-    ("Oakline Retail", "Oakline", "Retail", "www.oaklineretail.com",
-     "Twelve stores. Head office makes the buying decisions."),
+    (
+        "Calder Foods",
+        "Calder Foods",
+        "Manufacturing",
+        "www.calderfoods.com",
+        "Bakery and ready meals for regional grocers.",
+    ),
+    (
+        "Oakline Retail",
+        "Oakline",
+        "Retail",
+        "www.oaklineretail.com",
+        "Twelve stores. Head office makes the buying decisions.",
+    ),
     ("Copperleaf Outfitters", "Copperleaf", "Retail", "www.copperleafoutfitters.com", None),
-    ("Juniper Bank", "Juniper Bank", "Financial services", "www.juniperbank.com",
-     "Long procurement process. Security review takes about six weeks."),
+    (
+        "Juniper Bank",
+        "Juniper Bank",
+        "Financial services",
+        "www.juniperbank.com",
+        "Long procurement process. Security review takes about six weeks.",
+    ),
     ("Fernway Credit Union", "Fernway", "Financial services", "www.fernwaycu.org", None),
     ("Brightwater Insurance", "Brightwater", "Financial services", "www.brightwaterinsurance.com", None),
-    ("Pinecrest Schools", "Pinecrest", "Education", "www.pinecrestschools.org",
-     "District of nine schools. Budget is set in June."),
+    (
+        "Pinecrest Schools",
+        "Pinecrest",
+        "Education",
+        "www.pinecrestschools.org",
+        "District of nine schools. Budget is set in June.",
+    ),
     ("Lumen Academy", "Lumen Academy", "Education", "www.lumenacademy.org", None),
-    ("Saltmarsh Hotels", "Saltmarsh", "Hospitality", "www.saltmarshhotels.com",
-     "Three coastal hotels with spas. Busy season is summer, so rollouts happen in winter."),
+    (
+        "Saltmarsh Hotels",
+        "Saltmarsh",
+        "Hospitality",
+        "www.saltmarshhotels.com",
+        "Three coastal hotels with spas. Busy season is summer, so rollouts happen in winter.",
+    ),
     ("Larkspur Inns", "Larkspur", "Hospitality", "www.larkspurinns.com", None),
     ("Ironbridge Construction", "Ironbridge", "Construction", "www.ironbridgeconstruction.com", None),
-    ("Granite Ridge Builders", "Granite Ridge", "Construction", "www.graniteridgebuilders.com",
-     "Residential builder. Site managers work mostly from phones."),
+    (
+        "Granite Ridge Builders",
+        "Granite Ridge",
+        "Construction",
+        "www.graniteridgebuilders.com",
+        "Residential builder. Site managers work mostly from phones.",
+    ),
     ("Westbrook Legal", "Westbrook", "Legal", "www.westbrooklegal.com", None),
-    ("Hollis & Pike LLP", "Hollis & Pike", "Legal", "www.hollispike.com",
-     "Partners decide together at the monthly meeting."),
+    (
+        "Hollis & Pike LLP",
+        "Hollis & Pike",
+        "Legal",
+        "www.hollispike.com",
+        "Partners decide together at the monthly meeting.",
+    ),
 ]
 
 PEOPLE = [
-    "Priya Shah", "Elena Ruiz", "Marcus Bell", "Grace Park", "Noah Fischer", "Owen Hughes",
-    "Liam O'Connor", "Sofia Marchetti", "Lucas Silva", "Aisha Rahman", "Ben Carter",
-    "Tom Okafor", "Mei Tanaka", "James Whitaker", "Ravi Menon", "Zoe Adams",
-    "Hannah Lindqvist", "Chloe Dubois", "David Cho", "Ana Kovac", "Daniel Reyes",
-    "Fatima Haddad", "Samuel Osei", "Isabel Moreno", "Henry Walsh", "Nadia Petrova",
-    "Oliver Grant", "Yuki Sato", "Maya Patel", "Ethan Brooks", "Leah Goldberg",
-    "Carlos Mendes", "Ingrid Larsen", "Kwame Asante", "Rosa Delgado", "Victor Nguyen",
-    "Emily Foster", "Arjun Kapoor", "Clara Weber", "Patrick Doyle", "Amara Nwosu",
-    "Felix Braun", "Julia Rossi", "Hugo Laurent", "Sara Lindgren", "Matteo Bianchi",
-    "Nina Novak", "George Ellis", "Lucia Ferreira", "Adam Kowalski", "Tara Quinn",
-    "Omar Farouk", "Freya Jensen", "Diego Alvarez", "Ruth Abebe", "Kenji Mori",
-    "Alice Turner", "Ivan Horvat", "Layla Hassan", "Robert Hale", "Eva Schmidt",
-    "Marco Conti", "Jasmine Lee", "Paul Mercer", "Helen Byrne", "Tariq Aziz",
-    "Martina Gruber", "Simon Clarke", "Anika Roy", "Theo Martin",
+    "Priya Shah",
+    "Elena Ruiz",
+    "Marcus Bell",
+    "Grace Park",
+    "Noah Fischer",
+    "Owen Hughes",
+    "Liam O'Connor",
+    "Sofia Marchetti",
+    "Lucas Silva",
+    "Aisha Rahman",
+    "Ben Carter",
+    "Tom Okafor",
+    "Mei Tanaka",
+    "James Whitaker",
+    "Ravi Menon",
+    "Zoe Adams",
+    "Hannah Lindqvist",
+    "Chloe Dubois",
+    "David Cho",
+    "Ana Kovac",
+    "Daniel Reyes",
+    "Fatima Haddad",
+    "Samuel Osei",
+    "Isabel Moreno",
+    "Henry Walsh",
+    "Nadia Petrova",
+    "Oliver Grant",
+    "Yuki Sato",
+    "Maya Patel",
+    "Ethan Brooks",
+    "Leah Goldberg",
+    "Carlos Mendes",
+    "Ingrid Larsen",
+    "Kwame Asante",
+    "Rosa Delgado",
+    "Victor Nguyen",
+    "Emily Foster",
+    "Arjun Kapoor",
+    "Clara Weber",
+    "Patrick Doyle",
+    "Amara Nwosu",
+    "Felix Braun",
+    "Julia Rossi",
+    "Hugo Laurent",
+    "Sara Lindgren",
+    "Matteo Bianchi",
+    "Nina Novak",
+    "George Ellis",
+    "Lucia Ferreira",
+    "Adam Kowalski",
+    "Tara Quinn",
+    "Omar Farouk",
+    "Freya Jensen",
+    "Diego Alvarez",
+    "Ruth Abebe",
+    "Kenji Mori",
+    "Alice Turner",
+    "Ivan Horvat",
+    "Layla Hassan",
+    "Robert Hale",
+    "Eva Schmidt",
+    "Marco Conti",
+    "Jasmine Lee",
+    "Paul Mercer",
+    "Helen Byrne",
+    "Tariq Aziz",
+    "Martina Gruber",
+    "Simon Clarke",
+    "Anika Roy",
+    "Theo Martin",
 ]
 
 JOB_TITLES = [
-    "Operations Director", "IT Manager", "Finance Director", "Head of Procurement",
-    "Chief Operating Officer", "Office Manager", "Practice Manager", "Head of IT",
-    "Project Manager", "Purchasing Lead", "General Manager", "Head of Finance",
-    "Systems Administrator", "Managing Partner", "Principal", "Store Operations Lead",
-    "Facilities Manager", "Compliance Officer",
+    "Operations Director",
+    "IT Manager",
+    "Finance Director",
+    "Head of Procurement",
+    "Chief Operating Officer",
+    "Office Manager",
+    "Practice Manager",
+    "Head of IT",
+    "Project Manager",
+    "Purchasing Lead",
+    "General Manager",
+    "Head of Finance",
+    "Systems Administrator",
+    "Managing Partner",
+    "Principal",
+    "Store Operations Lead",
+    "Facilities Manager",
+    "Compliance Officer",
 ]
 
 FREELANCE_TITLES = [
-    "Independent consultant", "Freelance IT advisor", "Interim operations manager",
-    "Procurement consultant", "Freelance project manager",
+    "Independent consultant",
+    "Freelance IT advisor",
+    "Interim operations manager",
+    "Procurement consultant",
+    "Freelance project manager",
 ]
 
 PRODUCTS = [
-    "renewal", "fleet tracking", "records", "scheduling", "patient reminders", "line upgrade",
-    "supplier portal", "loyalty cards", "audit trail", "loan desk", "e-signing", "grading",
-    "district licenses", "spa bookings", "site reports", "document vault", "recipe costing",
-    "dock scheduling", "route planning", "pricing tool", "maintenance app", "analytics",
-    "onboarding", "expansion", "rollout", "staff portal", "inventory sync", "payroll export",
-    "compliance pack", "booking engine", "field service app", "quality checks", "client portal",
-    "time tracking", "reporting suite", "training module", "mobile app", "data migration",
-    "second site", "annual licenses",
+    "renewal",
+    "fleet tracking",
+    "records",
+    "scheduling",
+    "patient reminders",
+    "line upgrade",
+    "supplier portal",
+    "loyalty cards",
+    "audit trail",
+    "loan desk",
+    "e-signing",
+    "grading",
+    "district licenses",
+    "spa bookings",
+    "site reports",
+    "document vault",
+    "recipe costing",
+    "dock scheduling",
+    "route planning",
+    "pricing tool",
+    "maintenance app",
+    "analytics",
+    "onboarding",
+    "expansion",
+    "rollout",
+    "staff portal",
+    "inventory sync",
+    "payroll export",
+    "compliance pack",
+    "booking engine",
+    "field service app",
+    "quality checks",
+    "client portal",
+    "time tracking",
+    "reporting suite",
+    "training module",
+    "mobile app",
+    "data migration",
+    "second site",
+    "annual licenses",
 ]
 
 DESCRIPTIONS = {
@@ -179,7 +343,7 @@ class Dates:
     def __init__(self) -> None:
         self.today = clock.today()
         self.now = clock.now()
-        self.now_local = self.now.replace(tzinfo=timezone.utc).astimezone().replace(tzinfo=None)
+        self.now_local = self.now.replace(tzinfo=UTC).astimezone().replace(tzinfo=None)
         self.midnight = datetime.combine(self.today, time())
 
     def day(self, offset: int) -> date:
@@ -189,8 +353,7 @@ class Dates:
         """A local time on a day, as naive UTC, never later than now."""
         local = datetime.combine(self.day(offset), time()) + timedelta(minutes=minutes)
         latest = max(self.midnight, self.now_local - timedelta(minutes=2))
-        if local > latest:
-            local = latest
+        local = min(local, latest)
         return clock.local_to_utc(local)
 
 
@@ -238,23 +401,30 @@ def _won_offsets(rng: random.Random) -> list[int]:
     return offsets
 
 
-def _sample_rows(d: Dates) -> dict:
-    """Build every row of the sample data, linked by list positions."""
-    rng = random.Random(SEED)
-
-    # Organizations and contacts --------------------------------------
+def _sample_orgs(d: Dates, rng: random.Random) -> list[dict]:
     orgs = []
     for name, short, industry, website, notes in ORGANIZATIONS:
         created = d.at(-rng.randint(300, 420), _work_minutes(rng))
         orgs.append(
-            {"name": name, "short": short, "industry": industry, "website": website,
-             "notes": notes, "created_at": created, "updated_at": created}
+            {
+                "name": name,
+                "short": short,
+                "industry": industry,
+                "website": website,
+                "notes": notes,
+                "created_at": created,
+                "updated_at": created,
+            }
         )
+    return orgs
 
+
+def _sample_people(d: Dates, rng: random.Random, orgs: list[dict]) -> list[dict]:
+    """Two or three contacts at each organization, then the freelancers."""
     per_org = [2] * len(orgs)
     for index in rng.sample(range(len(orgs)), 17):
         per_org[index] += 1
-    people = []
+    people: list[dict] = []
     person = 0
     areas = [212, 312, 415, 512, 617, 720]
     for org_index, n in enumerate(per_org):
@@ -263,18 +433,26 @@ def _sample_rows(d: Dates) -> dict:
             name = PEOPLE[person]
             first, last = name.split(" ", 1)
             people.append(
-                {"name": name, "org": org_index, "job_title": rng.choice(JOB_TITLES),
-                 "email": f"{first}.{last}@{domain}".lower().replace("'", ""),
-                 "phone": f"({rng.choice(areas)}) 555-01{person:02d}"}
+                {
+                    "name": name,
+                    "org": org_index,
+                    "job_title": rng.choice(JOB_TITLES),
+                    "email": f"{first}.{last}@{domain}".lower().replace("'", ""),
+                    "phone": f"({rng.choice(areas)}) 555-01{person:02d}",
+                }
             )
             person += 1
     for title in FREELANCE_TITLES:
         name = PEOPLE[person]
         first, last = name.split(" ", 1)
         people.append(
-            {"name": name, "org": None, "job_title": title,
-             "email": f"{first}@{last}consulting.com".lower().replace("'", ""),
-             "phone": f"({rng.choice(areas)}) 555-01{person:02d}"}
+            {
+                "name": name,
+                "org": None,
+                "job_title": title,
+                "email": f"{first}@{last}consulting.com".lower().replace("'", ""),
+                "phone": f"({rng.choice(areas)}) 555-01{person:02d}",
+            }
         )
         person += 1
     for p in people:
@@ -282,26 +460,15 @@ def _sample_rows(d: Dates) -> dict:
         p["created_at"] = created
         p["updated_at"] = created
         p["status"] = "lead"
+    return people
 
-    contacts_by_org: dict[int, list[int]] = {}
-    for index, p in enumerate(people):
-        if p["org"] is not None:
-            contacts_by_org.setdefault(p["org"], []).append(index)
 
-    # Deals -----------------------------------------------------------
-    used_names: set[str] = set()
+def _round_value(value: float) -> int:
+    return int(max(5_000, min(150_000, round(value / 1000) * 1000)))
 
-    def deal_name(org_index: int) -> str:
-        while True:
-            name = f"{orgs[org_index]['short']} {rng.choice(PRODUCTS)}"
-            if name not in used_names:
-                used_names.add(name)
-                return name
 
-    def round_value(value: float) -> int:
-        return int(max(5_000, min(150_000, round(value / 1000) * 1000)))
-
-    deal_rows = []
+def _won_deals(rng: random.Random, orgs: list[dict], contacts_by_org: dict[int, list[int]]) -> list[dict]:
+    deals = []
     won_contacts: set[int] = set()
     for i, close in enumerate(_won_offsets(rng)):
         org_index = rng.randrange(len(orgs))
@@ -309,27 +476,49 @@ def _sample_rows(d: Dates) -> dict:
         contact = rng.choice(choices or contacts_by_org[org_index])
         won_contacts.add(contact)
         recency = 1 - i / 24
-        value = round_value(rng.uniform(15_000, 55_000) + 70_000 * recency * rng.uniform(0.5, 1.2))
+        value = _round_value(rng.uniform(15_000, 55_000) + 70_000 * recency * rng.uniform(0.5, 1.2))
         created = close - rng.randint(35, 100)
         path = ["new", "qualified", "proposal", "negotiation", "won"]
         if rng.random() < 0.2:
             path.remove("qualified")
-        deal_rows.append(
-            {"org": org_index, "contact": contact, "stage": "won", "value": value,
-             "probability": 100, "close": close, "created": created, "path": path}
+        deals.append(
+            {
+                "org": org_index,
+                "contact": contact,
+                "stage": "won",
+                "value": value,
+                "probability": 100,
+                "close": close,
+                "created": created,
+                "path": path,
+            }
         )
+    return deals
 
+
+def _lost_deals(rng: random.Random, orgs: list[dict], contacts_by_org: dict[int, list[int]]) -> list[dict]:
+    deals = []
     lost = [(-6, 0), (-19, 2), (-37, 3), (-64, 1), (-98, 2), (-140, 1), (-185, 3), (-240, 0), (-300, 2)]
     for close, furthest in lost:
         org_index = rng.randrange(len(orgs))
         path = ["new", "qualified", "proposal", "negotiation"][: furthest + 1] + ["lost"]
-        deal_rows.append(
-            {"org": org_index, "contact": rng.choice(contacts_by_org[org_index]),
-             "stage": "lost", "value": round_value(rng.uniform(10_000, 90_000)),
-             "probability": 0, "close": close, "created": close - rng.randint(20, 80),
-             "path": path}
+        deals.append(
+            {
+                "org": org_index,
+                "contact": rng.choice(contacts_by_org[org_index]),
+                "stage": "lost",
+                "value": _round_value(rng.uniform(10_000, 90_000)),
+                "probability": 0,
+                "close": close,
+                "created": close - rng.randint(20, 80),
+                "path": path,
+            }
         )
+    return deals
 
+
+def _open_deals(rng: random.Random, orgs: list[dict], contacts_by_org: dict[int, list[int]]) -> list[dict]:
+    deals = []
     open_stages = ["new"] * 9 + ["qualified"] * 8 + ["proposal"] * 7 + ["negotiation"] * 6
     late = {9: -4, 17: -6, 24: -7, 25: -3}  # one Qualified, one Proposal, two Negotiation
     for i, stage in enumerate(open_stages):
@@ -341,14 +530,31 @@ def _sample_rows(d: Dates) -> dict:
         probability = PROBABILITY[stage]
         if i in (18, 27):
             probability = 60 if stage == "proposal" else 90
-        deal_rows.append(
-            {"org": org_index, "contact": contact, "stage": stage,
-             "value": round_value(rng.uniform(8_000, 120_000)), "probability": probability,
-             "close": close, "created": created, "path": OPEN_STAGES[: k + 1]}
+        deals.append(
+            {
+                "org": org_index,
+                "contact": contact,
+                "stage": stage,
+                "value": _round_value(rng.uniform(8_000, 120_000)),
+                "probability": probability,
+                "close": close,
+                "created": created,
+                "path": OPEN_STAGES[: k + 1],
+            }
         )
+    return deals
 
+
+def _name_and_date_deals(d: Dates, rng: random.Random, orgs: list[dict], deal_rows: list[dict]) -> None:
+    """Each deal's name, its stage changes and its dates."""
+    used_names: set[str] = set()
     for row in deal_rows:
-        row["name"] = deal_name(row["org"])
+        while True:
+            name = f"{orgs[row['org']]['short']} {rng.choice(PRODUCTS)}"
+            if name not in used_names:
+                used_names.add(name)
+                break
+        row["name"] = name
         row["created_at"] = d.at(row["created"], _work_minutes(rng))
         if row["stage"] in OPEN_STAGES:
             # The latest move of an open deal was some days ago.
@@ -359,7 +565,9 @@ def _sample_rows(d: Dates) -> dict:
         last_change = row["changes"][-1][2] if row["changes"] else row["created_at"]
         row["updated_at"] = max(row["created_at"], last_change)
 
-    # Positions: open columns by close date, Won and Lost newest first.
+
+def _place_deals(deal_rows: list[dict]) -> None:
+    """Positions: open columns by close date, Won and Lost newest first."""
     for stage in ["new", "qualified", "proposal", "negotiation", "won", "lost"]:
         in_stage = [r for r in deal_rows if r["stage"] == stage]
         reverse = stage in ("won", "lost")
@@ -367,7 +575,21 @@ def _sample_rows(d: Dates) -> dict:
         for position, row in enumerate(in_stage, start=1):
             row["position"] = float(position)
 
-    # Statuses: won deals' contacts become customers, with their entries.
+
+def _sample_deals(d: Dates, rng: random.Random, orgs: list[dict], contacts_by_org: dict[int, list[int]]) -> list[dict]:
+    deal_rows = (
+        _won_deals(rng, orgs, contacts_by_org)
+        + _lost_deals(rng, orgs, contacts_by_org)
+        + _open_deals(rng, orgs, contacts_by_org)
+    )
+    _name_and_date_deals(d, rng, orgs, deal_rows)
+    _place_deals(deal_rows)
+    return deal_rows
+
+
+def _sample_statuses(d: Dates, rng: random.Random, people: list[dict], deal_rows: list[dict]) -> list[dict]:
+    """Won deals' contacts become customers, with their entries. Returns those
+    conversions, and gives the other contacts their statuses."""
     conversions = []
     converted: set[int] = set()
     for index, row in sorted(
@@ -377,16 +599,22 @@ def _sample_rows(d: Dates) -> dict:
             converted.add(row["contact"])
             when = row["changes"][-1][2]
             conversions.append(
-                {"contact": row["contact"], "deal": index,
-                 "from_status": "qualified" if rng.random() < 0.7 else "lead", "at": when}
+                {
+                    "contact": row["contact"],
+                    "deal": index,
+                    "from_status": "qualified" if rng.random() < 0.7 else "lead",
+                    "at": when,
+                }
             )
             people[row["contact"]]["status"] = "customer"
     with_org = [i for i, p in enumerate(people) if p["org"] is not None and p["status"] == "lead"]
     for index in rng.sample(with_org, max(0, 30 - len(converted))):
         people[index]["status"] = "customer"
     open_contacts = [
-        r["contact"] for r in deal_rows
-        if r["stage"] in ("proposal", "negotiation", "qualified") and r["contact"] is not None
+        r["contact"]
+        for r in deal_rows
+        if r["stage"] in ("proposal", "negotiation", "qualified")
+        and r["contact"] is not None
         and people[r["contact"]]["status"] == "lead"
     ]
     qualified: list[int] = []
@@ -397,42 +625,56 @@ def _sample_rows(d: Dates) -> dict:
             qualified.append(index)
     for index in qualified:
         people[index]["status"] = "qualified"
+    return conversions
 
-    # Activities --------------------------------------------------------
-    acts = []
 
-    def add_activity(kind, target, offset, minutes, type_, description, follow_up=None, done=False):
-        acts.append(
-            {"kind": kind, "target": target, "type": type_, "description": description,
-             "occurred_at": d.at(offset, minutes),
-             "follow_up_date": d.day(follow_up) if follow_up is not None else None,
-             "done": done}
+class _Activities:
+    """The sample activities, added in order."""
+
+    def __init__(self, d: Dates, rng: random.Random) -> None:
+        self.d = d
+        self.rng = rng
+        self.rows: list[dict] = []
+
+    def add(self, kind, target, offset, minutes, type_, description, follow_up=None, done=False):
+        self.rows.append(
+            {
+                "kind": kind,
+                "target": target,
+                "type": type_,
+                "description": description,
+                "occurred_at": self.d.at(offset, minutes),
+                "follow_up_date": self.d.day(follow_up) if follow_up is not None else None,
+                "done": done,
+            }
         )
 
-    def past_follow_up(offset: int):
-        if rng.random() < 0.35:
-            due = offset + rng.randint(2, 10)
+    def add_past(self, kind: str, target: int, offset: int) -> None:
+        """A past call, email or note, sometimes with a follow-up that's done."""
+        rng = self.rng
+        type_ = rng.choices(["call", "email", "note"], weights=[4, 4, 2])[0]
+        due, done = self._past_follow_up(offset)
+        self.add(kind, target, offset, _work_minutes(rng), type_, rng.choice(DESCRIPTIONS[type_]), due, done)
+
+    def _past_follow_up(self, offset: int):
+        if self.rng.random() < 0.35:
+            due = offset + self.rng.randint(2, 10)
             if due < 0:
                 return due, True
         return None, False
 
+
+def _sample_activities(d: Dates, rng: random.Random, people: list[dict], deal_rows: list[dict]) -> list[dict]:
+    acts = _Activities(d, rng)
     for index, row in enumerate(deal_rows):
         last_day = min(row["close"], -1) if row["stage"] in ("won", "lost") else -1
         first_day = min(row["created"], last_day)
         for _ in range(rng.randint(2, 4)):
-            offset = rng.randint(first_day, last_day)
-            type_ = rng.choices(["call", "email", "note"], weights=[4, 4, 2])[0]
-            due, done = past_follow_up(offset)
-            add_activity("deal", index, offset, _work_minutes(rng), type_,
-                         rng.choice(DESCRIPTIONS[type_]), due, done)
+            acts.add_past("deal", index, rng.randint(first_day, last_day))
 
     for index in rng.sample(range(len(people)), 30):
         for _ in range(rng.randint(1, 2)):
-            offset = -rng.randint(3, 200)
-            type_ = rng.choices(["call", "email", "note"], weights=[4, 4, 2])[0]
-            due, done = past_follow_up(offset)
-            add_activity("contact", index, offset, _work_minutes(rng), type_,
-                         rng.choice(DESCRIPTIONS[type_]), due, done)
+            acts.add_past("contact", index, -rng.randint(3, 200))
 
     open_deal_indexes = [i for i, r in enumerate(deal_rows) if r["stage"] in OPEN_STAGES]
     late_stage_deals = [i for i in open_deal_indexes if deal_rows[i]["stage"] in ("proposal", "negotiation")]
@@ -445,60 +687,127 @@ def _sample_rows(d: Dates) -> dict:
             else:
                 kind, target = "deal", next(targets, rng.choice(open_deal_indexes))
             occurred = min(due - rng.randint(3, 6), -rng.randint(1, 8))
-            add_activity(kind, target, occurred, _work_minutes(rng), type_, description, due, False)
+            acts.add(kind, target, occurred, _work_minutes(rng), type_, description, due, False)
 
     negotiation = [i for i in open_deal_indexes if deal_rows[i]["stage"] == "negotiation"]
     for n, (offset, minutes, type_, description) in enumerate(RECENT):
         if n % 2 == 0:
-            add_activity("deal", negotiation[n // 2], offset, minutes, type_, description)
+            acts.add("deal", negotiation[n // 2], offset, minutes, type_, description)
         else:
-            add_activity("contact", next(lead_contacts), offset, minutes, type_, description)
+            acts.add("contact", next(lead_contacts), offset, minutes, type_, description)
+    return acts.rows
 
-    return {"orgs": orgs, "people": people, "deals": deal_rows,
-            "conversions": conversions, "activities": acts}
+
+def _sample_rows(d: Dates) -> dict:
+    """Build every row of the sample data, linked by list positions. One random
+    generator makes them all, so the order of these steps sets the data."""
+    rng = random.Random(SEED)
+    orgs = _sample_orgs(d, rng)
+    people = _sample_people(d, rng, orgs)
+    contacts_by_org: dict[int, list[int]] = {}
+    for index, p in enumerate(people):
+        if p["org"] is not None:
+            contacts_by_org.setdefault(p["org"], []).append(index)
+    deal_rows = _sample_deals(d, rng, orgs, contacts_by_org)
+    conversions = _sample_statuses(d, rng, people, deal_rows)
+    acts = _sample_activities(d, rng, people, deal_rows)
+    return {"orgs": orgs, "people": people, "deals": deal_rows, "conversions": conversions, "activities": acts}
 
 
 def _load_sample(conn: Connection, d: Dates) -> dict[str, int]:
     data = _sample_rows(d)
-    org_ids = _insert(conn, organizations, [
-        {k: o[k] for k in ("name", "website", "industry", "notes", "created_at", "updated_at")}
-        for o in data["orgs"]
-    ])
-    contact_ids = _insert(conn, contacts, [
-        {"name": p["name"], "email": p["email"], "phone": p["phone"], "job_title": p["job_title"],
-         "organization_id": org_ids[p["org"]] if p["org"] is not None else None,
-         "status": p["status"], "created_at": p["created_at"], "updated_at": p["updated_at"]}
-        for p in data["people"]
-    ])
-    deal_ids = _insert(conn, deals, [
-        {"name": r["name"], "organization_id": org_ids[r["org"]],
-         "contact_id": contact_ids[r["contact"]] if r["contact"] is not None else None,
-         "stage": r["stage"], "value": r["value"], "probability": r["probability"],
-         "close_date": d.day(r["close"]), "position": r["position"],
-         "created_at": r["created_at"], "updated_at": r["updated_at"]}
-        for r in data["deals"]
-    ])
-    _insert(conn, stage_changes, [
-        {"deal_id": deal_ids[index], "from_stage": a, "to_stage": b, "changed_at": when,
-         "created_at": when, "updated_at": when}
-        for index, r in enumerate(data["deals"]) for a, b, when in r["changes"]
-    ])
-    _insert(conn, status_changes, [
-        {"contact_id": contact_ids[c["contact"]], "from_status": c["from_status"],
-         "to_status": "customer", "deal_id": deal_ids[c["deal"]],
-         "deal_name": data["deals"][c["deal"]]["name"], "changed_at": c["at"],
-         "created_at": c["at"], "updated_at": c["at"]}
-        for c in data["conversions"]
-    ])
-    _insert(conn, activities, [
-        {"type": a["type"],
-         "contact_id": contact_ids[a["target"]] if a["kind"] == "contact" else None,
-         "deal_id": deal_ids[a["target"]] if a["kind"] == "deal" else None,
-         "description": a["description"], "occurred_at": a["occurred_at"],
-         "follow_up_date": a["follow_up_date"], "done": a["done"],
-         "created_at": a["occurred_at"], "updated_at": a["occurred_at"]}
-        for a in data["activities"]
-    ])
+    org_ids = _insert(
+        conn,
+        organizations,
+        [{k: o[k] for k in ("name", "website", "industry", "notes", "created_at", "updated_at")} for o in data["orgs"]],
+    )
+    contact_ids = _insert(
+        conn,
+        contacts,
+        [
+            {
+                "name": p["name"],
+                "email": p["email"],
+                "phone": p["phone"],
+                "job_title": p["job_title"],
+                "organization_id": org_ids[p["org"]] if p["org"] is not None else None,
+                "status": p["status"],
+                "created_at": p["created_at"],
+                "updated_at": p["updated_at"],
+            }
+            for p in data["people"]
+        ],
+    )
+    deal_ids = _insert(
+        conn,
+        deals,
+        [
+            {
+                "name": r["name"],
+                "organization_id": org_ids[r["org"]],
+                "contact_id": contact_ids[r["contact"]] if r["contact"] is not None else None,
+                "stage": r["stage"],
+                "value": r["value"],
+                "probability": r["probability"],
+                "close_date": d.day(r["close"]),
+                "position": r["position"],
+                "created_at": r["created_at"],
+                "updated_at": r["updated_at"],
+            }
+            for r in data["deals"]
+        ],
+    )
+    _insert(
+        conn,
+        stage_changes,
+        [
+            {
+                "deal_id": deal_ids[index],
+                "from_stage": a,
+                "to_stage": b,
+                "changed_at": when,
+                "created_at": when,
+                "updated_at": when,
+            }
+            for index, r in enumerate(data["deals"])
+            for a, b, when in r["changes"]
+        ],
+    )
+    _insert(
+        conn,
+        status_changes,
+        [
+            {
+                "contact_id": contact_ids[c["contact"]],
+                "from_status": c["from_status"],
+                "to_status": "customer",
+                "deal_id": deal_ids[c["deal"]],
+                "deal_name": data["deals"][c["deal"]]["name"],
+                "changed_at": c["at"],
+                "created_at": c["at"],
+                "updated_at": c["at"],
+            }
+            for c in data["conversions"]
+        ],
+    )
+    _insert(
+        conn,
+        activities,
+        [
+            {
+                "type": a["type"],
+                "contact_id": contact_ids[a["target"]] if a["kind"] == "contact" else None,
+                "deal_id": deal_ids[a["target"]] if a["kind"] == "deal" else None,
+                "description": a["description"],
+                "occurred_at": a["occurred_at"],
+                "follow_up_date": a["follow_up_date"],
+                "done": a["done"],
+                "created_at": a["occurred_at"],
+                "updated_at": a["occurred_at"],
+            }
+            for a in data["activities"]
+        ],
+    )
     return {
         "organizations": len(org_ids),
         "contacts": len(contact_ids),
@@ -510,42 +819,291 @@ def _load_sample(conn: Connection, d: Dates) -> dict[str, int]:
 # The large speed dataset (R-PERF-1), for tests only ------------------------
 
 LARGE_PREFIXES = [
-    "Alder", "Birch", "Cedar", "Delta", "Ember", "Falcon", "Granite", "Harbor", "Iris", "Jasper",
-    "Kestrel", "Linden", "Maple", "North", "Onyx", "Pioneer", "Quarry", "River", "Summit", "Timber",
-    "Union", "Vale", "Willow", "Yarrow", "Zenith", "Acorn", "Beacon", "Cobalt", "Drift", "Echo",
-    "Fern", "Glen", "Heath", "Indigo", "Juniper", "Knoll", "Lark", "Meadow", "Nimbus", "Oak",
-    "Pine", "Quill", "Ridge", "Sable", "Thorn", "Upland", "Vista", "Wren", "Aspen", "Bramble",
-    "Copper", "Dune", "Elm", "Flint", "Grove", "Hollow", "Ivy", "Jade", "Kelp", "Laurel",
+    "Alder",
+    "Birch",
+    "Cedar",
+    "Delta",
+    "Ember",
+    "Falcon",
+    "Granite",
+    "Harbor",
+    "Iris",
+    "Jasper",
+    "Kestrel",
+    "Linden",
+    "Maple",
+    "North",
+    "Onyx",
+    "Pioneer",
+    "Quarry",
+    "River",
+    "Summit",
+    "Timber",
+    "Union",
+    "Vale",
+    "Willow",
+    "Yarrow",
+    "Zenith",
+    "Acorn",
+    "Beacon",
+    "Cobalt",
+    "Drift",
+    "Echo",
+    "Fern",
+    "Glen",
+    "Heath",
+    "Indigo",
+    "Juniper",
+    "Knoll",
+    "Lark",
+    "Meadow",
+    "Nimbus",
+    "Oak",
+    "Pine",
+    "Quill",
+    "Ridge",
+    "Sable",
+    "Thorn",
+    "Upland",
+    "Vista",
+    "Wren",
+    "Aspen",
+    "Bramble",
+    "Copper",
+    "Dune",
+    "Elm",
+    "Flint",
+    "Grove",
+    "Hollow",
+    "Ivy",
+    "Jade",
+    "Kelp",
+    "Laurel",
 ]
 LARGE_SUFFIXES = [
-    "Logistics", "Health", "Manufacturing", "Retail", "Bank", "Schools", "Hotels", "Builders",
-    "Legal", "Foods", "Freight", "Clinics", "Textiles", "Outfitters", "Insurance", "Academy",
-    "Inns", "Construction", "Partners", "Dental", "Couriers", "Plastics", "Credit Union",
-    "Care Homes", "Systems", "Labs", "Supply", "Works", "Group", "Studios", "Energy", "Farms",
-    "Motors", "Media", "Marine", "Pharma", "Security", "Travel", "Waste", "Water", "Air",
-    "Rail", "Steel", "Paper", "Glass", "Print", "Signs", "Tools", "Tiles", "Gardens",
+    "Logistics",
+    "Health",
+    "Manufacturing",
+    "Retail",
+    "Bank",
+    "Schools",
+    "Hotels",
+    "Builders",
+    "Legal",
+    "Foods",
+    "Freight",
+    "Clinics",
+    "Textiles",
+    "Outfitters",
+    "Insurance",
+    "Academy",
+    "Inns",
+    "Construction",
+    "Partners",
+    "Dental",
+    "Couriers",
+    "Plastics",
+    "Credit Union",
+    "Care Homes",
+    "Systems",
+    "Labs",
+    "Supply",
+    "Works",
+    "Group",
+    "Studios",
+    "Energy",
+    "Farms",
+    "Motors",
+    "Media",
+    "Marine",
+    "Pharma",
+    "Security",
+    "Travel",
+    "Waste",
+    "Water",
+    "Air",
+    "Rail",
+    "Steel",
+    "Paper",
+    "Glass",
+    "Print",
+    "Signs",
+    "Tools",
+    "Tiles",
+    "Gardens",
 ]
 LARGE_INDUSTRIES = [
-    "Logistics", "Healthcare", "Manufacturing", "Retail", "Financial services", "Education",
-    "Hospitality", "Construction", "Legal", "Energy", "Media", "Agriculture",
+    "Logistics",
+    "Healthcare",
+    "Manufacturing",
+    "Retail",
+    "Financial services",
+    "Education",
+    "Hospitality",
+    "Construction",
+    "Legal",
+    "Energy",
+    "Media",
+    "Agriculture",
 ]
 LARGE_FIRST = [
-    "Aaron", "Abby", "Adele", "Ahmed", "Alan", "Alma", "Amir", "Anna", "Arlo", "Asha", "Ben",
-    "Bianca", "Boris", "Bree", "Caleb", "Cara", "Chen", "Cleo", "Dara", "Dev", "Dina", "Eli",
-    "Elsa", "Emre", "Erin", "Ezra", "Faye", "Finn", "Gail", "Gus", "Hana", "Hari", "Ida", "Ines",
-    "Ira", "Jack", "Jana", "Joel", "June", "Kai", "Kara", "Kofi", "Lena", "Leo", "Lina", "Luis",
-    "Mara", "Max", "Mila", "Nate", "Nell", "Nico", "Noor", "Olga", "Omar", "Pia", "Quinn", "Raj",
-    "Rhea", "Rory", "Ruby", "Sam", "Sana", "Seth", "Sian", "Tess", "Tim", "Uma", "Vera", "Wade",
-    "Wes", "Xena", "Yara", "Yusuf", "Zara", "Zeke", "Abel", "Bea", "Cyrus", "Dot",
+    "Aaron",
+    "Abby",
+    "Adele",
+    "Ahmed",
+    "Alan",
+    "Alma",
+    "Amir",
+    "Anna",
+    "Arlo",
+    "Asha",
+    "Ben",
+    "Bianca",
+    "Boris",
+    "Bree",
+    "Caleb",
+    "Cara",
+    "Chen",
+    "Cleo",
+    "Dara",
+    "Dev",
+    "Dina",
+    "Eli",
+    "Elsa",
+    "Emre",
+    "Erin",
+    "Ezra",
+    "Faye",
+    "Finn",
+    "Gail",
+    "Gus",
+    "Hana",
+    "Hari",
+    "Ida",
+    "Ines",
+    "Ira",
+    "Jack",
+    "Jana",
+    "Joel",
+    "June",
+    "Kai",
+    "Kara",
+    "Kofi",
+    "Lena",
+    "Leo",
+    "Lina",
+    "Luis",
+    "Mara",
+    "Max",
+    "Mila",
+    "Nate",
+    "Nell",
+    "Nico",
+    "Noor",
+    "Olga",
+    "Omar",
+    "Pia",
+    "Quinn",
+    "Raj",
+    "Rhea",
+    "Rory",
+    "Ruby",
+    "Sam",
+    "Sana",
+    "Seth",
+    "Sian",
+    "Tess",
+    "Tim",
+    "Uma",
+    "Vera",
+    "Wade",
+    "Wes",
+    "Xena",
+    "Yara",
+    "Yusuf",
+    "Zara",
+    "Zeke",
+    "Abel",
+    "Bea",
+    "Cyrus",
+    "Dot",
 ]
 LARGE_LAST = [
-    "Abbott", "Baker", "Banks", "Barr", "Bishop", "Blake", "Bond", "Boyd", "Brennan", "Burke",
-    "Cain", "Carr", "Chase", "Cole", "Conway", "Cross", "Dale", "Day", "Dean", "Diaz", "Drake",
-    "Dunn", "Eaton", "Ellis", "Ford", "Fox", "Frost", "Gale", "Gill", "Gray", "Hart", "Hayes",
-    "Hill", "Holt", "Hood", "Hunt", "Irwin", "Jain", "Kane", "Keane", "Khan", "King", "Knox",
-    "Lane", "Lowe", "Lynch", "Mack", "Marsh", "May", "Moss", "Nash", "Neal", "Noble", "Oakes",
-    "Page", "Park", "Pratt", "Price", "Rees", "Reid", "Rhodes", "Rowe", "Sharp", "Shaw", "Stone",
-    "Swift", "Todd", "Vance", "Wall", "Ward", "Webb", "West", "Wolfe", "Wood", "Young",
+    "Abbott",
+    "Baker",
+    "Banks",
+    "Barr",
+    "Bishop",
+    "Blake",
+    "Bond",
+    "Boyd",
+    "Brennan",
+    "Burke",
+    "Cain",
+    "Carr",
+    "Chase",
+    "Cole",
+    "Conway",
+    "Cross",
+    "Dale",
+    "Day",
+    "Dean",
+    "Diaz",
+    "Drake",
+    "Dunn",
+    "Eaton",
+    "Ellis",
+    "Ford",
+    "Fox",
+    "Frost",
+    "Gale",
+    "Gill",
+    "Gray",
+    "Hart",
+    "Hayes",
+    "Hill",
+    "Holt",
+    "Hood",
+    "Hunt",
+    "Irwin",
+    "Jain",
+    "Kane",
+    "Keane",
+    "Khan",
+    "King",
+    "Knox",
+    "Lane",
+    "Lowe",
+    "Lynch",
+    "Mack",
+    "Marsh",
+    "May",
+    "Moss",
+    "Nash",
+    "Neal",
+    "Noble",
+    "Oakes",
+    "Page",
+    "Park",
+    "Pratt",
+    "Price",
+    "Rees",
+    "Reid",
+    "Rhodes",
+    "Rowe",
+    "Sharp",
+    "Shaw",
+    "Stone",
+    "Swift",
+    "Todd",
+    "Vance",
+    "Wall",
+    "Ward",
+    "Webb",
+    "West",
+    "Wolfe",
+    "Wood",
+    "Young",
 ]
 
 
@@ -558,11 +1116,16 @@ def _load_large(conn: Connection, d: Dates) -> dict[str, int]:
         suffix = LARGE_SUFFIXES[(i // len(LARGE_PREFIXES)) % len(LARGE_SUFFIXES)]
         created = d.at(-rng.randint(400, 900), _work_minutes(rng))
         org_rows.append(
-            {"name": f"{prefix} {suffix}",
-             "website": f"www.{prefix.lower()}{suffix.lower().replace(' ', '')}.com"
-             if rng.random() < 0.85 else None,
-             "industry": rng.choice(LARGE_INDUSTRIES) if rng.random() < 0.9 else None,
-             "notes": None, "created_at": created, "updated_at": created}
+            {
+                "name": f"{prefix} {suffix}",
+                "website": f"www.{prefix.lower()}{suffix.lower().replace(' ', '')}.com"
+                if rng.random() < 0.85
+                else None,
+                "industry": rng.choice(LARGE_INDUSTRIES) if rng.random() < 0.9 else None,
+                "notes": None,
+                "created_at": created,
+                "updated_at": created,
+            }
         )
     org_ids = _insert(conn, organizations, org_rows)
 
@@ -572,13 +1135,16 @@ def _load_large(conn: Connection, d: Dates) -> dict[str, int]:
         last = LARGE_LAST[(i // len(LARGE_FIRST)) % len(LARGE_LAST)]
         created = d.at(-rng.randint(30, 800), _work_minutes(rng))
         contact_rows.append(
-            {"name": f"{first} {last}",
-             "email": f"{first}.{last}{i}@example.com".lower() if rng.random() < 0.9 else None,
-             "phone": f"(555) 01{i % 100:02d}-{i:04d}" if rng.random() < 0.8 else None,
-             "job_title": rng.choice(JOB_TITLES) if rng.random() < 0.85 else None,
-             "organization_id": rng.choice(org_ids) if rng.random() < 0.97 else None,
-             "status": rng.choices(["lead", "qualified", "customer"], weights=[4, 2, 4])[0],
-             "created_at": created, "updated_at": created}
+            {
+                "name": f"{first} {last}",
+                "email": f"{first}.{last}{i}@example.com".lower() if rng.random() < 0.9 else None,
+                "phone": f"(555) 01{i % 100:02d}-{i:04d}" if rng.random() < 0.8 else None,
+                "job_title": rng.choice(JOB_TITLES) if rng.random() < 0.85 else None,
+                "organization_id": rng.choice(org_ids) if rng.random() < 0.97 else None,
+                "status": rng.choices(["lead", "qualified", "customer"], weights=[4, 2, 4])[0],
+                "created_at": created,
+                "updated_at": created,
+            }
         )
     contact_ids = _insert(conn, contacts, contact_rows)
 
@@ -598,21 +1164,38 @@ def _load_large(conn: Connection, d: Dates) -> dict[str, int]:
         positions[stage] += 1
         when = d.at(created, _work_minutes(rng))
         deal_rows.append(
-            {"name": f"{LARGE_PREFIXES[i % 60]} {PRODUCTS[i % len(PRODUCTS)]} {i + 1}",
-             "organization_id": rng.choice(org_ids),
-             "contact_id": rng.choice(contact_ids) if rng.random() < 0.9 else None,
-             "stage": stage, "value": rng.randint(5, 150) * 1000,
-             "probability": PROBABILITY[stage], "close_date": d.day(close),
-             "position": float(positions[stage]), "created_at": when, "updated_at": when}
+            {
+                "name": f"{LARGE_PREFIXES[i % 60]} {PRODUCTS[i % len(PRODUCTS)]} {i + 1}",
+                "organization_id": rng.choice(org_ids),
+                "contact_id": rng.choice(contact_ids) if rng.random() < 0.9 else None,
+                "stage": stage,
+                "value": rng.randint(5, 150) * 1000,
+                "probability": PROBABILITY[stage],
+                "close_date": d.day(close),
+                "position": float(positions[stage]),
+                "created_at": when,
+                "updated_at": when,
+            }
         )
         end = min(close, 0) if stage not in OPEN_STAGES else -1
         histories.append(_path_changes(path, created, max(end, created), d, rng))
     deal_ids = _insert(conn, deals, deal_rows)
-    _insert(conn, stage_changes, [
-        {"deal_id": deal_ids[i], "from_stage": a, "to_stage": b, "changed_at": when,
-         "created_at": when, "updated_at": when}
-        for i, changes in enumerate(histories) for a, b, when in changes
-    ])
+    _insert(
+        conn,
+        stage_changes,
+        [
+            {
+                "deal_id": deal_ids[i],
+                "from_stage": a,
+                "to_stage": b,
+                "changed_at": when,
+                "created_at": when,
+                "updated_at": when,
+            }
+            for i, changes in enumerate(histories)
+            for a, b, when in changes
+        ],
+    )
 
     activity_rows = []
     for i in range(50000):
@@ -628,15 +1211,25 @@ def _load_large(conn: Connection, d: Dates) -> dict[str, int]:
             done = False
         type_ = rng.choice(["note", "call", "email"])
         activity_rows.append(
-            {"type": type_,
-             "contact_id": None if on_deal else rng.choice(contact_ids),
-             "deal_id": rng.choice(deal_ids) if on_deal else None,
-             "description": rng.choice(DESCRIPTIONS[type_]), "occurred_at": when,
-             "follow_up_date": follow_up, "done": done, "created_at": when, "updated_at": when}
+            {
+                "type": type_,
+                "contact_id": None if on_deal else rng.choice(contact_ids),
+                "deal_id": rng.choice(deal_ids) if on_deal else None,
+                "description": rng.choice(DESCRIPTIONS[type_]),
+                "occurred_at": when,
+                "follow_up_date": follow_up,
+                "done": done,
+                "created_at": when,
+                "updated_at": when,
+            }
         )
     _insert(conn, activities, activity_rows)
-    return {"organizations": len(org_ids), "contacts": len(contact_ids),
-            "deals": len(deal_ids), "activities": len(activity_rows)}
+    return {
+        "organizations": len(org_ids),
+        "contacts": len(contact_ids),
+        "deals": len(deal_ids),
+        "activities": len(activity_rows),
+    }
 
 
 def load(large: bool = False) -> dict[str, int]:

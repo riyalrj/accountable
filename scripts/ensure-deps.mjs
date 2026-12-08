@@ -28,7 +28,9 @@ function olderThan(target, source) {
 export function ensureDeps() {
   const major = Number(process.versions.node.split('.')[0])
   if (major < 24) {
-    fail(`Accountable needs Node 24 or later. This is Node ${process.versions.node}. Install it from https://nodejs.org and try again.`)
+    fail(
+      `Accountable needs Node 24 or later. This is Node ${process.versions.node}. Install it from https://nodejs.org and try again.`,
+    )
   }
   const uv = spawnSync('uv --version', { shell: true, stdio: 'ignore' })
   if (uv.status !== 0) {

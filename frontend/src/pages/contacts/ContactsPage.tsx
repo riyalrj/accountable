@@ -46,8 +46,18 @@ export function ContactsPage() {
           ),
       },
       { id: 'job_title', header: 'Job title', sortable: true, cell: (row) => row.job_title ?? <Muted>None</Muted> },
-      { id: 'email', header: 'Email', sortable: true, cell: (row) => (row.email ? <Breakable text={row.email} /> : <Muted>None</Muted>) },
-      { id: 'phone', header: 'Phone', sortable: true, cell: (row) => (row.phone ? <span className="whitespace-nowrap">{row.phone}</span> : <Muted>None</Muted>) },
+      {
+        id: 'email',
+        header: 'Email',
+        sortable: true,
+        cell: (row) => (row.email ? <Breakable text={row.email} /> : <Muted>None</Muted>),
+      },
+      {
+        id: 'phone',
+        header: 'Phone',
+        sortable: true,
+        cell: (row) => (row.phone ? <span className="whitespace-nowrap">{row.phone}</span> : <Muted>None</Muted>),
+      },
     ],
     [],
   )
@@ -95,7 +105,9 @@ export function ContactsPage() {
               onClick={() => change({ type: 'status', status: choice.key })}
             >
               {choice.label}{' '}
-              {choice.n !== undefined &&<span className="num text-xs font-medium text-ink-muted">{count(choice.n)}</span>}
+              {choice.n !== undefined && (
+                <span className="num text-xs font-medium text-ink-muted">{count(choice.n)}</span>
+              )}
             </button>
           ))}
         </div>

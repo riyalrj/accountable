@@ -1,6 +1,7 @@
 """The pipeline board (R-PIPE-1, R-PIPE-3, R-PIPE-6)."""
 
 from datetime import timedelta
+from typing import Any
 
 from sqlalchemy import Connection, func, or_, select
 
@@ -17,9 +18,7 @@ def board(conn: Connection) -> dict:
     today = clock.today()
     cutoff = today - timedelta(days=RECENT_DAYS)
     visible = or_(deals.c.stage.in_(OPEN_STAGES), deals.c.close_date >= cutoff)
-    stmt = deal_service.deal_select().where(visible).order_by(
-        deals.c.stage, deals.c.position, deals.c.id
-    )
+    stmt = deal_service.deal_select().where(visible).order_by(deals.c.stage, deals.c.position, deals.c.id)
     by_stage: dict[str, list[dict]] = {stage: [] for stage in STAGES}
     for row in conn.execute(stmt).mappings():
         by_stage[row["stage"]].append(deal_service.serialize(row, today))
@@ -31,7 +30,7 @@ def board(conn: Connection) -> dict:
     ).all()
     hidden = {stage: n for stage, n in hidden_rows}
 
-    columns = []
+    columns: list[dict[str, Any]] = []
     for stage in STAGES:
         cards = by_stage[stage]
         columns.append(

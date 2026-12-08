@@ -20,7 +20,8 @@ export function OrganizationPage() {
   const query = useOrganization(id ?? 0)
   const navigate = useNavigate()
   if (id === null || isNotFound(query.error)) return <NotFound kind="organization" />
-  if (!query.data) return query.isError ? <p className="panel">Couldn't load the organization.</p> : <Loading what="organization" />
+  if (!query.data)
+    return query.isError ? <p className="panel">Couldn't load the organization.</p> : <Loading what="organization" />
   const org = query.data
   const picked = { id: org.id, name: org.name }
 
@@ -37,7 +38,13 @@ export function OrganizationPage() {
         actions={
           <>
             <OrganizationForm id={org.id} trigger={<BandEdit />} />
-            <ConfirmDelete kind="organization" id={org.id} name={org.name} trigger={<BandDelete />} onDeleted={() => navigate('/organizations')} />
+            <ConfirmDelete
+              kind="organization"
+              id={org.id}
+              name={org.name}
+              trigger={<BandDelete />}
+              onDeleted={() => navigate('/organizations')}
+            />
           </>
         }
       />
@@ -72,12 +79,17 @@ export function OrganizationPage() {
             ) : (
               <ul className="grid gap-1">
                 {org.contacts.map((c) => (
-                  <li key={c.id} className="-mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-2 hover:bg-page">
+                  <li
+                    key={c.id}
+                    className="-mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-2 hover:bg-page"
+                  >
                     <div className="min-w-0">
                       <Link to={`/contacts/${c.id}`} className="font-semibold no-underline hover:underline">
                         {c.name}
                       </Link>
-                      <p className="text-[13px] text-ink-muted">{[c.job_title, c.email].filter(Boolean).join(' · ') || 'No details'}</p>
+                      <p className="text-[13px] text-ink-muted">
+                        {[c.job_title, c.email].filter(Boolean).join(' · ') || 'No details'}
+                      </p>
                     </div>
                     <StatusTag status={c.status} />
                   </li>

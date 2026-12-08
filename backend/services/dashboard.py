@@ -5,8 +5,9 @@ SQLite date functions, so the same code runs on Postgres later.
 """
 
 from collections import defaultdict
+from collections.abc import Iterable
 from datetime import date, timedelta
-from typing import Iterable
+from typing import Any
 
 from sqlalchemy import Connection, false, func, select
 
@@ -49,8 +50,7 @@ def monthly_won(won: Iterable[tuple[date, int]], starts: list[date]) -> list[dic
             totals[key][0] += value
             totals[key][1] += 1
     return [
-        {"month": start.strftime("%Y-%m"), "revenue": totals[start][0], "count": totals[start][1]}
-        for start in starts
+        {"month": start.strftime("%Y-%m"), "revenue": totals[start][0], "count": totals[start][1]} for start in starts
     ]
 
 
@@ -77,9 +77,7 @@ def funnel(deals_reached: Iterable[tuple[int | None, int]]) -> list[dict]:
         carried = None
         if i + 1 < len(FUNNEL_STAGES) and values[i] > 0:
             carried = values[i + 1] / values[i]
-        steps.append(
-            {"stage": stage, "value": values[i], "count": counts[i], "carried_on": carried}
-        )
+        steps.append({"stage": stage, "value": values[i], "count": counts[i], "carried_on": carried})
     return steps
 
 
@@ -116,7 +114,7 @@ def _open_pipeline(conn: Connection) -> tuple[dict, list[dict]]:
         .group_by(deals.c.stage)
     ).all()
     found = {row.stage: row for row in rows}
-    stages = []
+    stages: list[dict[str, Any]] = []
     for stage in OPEN_STAGES:
         row = found.get(stage)
         stages.append(
@@ -149,9 +147,7 @@ def _funnel(conn: Connection, since: date) -> list[dict]:
         )
     ):
         history[deal_id].append((from_stage, to_stage))
-    return funnel(
-        (furthest_stage(stage, history[deal_id]), value) for deal_id, stage, value in recent_deals
-    )
+    return funnel((furthest_stage(stage, history[deal_id]), value) for deal_id, stage, value in recent_deals)
 
 
 def _follow_ups(conn: Connection, today: date) -> tuple[dict, int]:
@@ -190,9 +186,7 @@ def _follow_ups(conn: Connection, today: date) -> tuple[dict, int]:
             "contact": {"id": row["contact_id"], "name": row["contact_name"]}
             if row["contact_id"] is not None
             else None,
-            "deal": {"id": row["deal_id"], "name": row["deal_name"]}
-            if row["deal_id"] is not None
-            else None,
+            "deal": {"id": row["deal_id"], "name": row["deal_name"]} if row["deal_id"] is not None else None,
         }
         for row in conn.execute(stmt).mappings()
     ]
@@ -217,9 +211,7 @@ def dashboard(conn: Connection) -> dict:
     ).all()
     months = monthly_won(((row.close_date, row.value) for row in won_rows), starts)
     lost_count = conn.execute(
-        select(func.count()).where(
-            deals.c.stage == "lost", deals.c.close_date >= first, deals.c.close_date <= last
-        )
+        select(func.count()).where(deals.c.stage == "lost", deals.c.close_date >= first, deals.c.close_date <= last)
     ).scalar_one()
     won_count = len(won_rows)
 

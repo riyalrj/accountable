@@ -20,7 +20,12 @@ interface DashboardData {
   alerts: { overdue: number; late: number }
 }
 
-const NAMES: Record<string, string> = { new: 'New', qualified: 'Qualified', proposal: 'Proposal', negotiation: 'Negotiation' }
+const NAMES: Record<string, string> = {
+  new: 'New',
+  qualified: 'Qualified',
+  proposal: 'Proposal',
+  negotiation: 'Negotiation',
+}
 
 function money(n: number) {
   return `$${n.toLocaleString('en-US')}`
@@ -59,7 +64,9 @@ test('the figures, the stage table and the charts match the API', async ({ page 
 
   // Twelve months, ending with this month, in each chart's table.
   await expect(page.getByTestId('year-revenue')).toHaveText(money(data.year.revenue))
-  await expect(page.getByTestId('year-count')).toHaveText(`${data.year.count} ${data.year.count === 1 ? 'deal' : 'deals'}`)
+  await expect(page.getByTestId('year-count')).toHaveText(
+    `${data.year.count} ${data.year.count === 1 ? 'deal' : 'deals'}`,
+  )
   expect(data.months).toHaveLength(12)
   const now = new Date()
   const thisMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
@@ -128,7 +135,8 @@ test('the alert links go to the follow-ups and the late deals', async ({ page })
   await expect(page.getByRole('heading', { name: 'Follow-ups' })).toBeFocused()
   await expect(page.getByTestId('follow-ups-overdue')).toContainText(`Overdue (${data.alerts.overdue})`)
 
-  const late = data.alerts.late === 1 ? '1 deal is past its close date' : `${data.alerts.late} deals are past their close date`
+  const late =
+    data.alerts.late === 1 ? '1 deal is past its close date' : `${data.alerts.late} deals are past their close date`
   await page.getByRole('link', { name: late }).click()
   await expect(page).toHaveURL(/\/deals\?late=true$/)
   await expect(page.getByRole('button', { name: 'Late only' })).toHaveAttribute('aria-pressed', 'true')

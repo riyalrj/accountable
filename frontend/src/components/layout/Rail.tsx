@@ -34,7 +34,12 @@ export function Rail() {
               >
                 {({ isActive }) => (
                   <>
-                    <Icon size={21} strokeWidth={1.8} aria-hidden="true" className={`mb-[4.4px] ${isActive ? 'text-sea-green' : ''}`} />
+                    <Icon
+                      size={21}
+                      strokeWidth={1.8}
+                      aria-hidden="true"
+                      className={`mb-[4.4px] ${isActive ? 'text-sea-green' : ''}`}
+                    />
                     {label}
                   </>
                 )}

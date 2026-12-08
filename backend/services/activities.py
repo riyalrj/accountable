@@ -64,7 +64,8 @@ def create(conn: Connection, body: ActivityIn) -> dict:
         raise Invalid(errors)
     now = clock.now()
     new_id = conn.execute(
-        insert(activities).values(
+        insert(activities)
+        .values(
             type=body.type or "note",
             contact_id=body.contact_id,
             deal_id=body.deal_id,
@@ -75,7 +76,8 @@ def create(conn: Connection, body: ActivityIn) -> dict:
             created_at=now,
             updated_at=now,
         )
-    ).inserted_primary_key[0]
+        .returning(activities.c.id)
+    ).scalar_one()
     return get(conn, new_id)
 
 

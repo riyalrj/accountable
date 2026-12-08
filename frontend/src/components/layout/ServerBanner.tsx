@@ -21,7 +21,10 @@ export function ServerBanner() {
 
   if (reachable) return null
   return (
-    <div role="alert" className="mb-4 flex items-center gap-3 rounded-panel bg-raspberry-strong px-5 py-3.5 font-semibold text-white">
+    <div
+      role="alert"
+      className="mb-4 flex items-center gap-3 rounded-panel bg-raspberry-strong px-5 py-3.5 font-semibold text-white"
+    >
       <CircleAlert size={20} aria-hidden="true" />
       Can't reach the Accountable server. Check that it's running.
     </div>

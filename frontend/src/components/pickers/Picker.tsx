@@ -1,7 +1,7 @@
 import { Command } from 'cmdk'
 import { ChevronsUpDown } from 'lucide-react'
 import { Popover } from 'radix-ui'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
 
 export interface Picked {
   id: number
@@ -73,17 +73,19 @@ export function Picker({
   // for them, then picks the first match. Otherwise it would pick from the
   // last results, still on screen. Moving the highlight with the arrow keys
   // first means the person chose from what's shown, so Enter picks that.
-  const [enterWaiting, setEnterWaiting] = useState(false)
+  const enterWaiting = useRef(false)
   const movedSinceTyping = useRef(false)
-  useEffect(() => {
-    if (!enterWaiting || pending) return
-    setEnterWaiting(false)
+  const pickFirst = useEffectEvent(() => {
     const first = options.find((o) => String(o.id) === firstValue)
     if (first) choose({ id: first.id, name: first.name })
     else if (firstValue === '__none') choose(null)
-    // Runs when the results arrive; firstValue and options are from the same
-    // render, so they needn't be listed.
-  }, [enterWaiting, pending])
+  })
+  // Runs when the results for the typed text arrive.
+  useEffect(() => {
+    if (!enterWaiting.current || pending) return
+    enterWaiting.current = false
+    pickFirst()
+  }, [pending])
 
   return (
     <Popover.Root
@@ -92,16 +94,18 @@ export function Picker({
         setOpen(next)
         if (!next) {
           onQuery('')
-          setEnterWaiting(false)
+          enterWaiting.current = false
         }
       }}
     >
       <Popover.Trigger asChild>
+        {/* A button can't carry aria-invalid, so the error is tied to it with
+            aria-describedby, and data-invalid gives it the error border. */}
         <button
           id={id}
           type="button"
           className="field-input flex items-center justify-between gap-2 text-left"
-          aria-invalid={invalid || undefined}
+          data-invalid={invalid || undefined}
           aria-describedby={describedBy}
           aria-haspopup="listbox"
         >
@@ -126,7 +130,7 @@ export function Picker({
               // cmdk skips its own Enter when this prevents it.
               if (event.key === 'Enter' && pending && !movedSinceTyping.current) {
                 event.preventDefault()
-                setEnterWaiting(true)
+                enterWaiting.current = true
               }
             }}
           >
@@ -163,9 +167,7 @@ export function Picker({
                   {option.detail && <span className="block text-xs text-ink-muted">{option.detail}</span>}
                 </Command.Item>
               ))}
-              {!loading && options.length === 0 && (
-                <p className="px-2.5 py-2 text-sm text-ink-muted">No matches.</p>
-              )}
+              {!loading && options.length === 0 && <p className="px-2.5 py-2 text-sm text-ink-muted">No matches.</p>}
             </Command.List>
           </Command>
         </Popover.Content>

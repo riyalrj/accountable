@@ -25,7 +25,12 @@ const EMPTY: Values = { name: '', website: '', industry: '', notes: '' }
 export function OrganizationForm({ id, trigger }: { id?: number; trigger: ReactElement }) {
   const [open, setOpen] = useState(false)
   return (
-    <FormDialog title={id === undefined ? 'New organization' : 'Edit organization'} trigger={trigger} open={open} onOpenChange={setOpen}>
+    <FormDialog
+      title={id === undefined ? 'New organization' : 'Edit organization'}
+      trigger={trigger}
+      open={open}
+      onOpenChange={setOpen}
+    >
       <OrganizationFormBody id={id} onSaved={() => setOpen(false)} />
     </FormDialog>
   )
@@ -75,13 +80,31 @@ function OrganizationFormBody({ id, onSaved }: { id?: number; onSaved: () => voi
   return (
     <DialogForm onSubmit={submit} submitting={save.isPending || loading}>
       <Field id="org-name" label="Name" required error={errors.name?.message}>
-        <input className="field-input" aria-required="true" autoComplete="off" {...describe('org-name', errors.name?.message)} {...register('name')} />
+        <input
+          className="field-input"
+          aria-required="true"
+          autoComplete="off"
+          {...describe('org-name', errors.name?.message)}
+          {...register('name')}
+        />
       </Field>
       <Field id="org-website" label="Website" error={errors.website?.message}>
-        <input className="field-input" placeholder="www.example.com" autoComplete="off" {...describe('org-website', errors.website?.message)} {...register('website')} />
+        <input
+          className="field-input"
+          placeholder="www.example.com"
+          autoComplete="off"
+          {...describe('org-website', errors.website?.message)}
+          {...register('website')}
+        />
       </Field>
       <Field id="org-industry" label="Industry" error={errors.industry?.message}>
-        <input className="field-input" list="industry-suggestions" autoComplete="off" {...describe('org-industry', errors.industry?.message)} {...register('industry')} />
+        <input
+          className="field-input"
+          list="industry-suggestions"
+          autoComplete="off"
+          {...describe('org-industry', errors.industry?.message)}
+          {...register('industry')}
+        />
         <datalist id="industry-suggestions">
           {(industries.data ?? []).map((industry) => (
             <option key={industry} value={industry} />
@@ -89,7 +112,12 @@ function OrganizationFormBody({ id, onSaved }: { id?: number; onSaved: () => voi
         </datalist>
       </Field>
       <Field id="org-notes" label="Notes" error={errors.notes?.message}>
-        <textarea className="field-input" rows={4} {...describe('org-notes', errors.notes?.message)} {...register('notes')} />
+        <textarea
+          className="field-input"
+          rows={4}
+          {...describe('org-notes', errors.notes?.message)}
+          {...register('notes')}
+        />
       </Field>
     </DialogForm>
   )

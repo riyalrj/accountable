@@ -33,8 +33,18 @@ const SCREEN_LIST: Screen[] = [
     path: (id) => `/organizations/${id}`,
     ready: (p) => p.getByRole('heading', { name: /^Contacts \(\d+\)$/ }),
   },
-  { name: 'contact', kind: 'contacts', path: (id) => `/contacts/${id}`, ready: (p) => p.getByRole('form', { name: 'Log activity' }) },
-  { name: 'deal', kind: 'deals', path: (id) => `/deals/${id}`, ready: (p) => p.getByRole('form', { name: 'Log activity' }) },
+  {
+    name: 'contact',
+    kind: 'contacts',
+    path: (id) => `/contacts/${id}`,
+    ready: (p) => p.getByRole('form', { name: 'Log activity' }),
+  },
+  {
+    name: 'deal',
+    kind: 'deals',
+    path: (id) => `/deals/${id}`,
+    ready: (p) => p.getByRole('form', { name: 'Log activity' }),
+  },
 ]
 
 async function firstId(page: Page, kind: string): Promise<number> {
@@ -44,7 +54,9 @@ async function firstId(page: Page, kind: string): Promise<number> {
 
 /** axe's WCAG 2.2 A and AA rules, which include contrast, names and labels. */
 async function expectNoAxeProblems(page: Page, where: string) {
-  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze()
   const problems = results.violations.map(
     (v) => `${where}: ${v.id} (${v.impact}) ${v.help}\n  ${v.nodes.map((n) => n.target.join(' ')).join('\n  ')}`,
   )
@@ -67,8 +79,11 @@ for (const screen of SCREEN_LIST) {
       await page.screenshot({ path: join(SCREENS, `${screen.name}-${size.width}.png`), fullPage: true })
       if (size.width === 1440) await expectNoAxeProblems(page, path)
       // Tables fit their panel down to 1024 px, with no sideways scrolling.
-      const overflowing = await page.evaluate(() =>
-        [...document.querySelectorAll('.overflow-x-auto:has(> table)')].filter((el) => el.scrollWidth > el.clientWidth).length,
+      const overflowing = await page.evaluate(
+        () =>
+          [...document.querySelectorAll('.overflow-x-auto:has(> table)')].filter(
+            (el) => el.scrollWidth > el.clientWidth,
+          ).length,
       )
       expect(overflowing, `tables wider than their panel at ${size.width} px`).toBe(0)
       // The page itself never scrolls sideways (the pipeline board scrolls on

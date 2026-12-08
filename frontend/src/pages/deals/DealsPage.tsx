@@ -57,14 +57,30 @@ export function DealsPage() {
           ),
       },
       { id: 'stage', header: 'Stage', sortable: true, cell: (row) => <StageTag stage={row.stage} /> },
-      { id: 'value', header: 'Value (USD)', sortable: true, align: 'right', numeric: true, cell: (row) => money(row.value) },
-      { id: 'probability', header: 'Probability', sortable: true, align: 'right', numeric: true, cell: (row) => `${row.probability}%` },
+      {
+        id: 'value',
+        header: 'Value (USD)',
+        sortable: true,
+        align: 'right',
+        numeric: true,
+        cell: (row) => money(row.value),
+      },
+      {
+        id: 'probability',
+        header: 'Probability',
+        sortable: true,
+        align: 'right',
+        numeric: true,
+        cell: (row) => `${row.probability}%`,
+      },
       {
         id: 'close_date',
         header: 'Close date',
         sortable: true,
         cell: (row) => (
-          <span className={`inline-flex items-center gap-2 whitespace-nowrap ${row.is_late ? 'font-semibold text-raspberry-strong' : ''}`}>
+          <span
+            className={`inline-flex items-center gap-2 whitespace-nowrap ${row.is_late ? 'font-semibold text-raspberry-strong' : ''}`}
+          >
             {row.is_late && <LateTag />}
             {formatDate(row.close_date)}
           </span>

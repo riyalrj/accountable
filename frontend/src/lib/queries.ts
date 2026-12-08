@@ -135,7 +135,12 @@ export function useIndustries() {
   })
 }
 
-export function useOptions(kind: 'organizations' | 'contacts', q: string, organizationId?: number | null, enabled = true) {
+export function useOptions(
+  kind: 'organizations' | 'contacts',
+  q: string,
+  organizationId?: number | null,
+  enabled = true,
+) {
   return useQuery({
     queryKey: keys.options(kind, q, organizationId),
     queryFn: ({ signal }) =>

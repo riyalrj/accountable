@@ -10,6 +10,9 @@ The MVP in `docs/changes/mvp/plan.md` is built: all eight phases. `npm test` pas
 | Run all tests | `npm test` | pytest, then Vitest (with `tsc --noEmit` first), then Playwright, in turn. All three run even after one fails, and it exits non-zero if any test fails. A `test.only` left in a Vitest or Playwright file fails it too. |
 | One test suite | `npm run test:api`, `npm run test:web`, `npm run test:e2e` | Playwright projects: `npx playwright test --project=e2e`, `--project=reset`, `--project=perf` (use `=`, not a space). |
 | Reset the data | `npm run seed` | Puts the sample data back. Safe while the app is running; refresh the page after. |
+| Every check | `npm run check` | Prettier, ESLint, ruff format, ruff check, tsc, ty, gitleaks, then the three test parts with unit coverage of at least 80%. Runs them all even after one fails, then lists each as pass or FAIL; exits non-zero if any failed. Needs gitleaks installed. |
+| Checks without Playwright | `npm run check:quick` | The same, without the end-to-end tests: about 75 s instead of 6 min. |
+| Fix the formatting | `npm run format` | Prettier, then ruff's import order and ruff format. |
 
 The tests never touch `data/accountable.db`. Playwright runs its own servers on ports 8101/5174 (e2e), 8102/5175 (perf, large dataset) and 8103 (restart test), with databases in the system temp folder. Screenshots from `look.spec.ts` are saved to `test-results/screens/` (git ignores it).
 
@@ -36,7 +39,10 @@ The tests never touch `data/accountable.db`. Playwright runs its own servers on 
 
 ## Checked
 
-- `npm test`: see "Last full test run" below.
+- `npm run check`: see "Last full check" below.
+- **`npm run check` fails when a check fails**, checked Dec 8, 2026, with two throwaway files: a TypeScript and a Python function of complexity 16, badly formatted. ESLint (`complexity`, "16. Maximum allowed is 15") and ruff (`C901`, "16 > 15") both caught them, and so did Prettier and ruff format; the run listed the four as FAIL, ran the rest, and exited 1. The files were then deleted.
+- **What the checks found, and the fixes (no rule turned down or off):** ESLint's React Hooks rules found refs written during render (`useTableState`, `useBoard`, the pipeline page), React Hook Form's `watch()` (now `useWatch`), a Map rebuilt on each render (pipeline scrollers) and a memo missing a dependency (table body); jsx-a11y found `aria-invalid` on the picker's button, which ARIA doesn't allow there (now `data-invalid`, styled the same; the error is still linked with `aria-describedby`). The complexity limit split the functions over 15, among them the sample data builder (complexity 42; the sample data it makes is byte for byte the same), the delete dialog's wording and the pipeline's arrow-key targets. ruff and ty found inserts reading `inserted_primary_key` (now `RETURNING`), untyped dicts and a nested `if`. Unit coverage of the frontend was 19%; 78 tests of the pages through a fake API brought it to 97%.
+- **A speed regression from the lint fixes, found by the check and fixed.** The first full run failed the speed tests: table search took 320 to 455 ms after the last key and sorting 280 to 360 ms (limit 300). The cause: the table body's memo now listed TanStack Table's `table`, and `useTable` returns a new object on every render (its source spreads the table with the options passed in), so every row was drawn again on each key press. The body is now drawn from the rows and column specs directly, and search is back to about 200 ms and sorting about 150 ms.
 - **`npm test` fails when a test fails**, checked Dec 8, 2026, by planting a failing test in each runner: `npm run test:api`, `test:web` and `test:e2e` each exit 1, and `concurrently --success all` exits 1 when any part does, after running the rest. Every test file sits where its runner looks (pytest `backend/tests`, Vitest `src/**/*.test.ts`, Playwright `e2e/` across the e2e, reset and perf projects), and none is skipped. Before this check, a stray `test.only` quietly ran just that test and passed; Vitest (`allowOnly: false`) and Playwright (`forbidOnly: true`) now fail on it, which was checked the same way.
 - **Walkthrough by hand (SC9), Dec 8, 2026**, in Chrome at 1440×900 with the console watched, from a fresh copy in a folder whose path has a space. The copy had the files a commit would hold, since the app isn't committed yet, so a `git clone` would only have the docs. All ten steps passed after the fixes below:
   1. The dashboard matches the mockup C screenshot panel by panel.
@@ -74,16 +80,19 @@ The tests never touch `data/accountable.db`. Playwright runs its own servers on 
 - **Small:** at 1024 px a late card's close date wraps onto two lines ("Dec 4, / 2026") beside the Late tag.
 - **Windows note:** in `cmd.exe`, Ctrl+C on `npm run dev` stops both servers, then Windows asks "Terminate batch job (Y/N)?" because npm runs as a batch file there; either answer is fine. PowerShell doesn't ask. `concurrently` also reports the API as "exited with code 1", which is how uvicorn ends on Ctrl+C on Windows.
 
-## Last full test run
+## Last full check
 
-`npm test` on Dec 8, 2026, after the fixes from the mockup comparison, passes (exit code 0), with the app running alongside on 8000 and 5173:
+`npm run check` on Dec 8, 2026 passes (exit code 0, all 10 checks, 6 min):
 
-- pytest: 194 passed (20 s).
-- Vitest: 59 passed (type check clean).
-- Playwright: 59 passed (e2e, reset and perf, 3.8 min), including axe on every page and dialog and the check that nothing scrolls sideways at 1440 and 1024 px. On the large dataset, table search took 217 to 239 ms after the last key and sorting 115 to 123 ms; a keyboard move on the 1,400-card board updated the totals in a median of 50 ms (133, 56, 48, 47 and 50 ms). The limit is 300 ms.
+- Prettier, ESLint, ruff format, ruff check, tsc and ty: clean.
+- gitleaks: no leaks in 227 commits or in the working tree.
+- pytest: 194 passed (23 s), coverage 98.2%.
+- Vitest: 137 passed (type check clean), coverage 97.3% of statements, 90.6% of branches, 96.9% of functions, 98.8% of lines.
+- Playwright: 59 passed (e2e, reset and perf, 4.6 min), including axe on every page and dialog and the check that nothing scrolls sideways at 1440 and 1024 px. On the large dataset, table search took 197 to 210 ms after the last key and sorting 142 to 150 ms; a keyboard move on the 1,400-card board updated the totals in a median of 56 ms. The limit is 300 ms.
 
 ## History
 
+- Harness: `npm run check`, `npm run check:quick` and `npm run format`, with Prettier, ESLint (TypeScript, React Hooks, jsx-a11y), ruff, ty, a complexity limit of 15, gitleaks and 80% unit coverage. What the checks found is fixed, and the page tests added for coverage. `AGENTS.md` says to run `npm run check` before calling work done.
 - Harness: `AGENTS.md` points to `docs/STANDARDS.md`, and `docs/REVIEW.md` has a pass that checks each change against it.
 - Harness: docs reorganized for future changes. `intent.md` and `plan.md` moved to `docs/changes/mvp/` (the History entries below give their old paths). `docs/spec.md` rewritten to describe the whole product as it stands, with the problem statement from the intent and the changes from the plan listed above; the requirement IDs, decision numbers and section numbers that the code cites are unchanged. `AGENTS.md` says to read the spec first and only the current branch's folder in `docs/changes/`. `docs/REVIEW.md` flags code the spec doesn't describe.
 - Test: the dashboard and pipeline measured against mockup C with Playwright, and the spacing fixed to match.

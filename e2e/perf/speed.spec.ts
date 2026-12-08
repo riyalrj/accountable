@@ -56,7 +56,9 @@ async function arm(page: Page, selector: string, want: { includes?: string; diff
 }
 
 async function elapsed(page: Page, what: string): Promise<number> {
-  await expect.poll(() => page.evaluate(() => window.__timer.end), { message: `waiting for ${what}`, timeout: 10_000 }).toBeGreaterThan(0)
+  await expect
+    .poll(() => page.evaluate(() => window.__timer.end), { message: `waiting for ${what}`, timeout: 10_000 })
+    .toBeGreaterThan(0)
   const ms = Math.round(await page.evaluate(() => window.__timer.end - window.__timer.start))
   test.info().annotations.push({ type: 'timing', description: `${what}: ${ms} ms` })
   console.log(`${what}: ${ms} ms`)
@@ -111,7 +113,9 @@ function median(values: number[]): number {
   return sorted[Math.floor(sorted.length / 2)]
 }
 
-test(`the board holds about 1,000 cards and a keyboard move updates the totals within ${LIMIT_MS} ms`, async ({ page }) => {
+test(`the board holds about 1,000 cards and a keyboard move updates the totals within ${LIMIT_MS} ms`, async ({
+  page,
+}) => {
   await installTimer(page)
   await page.goto('/pipeline')
   await expect(page.locator('li[data-deal-id]').first()).toBeVisible()
@@ -146,7 +150,9 @@ test(`the board holds about 1,000 cards and a keyboard move updates the totals w
     times.push(await elapsed(page, `pipeline: totals after keyboard move ${i + 1}`))
   }
   const typical = median(times)
-  test.info().annotations.push({ type: 'timing', description: `pipeline: median of ${times.join(', ')} = ${typical} ms` })
+  test
+    .info()
+    .annotations.push({ type: 'timing', description: `pipeline: median of ${times.join(', ')} = ${typical} ms` })
   console.log(`pipeline: median ${typical} ms`)
   expect(typical).toBeLessThan(LIMIT_MS)
 })
@@ -160,7 +166,9 @@ async function columnIds(page: Page, stage: string): Promise<number[]> {
   return board.columns.find((c) => c.stage === stage)!.cards.map((c) => c.id)
 }
 
-test('in a long column every card can be reached, moved with the keyboard and dropped on with the mouse', async ({ page }) => {
+test('in a long column every card can be reached, moved with the keyboard and dropped on with the mouse', async ({
+  page,
+}) => {
   const newIds = await columnIds(page, 'new')
   await page.goto('/pipeline')
   const column = (stage: string) => page.locator(`section[data-stage="${stage}"]`)

@@ -40,7 +40,13 @@ export function DealPage() {
         actions={
           <>
             <DealForm id={deal.id} trigger={<BandEdit />} />
-            <ConfirmDelete kind="deal" id={deal.id} name={deal.name} trigger={<BandDelete />} onDeleted={() => navigate('/deals')} />
+            <ConfirmDelete
+              kind="deal"
+              id={deal.id}
+              name={deal.name}
+              trigger={<BandDelete />}
+              onDeleted={() => navigate('/deals')}
+            />
           </>
         }
       />
@@ -49,12 +55,30 @@ export function DealPage() {
           <Details
             items={[
               ['Stage', <StageTag key="stage" stage={deal.stage} />],
-              ['Value (USD)', <span key="value" className="num">{money(deal.value)}</span>],
-              ['Probability', <span key="probability" className="num">{deal.probability}%</span>],
-              ['Expected revenue', <span key="expected" className="num">{money(deal.expected)}</span>],
+              [
+                'Value (USD)',
+                <span key="value" className="num">
+                  {money(deal.value)}
+                </span>,
+              ],
+              [
+                'Probability',
+                <span key="probability" className="num">
+                  {deal.probability}%
+                </span>,
+              ],
+              [
+                'Expected revenue',
+                <span key="expected" className="num">
+                  {money(deal.expected)}
+                </span>,
+              ],
               [
                 'Close date',
-                <span key="close" className={`inline-flex items-center gap-2 ${deal.is_late ? 'font-semibold text-raspberry-strong' : ''}`}>
+                <span
+                  key="close"
+                  className={`inline-flex items-center gap-2 ${deal.is_late ? 'font-semibold text-raspberry-strong' : ''}`}
+                >
                   {formatDate(deal.close_date)}
                   {deal.is_late && <LateTag />}
                 </span>,
@@ -62,7 +86,10 @@ export function DealPage() {
               [
                 'Organization',
                 deal.organization_id ? (
-                  <Link to={`/organizations/${deal.organization_id}`} className="font-semibold no-underline hover:underline">
+                  <Link
+                    to={`/organizations/${deal.organization_id}`}
+                    className="font-semibold no-underline hover:underline"
+                  >
                     {deal.organization_name}
                   </Link>
                 ) : (

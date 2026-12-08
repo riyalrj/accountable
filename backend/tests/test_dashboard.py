@@ -92,8 +92,7 @@ def follow_ups(make):
 
     def add(description, due, done=False, on_deal=False, occurred="2026-11-20T10:00:00Z"):
         target = {"deal_id": deal["id"]} if on_deal else {"contact_id": person["id"]}
-        make.activity(description=description, follow_up_date=due, done=done,
-                      occurred_at=occurred, **target)
+        make.activity(description=description, follow_up_date=due, done=done, occurred_at=occurred, **target)
 
     add("Overdue later", "2026-12-07", occurred="2026-12-05T10:00:00Z")
     add("Overdue first", "2026-12-01", on_deal=True)
@@ -126,8 +125,7 @@ def test_a_follow_up_marked_done_leaves_the_list(follow_ups, client):
 def test_recent_activity_is_the_10_newest_across_three_kinds(make, client):
     person = make.contact(name="Elena Ruiz")
     for day in range(1, 13):
-        make.activity(contact_id=person["id"], description=f"Day {day}",
-                      occurred_at=f"2026-11-{day:02d}T10:00:00Z")
+        make.activity(contact_id=person["id"], description=f"Day {day}", occurred_at=f"2026-11-{day:02d}T10:00:00Z")
     make.activity(contact_id=person["id"], description="Future", occurred_at="2026-12-20T10:00:00Z")
     deal = make.deal(name="Bramble records", contact_id=person["id"], stage="negotiation")
     client.patch(f"/api/deals/{deal['id']}", json={"stage": "won"})  # stage and status change now

@@ -19,15 +19,16 @@ function Title({ entry }: { entry: TimelineEntry }) {
   if (entry.kind === 'stage_change') {
     return (
       <>
-        <RecordLink record={entry.deal} kind="deals" /> moved from {stageName(entry.from ?? '')} to {stageName(entry.to ?? '')}
+        <RecordLink record={entry.deal} kind="deals" /> moved from {stageName(entry.from ?? '')} to{' '}
+        {stageName(entry.to ?? '')}
       </>
     )
   }
   if (entry.kind === 'status_change') {
     return (
       <>
-        <RecordLink record={entry.contact} kind="contacts" /> became a customer when <RecordLink record={entry.deal} kind="deals" />{' '}
-        was won
+        <RecordLink record={entry.contact} kind="contacts" /> became a customer when{' '}
+        <RecordLink record={entry.deal} kind="deals" /> was won
       </>
     )
   }

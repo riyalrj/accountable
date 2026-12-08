@@ -25,40 +25,31 @@ export interface ColumnData {
   count: number
 }
 
-const ARROWS: string[] = [KeyboardCode.Down, KeyboardCode.Right, KeyboardCode.Up, KeyboardCode.Left]
+type Rect = { top: number; left: number; width: number }
+
+/** Whether a target's rect lies in the arrow key's direction from the card. */
+const IN_DIRECTION: Record<string, (card: Rect, target: Rect) => boolean> = {
+  [KeyboardCode.Down]: (card, target) => card.top < target.top,
+  [KeyboardCode.Up]: (card, target) => card.top > target.top,
+  [KeyboardCode.Left]: (card, target) => card.left >= target.left + target.width,
+  [KeyboardCode.Right]: (card, target) => card.left + card.width <= target.left,
+}
 
 /** Where the arrow keys take a lifted card: the nearest card in that
  * direction, in its own column for Up and Down and in the next column for
  * Left and Right. An empty column is a target too; a column with cards isn't,
  * so the card lands among them. */
 export const boardKeyboardCoordinates: KeyboardCoordinateGetter = (event, { context }) => {
-  if (!ARROWS.includes(event.code)) return undefined
+  const inDirection = IN_DIRECTION[event.code]
+  if (!inDirection) return undefined
   event.preventDefault()
   const { active, collisionRect, droppableRects, droppableContainers, over } = context
   if (!active || !collisionRect) return undefined
 
-  const candidates: DroppableContainer[] = []
-  for (const entry of droppableContainers.getEnabled()) {
+  const candidates = droppableContainers.getEnabled().filter((entry) => {
     const rect = droppableRects.get(entry.id)
-    if (!rect) continue
-    const data = entry.data.current as ColumnData | { type: 'card' } | undefined
-    if (data?.type === 'column' && data.count > 0) continue
-    switch (event.code) {
-      case KeyboardCode.Down:
-        if (collisionRect.top < rect.top) candidates.push(entry)
-        break
-      case KeyboardCode.Up:
-        if (collisionRect.top > rect.top) candidates.push(entry)
-        break
-      case KeyboardCode.Left:
-        if (collisionRect.left >= rect.left + rect.width) candidates.push(entry)
-        break
-      case KeyboardCode.Right:
-        if (collisionRect.left + collisionRect.width <= rect.left) candidates.push(entry)
-        break
-    }
-  }
-
+    return rect && isTarget(entry) && inDirection(collisionRect, rect)
+  })
   const collisions = closestCorners({
     active,
     collisionRect,
@@ -68,9 +59,16 @@ export const boardKeyboardCoordinates: KeyboardCoordinateGetter = (event, { cont
   })
   let closest = getFirstCollision(collisions, 'id')
   if (closest === over?.id && collisions.length > 1) closest = collisions[1].id
-  if (closest == null) return undefined
+  return closest == null ? undefined : landingPoint(droppableContainers.get(closest))
+}
 
-  const target = droppableContainers.get(closest)
+/** Cards and empty columns; a column with cards isn't a target itself. */
+function isTarget(entry: DroppableContainer): boolean {
+  const data = entry.data.current as ColumnData | { type: 'card' } | undefined
+  return !(data?.type === 'column' && data.count > 0)
+}
+
+function landingPoint(target: DroppableContainer | undefined) {
   const rect = target?.rect.current
   if (!target?.node.current || !rect) return undefined
   // Into an empty column: below its heading and Add deal button.

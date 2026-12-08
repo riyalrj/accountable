@@ -16,7 +16,10 @@ test.describe('start', () => {
       const result: Record<string, boolean> = {}
       for (const family of families) {
         const faces = await document.fonts.load(`16px "${family}"`)
-        result[family] = faces.length > 0 && faces.every((face) => face.status === 'loaded') && document.fonts.check(`16px "${family}"`)
+        result[family] =
+          faces.length > 0 &&
+          faces.every((face) => face.status === 'loaded') &&
+          document.fonts.check(`16px "${family}"`)
       }
       return result
     })
@@ -35,14 +38,26 @@ test.describe('start', () => {
     for (const id of ['figure-open-pipeline', 'figure-expected-revenue', 'figure-won-this-month', 'figure-win-rate']) {
       await expect(page.getByTestId(id)).toHaveText(/^(\$[\d,]+|\d+%)$/)
     }
-    for (const panel of ['Open pipeline by stage', 'How far deals get', 'Revenue won', 'Deals won', 'Follow-ups', 'Recent activity']) {
+    for (const panel of [
+      'Open pipeline by stage',
+      'How far deals get',
+      'Revenue won',
+      'Deals won',
+      'Follow-ups',
+      'Recent activity',
+    ]) {
       await expect(page.getByRole('region', { name: panel })).toBeVisible()
     }
     await expect(page.getByTestId('stage-table').locator('tbody tr')).toHaveCount(4)
     await expect(page.getByRole('list', { name: 'Value that reached each stage' }).getByText('Won')).toBeVisible()
     await expect(page.locator('.recharts-area-curve')).toBeVisible()
     await expect(page.locator('.recharts-bar-rectangle').first()).toBeVisible()
-    await expect(page.getByRole('region', { name: 'Follow-ups' }).getByRole('button', { name: /^Mark done/ }).first()).toBeVisible()
+    await expect(
+      page
+        .getByRole('region', { name: 'Follow-ups' })
+        .getByRole('button', { name: /^Mark done/ })
+        .first(),
+    ).toBeVisible()
     await expect(page.getByTestId('recent').getByRole('listitem')).toHaveCount(10)
   })
 

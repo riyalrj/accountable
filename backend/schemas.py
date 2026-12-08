@@ -6,7 +6,7 @@ in the services, and editing (PATCH) changes only the fields that were sent
 """
 
 import re
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 from pydantic import BaseModel, ConfigDict, field_validator
 
@@ -211,7 +211,7 @@ class ActivityIn(Body):
         if value is None:
             raise ValueError("Enter when it happened.")
         if value.tzinfo is not None:
-            value = value.astimezone(timezone.utc).replace(tzinfo=None)
+            value = value.astimezone(UTC).replace(tzinfo=None)
         return value.replace(microsecond=0)
 
     @field_validator("done")

@@ -10,7 +10,17 @@ import { DealForm } from '../deals/DealForm'
 const ALERT =
   'inline-flex items-center gap-2 font-semibold text-white underline decoration-white/35 underline-offset-4 hover:decoration-white'
 
-function Figure({ label, value, valueClass = '', children }: { label: string; value: string; valueClass?: string; children: ReactNode }) {
+function Figure({
+  label,
+  value,
+  valueClass = '',
+  children,
+}: {
+  label: string
+  value: string
+  valueClass?: string
+  children: ReactNode
+}) {
   const testId = 'figure-' + label.split(',')[0].toLowerCase().replace(/ /g, '-')
   return (
     <div>
@@ -41,7 +51,9 @@ export function DashboardBand({ data }: { data: Dashboard }) {
     <header className="band on-dark px-8 pt-7 pb-[30px]">
       <div className="flex items-start justify-between gap-6">
         <div>
-          <h1 className="font-serif text-[56px] leading-none font-normal tracking-[-0.01em]">{greeting(new Date().getHours())}</h1>
+          <h1 className="font-serif text-[56px] leading-none font-normal tracking-[-0.01em]">
+            {greeting(new Date().getHours())}
+          </h1>
           <p className="mt-2 text-mist">{format(today, 'EEEE, MMM d, yyyy')}</p>
           {(overdue > 0 || late > 0) && (
             <p className="mt-4 flex flex-wrap gap-x-6 gap-y-2">

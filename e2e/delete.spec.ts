@@ -14,7 +14,9 @@ test('deleting an organization keeps its contacts and deals', async ({ page }) =
   const deleteButton = page.getByRole('button', { name: `Delete ${org.name}` })
   await deleteButton.click()
   const dialog = page.getByRole('alertdialog', { name: `Delete ${org.name}?` })
-  await expect(dialog).toContainText("Its 2 contacts and 1 deal will be kept, with no organization. This can't be undone.")
+  await expect(dialog).toContainText(
+    "Its 2 contacts and 1 deal will be kept, with no organization. This can't be undone.",
+  )
   await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeFocused()
 
   // Escape cancels.

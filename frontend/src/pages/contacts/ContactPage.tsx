@@ -19,7 +19,8 @@ export function ContactPage() {
   const query = useContact(id ?? 0)
   const navigate = useNavigate()
   if (id === null || isNotFound(query.error)) return <NotFound kind="contact" />
-  if (!query.data) return query.isError ? <p className="panel">Couldn't load the contact.</p> : <Loading what="contact" />
+  if (!query.data)
+    return query.isError ? <p className="panel">Couldn't load the contact.</p> : <Loading what="contact" />
   const contact = query.data
 
   return (
@@ -39,7 +40,13 @@ export function ContactPage() {
         actions={
           <>
             <ContactForm id={contact.id} trigger={<BandEdit />} />
-            <ConfirmDelete kind="contact" id={contact.id} name={contact.name} trigger={<BandDelete />} onDeleted={() => navigate('/contacts')} />
+            <ConfirmDelete
+              kind="contact"
+              id={contact.id}
+              name={contact.name}
+              trigger={<BandDelete />}
+              onDeleted={() => navigate('/contacts')}
+            />
           </>
         }
       />
@@ -52,7 +59,10 @@ export function ContactPage() {
                 [
                   'Organization',
                   contact.organization_id ? (
-                    <Link to={`/organizations/${contact.organization_id}`} className="font-semibold no-underline hover:underline">
+                    <Link
+                      to={`/organizations/${contact.organization_id}`}
+                      className="font-semibold no-underline hover:underline"
+                    >
                       {contact.organization_name}
                     </Link>
                   ) : (
@@ -63,7 +73,10 @@ export function ContactPage() {
                 [
                   'Email',
                   contact.email ? (
-                    <a href={`mailto:${contact.email}`} className="text-cerulean-strong underline-offset-2 hover:underline">
+                    <a
+                      href={`mailto:${contact.email}`}
+                      className="text-cerulean-strong underline-offset-2 hover:underline"
+                    >
                       {contact.email}
                     </a>
                   ) : (

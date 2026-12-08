@@ -39,7 +39,9 @@ async function drag(page: Page, from: Locator, to: Locator) {
 }
 
 async function cardIds(page: Page, stage: string): Promise<number[]> {
-  const ids = await column(page, stage).locator('li[data-deal-id]').evaluateAll((els) => els.map((el) => Number(el.getAttribute('data-deal-id'))))
+  const ids = await column(page, stage)
+    .locator('li[data-deal-id]')
+    .evaluateAll((els) => els.map((el) => Number(el.getAttribute('data-deal-id'))))
   return ids
 }
 
@@ -127,7 +129,11 @@ test('a late card shows the Late tag', async ({ page }) => {
 test("moving a deal to Won sets today's date and makes the contact a customer", async ({ page }) => {
   const org = await makeOrganization(page.request)
   const contact = await makeContact(page.request, { organization_id: org.id })
-  const deal = await makeDeal(page.request, { organization_id: org.id, contact_id: contact.id, name: unique('Winning') })
+  const deal = await makeDeal(page.request, {
+    organization_id: org.id,
+    contact_id: contact.id,
+    name: unique('Winning'),
+  })
   await page.goto('/pipeline')
   await page.getByRole('button', { name: `Actions for ${deal.name}` }).click()
   const saved = page.waitForResponse('**/api/deals/*/move')
@@ -165,7 +171,9 @@ test('the Won footer links to all won deals', async ({ page }) => {
   const hidden = board.columns.find((c) => c.stage === 'won')?.hidden ?? 0
   expect(hidden).toBeGreaterThan(0)
   await page.goto('/pipeline')
-  await column(page, 'won').getByRole('link', { name: `See ${hidden} older deals` }).click()
+  await column(page, 'won')
+    .getByRole('link', { name: `See ${hidden} older deals` })
+    .click()
   await expect(page).toHaveURL(/\/deals\?stage=won/)
   await expect(page.getByLabel('Stage')).toHaveValue('won')
 })

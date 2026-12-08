@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  apiParams, changeTableState, defaults, rangeText, readTableState, writeTableState,
-} from './tableState'
+import { apiParams, changeTableState, defaults, rangeText, readTableState, writeTableState } from './tableState'
 
 const read = (kind: 'organizations' | 'contacts' | 'deals', query: string) =>
   readTableState(kind, new URLSearchParams(query))
@@ -21,7 +19,14 @@ describe('reading the address', () => {
 
   it('reads every setting', () => {
     expect(read('deals', 'q=acme&sort=value&dir=desc&page=3&size=50&stage=won&late=true')).toEqual({
-      q: 'acme', sort: 'value', dir: 'desc', page: 3, size: 50, status: null, stage: 'won', late: true,
+      q: 'acme',
+      sort: 'value',
+      dir: 'desc',
+      page: 3,
+      size: 50,
+      status: null,
+      stage: 'won',
+      late: true,
     })
     expect(read('contacts', 'status=customer').status).toBe('customer')
   })
@@ -33,7 +38,16 @@ describe('reading the address', () => {
 
 describe('writing the address', () => {
   it('goes out and comes back the same', () => {
-    const state = { ...defaults('deals'), q: 'north', sort: 'stage', dir: 'asc' as const, page: 2, size: 100 as const, stage: 'proposal' as const, late: true }
+    const state = {
+      ...defaults('deals'),
+      q: 'north',
+      sort: 'stage',
+      dir: 'asc' as const,
+      page: 2,
+      size: 100 as const,
+      stage: 'proposal' as const,
+      late: true,
+    }
     expect(readTableState('deals', writeTableState('deals', state))).toEqual(state)
   })
 
@@ -47,7 +61,9 @@ describe('changes', () => {
 
   it('go back to page 1 for a new search or filter', () => {
     expect(changeTableState(start, { type: 'search', q: 'acme' }).state.page).toBe(1)
-    expect(changeTableState({ ...defaults('contacts'), page: 3 }, { type: 'status', status: 'lead' }).state.page).toBe(1)
+    expect(changeTableState({ ...defaults('contacts'), page: 3 }, { type: 'status', status: 'lead' }).state.page).toBe(
+      1,
+    )
     expect(changeTableState({ ...defaults('deals'), page: 3 }, { type: 'late', late: true }).state.page).toBe(1)
     expect(changeTableState(start, { type: 'size', size: 50 }).state.page).toBe(1)
   })

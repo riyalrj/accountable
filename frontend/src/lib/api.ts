@@ -62,7 +62,9 @@ export function withParams(path: string, params?: RequestOptions['params']): str
   return query ? `${path}?${query}` : path
 }
 
-export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
+const UNREACHABLE = "Can't reach the Accountable server. Check that it's running."
+
+async function send(path: string, options: RequestOptions): Promise<Response> {
   const { method = 'GET', body, params, signal } = options
   let response: Response
   try {
@@ -75,28 +77,33 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error
     server.setReachable(false)
-    throw new ApiError('unreachable', "Can't reach the Accountable server. Check that it's running.")
+    throw new ApiError('unreachable', UNREACHABLE)
   }
 
   // The dev server's proxy answers 502/504 when the API isn't running.
   if (response.status === 502 || response.status === 503 || response.status === 504) {
     server.setReachable(false)
-    throw new ApiError('unreachable', "Can't reach the Accountable server. Check that it's running.", response.status)
+    throw new ApiError('unreachable', UNREACHABLE, response.status)
   }
   server.setReachable(true)
+  return response
+}
 
+function failure(status: number, data: { errors?: Record<string, string>; detail?: unknown } | null): ApiError {
+  if (status === 422) {
+    const fields: Record<string, string> = data?.errors ?? {}
+    const message = Object.values(fields)[0] ?? 'Check the highlighted fields.'
+    return new ApiError('invalid', message, 422, fields)
+  }
+  if (status === 404) return new ApiError('not-found', 'not found', 404)
+  const detail = typeof data?.detail === 'string' ? data.detail : `The server had a problem (${status}).`
+  return new ApiError('server', detail, status)
+}
+
+export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const response = await send(path, options)
   if (response.status === 204) return undefined as T
   const data = await response.json().catch(() => null)
   if (response.ok) return data as T
-
-  if (response.status === 422) {
-    const fields: Record<string, string> = data?.errors ?? {}
-    const message = Object.values(fields)[0] ?? 'Check the highlighted fields.'
-    throw new ApiError('invalid', message, 422, fields)
-  }
-  if (response.status === 404) {
-    throw new ApiError('not-found', 'not found', 404)
-  }
-  const detail = typeof data?.detail === 'string' ? data.detail : `The server had a problem (${response.status}).`
-  throw new ApiError('server', detail, response.status)
+  throw failure(response.status, data)
 }

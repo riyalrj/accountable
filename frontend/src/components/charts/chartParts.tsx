@@ -81,5 +81,9 @@ export function MonthTooltip({
 }) {
   const figure = payload?.[0]?.payload as MonthFigure | undefined
   if (!active || !figure) return null
-  return <div className="popover px-3 py-2 text-[13px] font-semibold text-ink">{monthTooltip(figure, figure.month === current)}</div>
+  return (
+    <div className="popover px-3 py-2 text-[13px] font-semibold text-ink">
+      {monthTooltip(figure, figure.month === current)}
+    </div>
+  )
 }

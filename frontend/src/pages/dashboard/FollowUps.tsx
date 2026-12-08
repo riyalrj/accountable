@@ -93,7 +93,9 @@ export function FollowUps({ data }: { data: Dashboard }) {
       ) : (
         GROUPS.filter((g) => followUps[g.key].length > 0).map((g) => (
           <div key={g.key} className="mt-4 first:mt-0" data-testid={`follow-ups-${g.key}`}>
-            <h3 className={`mb-0.5 text-[13px] font-semibold ${g.key === 'overdue' ? 'text-raspberry-strong' : 'text-ink-muted'}`}>
+            <h3
+              className={`mb-0.5 text-[13px] font-semibold ${g.key === 'overdue' ? 'text-raspberry-strong' : 'text-ink-muted'}`}
+            >
               {g.title} ({followUps[g.key].length})
             </h3>
             <ul>

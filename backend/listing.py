@@ -4,8 +4,9 @@ Portable to Postgres: `icontains` for search (with % and _ escaped), `lower()`
 for sorting text, and NULLs placed last explicitly in both directions.
 """
 
+from collections.abc import Mapping, Sequence
 from datetime import date, datetime
-from typing import Any, Mapping
+from typing import Any
 
 from sqlalchemy import ColumnElement, Select, case, func, or_, select
 
@@ -30,7 +31,7 @@ def check_dir(direction: str) -> None:
         raise Invalid({"dir": "Sort A to Z (asc) or Z to A (desc)."})
 
 
-def search(stmt: Select, columns: list[ColumnElement], q: str | None) -> Select:
+def search(stmt: Select, columns: Sequence[ColumnElement], q: str | None) -> Select:
     term = (q or "").strip()
     if not term:
         return stmt
@@ -82,4 +83,3 @@ def iso_utc(value: datetime | None) -> str | None:
     if value is None:
         return None
     return value.replace(microsecond=0).isoformat() + "Z"
-

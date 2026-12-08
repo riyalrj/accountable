@@ -2,6 +2,7 @@
 conversion (spec 3.4, R-DEAL-1 to R-DEAL-7, R-DEL-4)."""
 
 from datetime import date, timedelta
+from typing import Any, cast
 
 from sqlalchemy import (
     ColumnElement,
@@ -127,9 +128,7 @@ def get(conn: Connection, deal_id: int) -> dict:
     row = _row(conn, deal_id)
     result = serialize(row, clock.today())
     result["expected"] = expected(row["value"] * row["probability"])
-    stamps = conn.execute(
-        select(deals.c.created_at, deals.c.updated_at).where(deals.c.id == deal_id)
-    ).one()
+    stamps = conn.execute(select(deals.c.created_at, deals.c.updated_at).where(deals.c.id == deal_id)).one()
     result["created_at"] = iso_utc(stamps.created_at)
     result["updated_at"] = iso_utc(stamps.updated_at)
     return result
@@ -169,17 +168,11 @@ def convert_contact(conn: Connection, contact_id: int | None, deal_id: int, deal
     """R-DEAL-5: a won deal's main contact becomes a customer, once."""
     if contact_id is None:
         return
-    status = conn.execute(
-        select(contacts.c.status).where(contacts.c.id == contact_id)
-    ).scalar_one_or_none()
+    status = conn.execute(select(contacts.c.status).where(contacts.c.id == contact_id)).scalar_one_or_none()
     if status is None or status == "customer":
         return
     now = clock.now()
-    conn.execute(
-        update(contacts)
-        .where(contacts.c.id == contact_id)
-        .values(status="customer", updated_at=now)
-    )
+    conn.execute(update(contacts).where(contacts.c.id == contact_id).values(status="customer", updated_at=now))
     conn.execute(
         insert(status_changes).values(
             contact_id=contact_id,
@@ -197,9 +190,7 @@ def convert_contact(conn: Connection, contact_id: int | None, deal_id: int, deal
 def _check_links(conn: Connection, organization_id: int | None, contact_id: int | None) -> dict:
     errors = {}
     if organization_id is not None:
-        found = conn.execute(
-            select(organizations.c.id).where(organizations.c.id == organization_id)
-        ).first()
+        found = conn.execute(select(organizations.c.id).where(organizations.c.id == organization_id)).first()
         if found is None:
             errors["organization_id"] = "That organization no longer exists."
     if contact_id is not None:
@@ -230,7 +221,8 @@ def create(conn: Connection, body: DealIn) -> dict:
         close_date = today + timedelta(days=30)
     now = clock.now()
     new_id = conn.execute(
-        insert(deals).values(
+        insert(deals)
+        .values(
             name=body.name,
             organization_id=body.organization_id,
             contact_id=body.contact_id,
@@ -242,9 +234,11 @@ def create(conn: Connection, body: DealIn) -> dict:
             created_at=now,
             updated_at=now,
         )
-    ).inserted_primary_key[0]
+        .returning(deals.c.id)
+    ).scalar_one()
     if stage == "won":
-        convert_contact(conn, body.contact_id, new_id, body.name)
+        # The name was checked above.
+        convert_contact(conn, body.contact_id, new_id, cast(str, body.name))
     return get(conn, new_id)
 
 
@@ -269,9 +263,10 @@ def _apply_stage_change(
 def update_deal(conn: Connection, deal_id: int, body: DealIn) -> dict:
     current = _row(conn, deal_id)
     errors = {}
-    if body.sent("organization_id") and body.organization_id is None:
-        if current["organization_id"] is not None:
-            errors["organization_id"] = "Choose an organization."
+    # The organization can't be cleared from a deal that has one (decision 6).
+    clears_organization = body.sent("organization_id") and body.organization_id is None
+    if clears_organization and current["organization_id"] is not None:
+        errors["organization_id"] = "Choose an organization."
     errors.update(
         _check_links(
             conn,
@@ -282,14 +277,15 @@ def update_deal(conn: Connection, deal_id: int, body: DealIn) -> dict:
     if errors:
         raise Invalid(errors)
 
-    values = {}
+    values: dict[str, Any] = {}
     for field in ("name", "organization_id", "contact_id", "value", "probability", "close_date"):
         if body.sent(field):
             values[field] = getattr(body, field)
     if body.sent("organization_id") and body.organization_id is None:
         values.pop("organization_id")
 
-    new_stage = body.stage if body.sent("stage") else current["stage"]
+    # A stage that's sent is never empty (DealIn checks it).
+    new_stage: str = body.stage if body.stage is not None else current["stage"]
     stage_changed = new_stage != current["stage"]
     if stage_changed:
         values["stage"] = new_stage
@@ -315,11 +311,15 @@ def update_deal(conn: Connection, deal_id: int, body: DealIn) -> dict:
 
 
 def _renumber(conn: Connection, stage: str, exclude_id: int) -> None:
-    ids = conn.execute(
-        select(deals.c.id)
-        .where(deals.c.stage == stage, deals.c.id != exclude_id)
-        .order_by(deals.c.position, deals.c.id)
-    ).scalars().all()
+    ids = (
+        conn.execute(
+            select(deals.c.id)
+            .where(deals.c.stage == stage, deals.c.id != exclude_id)
+            .order_by(deals.c.position, deals.c.id)
+        )
+        .scalars()
+        .all()
+    )
     for number, found_id in enumerate(ids, start=1):
         conn.execute(update(deals).where(deals.c.id == found_id).values(position=float(number)))
 
@@ -328,9 +328,7 @@ def _position_above(conn: Connection, stage: str, deal_id: int, before_id: int) 
     """Halfway between before_id and the card above it, in the full column
     (hidden Won and Lost cards included, so they keep their places)."""
     for attempt in range(2):
-        before_pos = conn.execute(
-            select(deals.c.position).where(deals.c.id == before_id)
-        ).scalar_one()
+        before_pos = conn.execute(select(deals.c.position).where(deals.c.id == before_id)).scalar_one()
         above_pos = conn.execute(
             select(func.max(deals.c.position)).where(
                 deals.c.stage == stage,
@@ -358,9 +356,7 @@ def move(conn: Connection, deal_id: int, body: MoveIn) -> None:
     if before_id is not None:
         if before_id == deal_id:
             raise Invalid({"before_id": "A card can't be placed above itself."})
-        before_stage = conn.execute(
-            select(deals.c.stage).where(deals.c.id == before_id)
-        ).scalar_one_or_none()
+        before_stage = conn.execute(select(deals.c.stage).where(deals.c.id == before_id)).scalar_one_or_none()
         if before_stage != stage:
             raise Invalid({"before_id": "That card isn't in the column the deal moved to."})
         position = _position_above(conn, stage, deal_id, before_id)
@@ -380,12 +376,8 @@ def move(conn: Connection, deal_id: int, body: MoveIn) -> None:
 
 def delete_impact(conn: Connection, deal_id: int) -> dict:
     row = _row(conn, deal_id)
-    activity_n = conn.execute(
-        select(func.count()).where(activities.c.deal_id == deal_id)
-    ).scalar_one()
-    change_n = conn.execute(
-        select(func.count()).where(stage_changes.c.deal_id == deal_id)
-    ).scalar_one()
+    activity_n = conn.execute(select(func.count()).where(activities.c.deal_id == deal_id)).scalar_one()
+    change_n = conn.execute(select(func.count()).where(stage_changes.c.deal_id == deal_id)).scalar_one()
     return {"name": row["name"], "activities": activity_n, "stage_changes": change_n}
 
 

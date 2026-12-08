@@ -13,7 +13,9 @@ test('npm run seed brings back the sample data while the app runs', async ({ pag
   await expect(page.locator('tbody tr')).toHaveCount(1)
 
   const output = runSeed(E2E.db)
-  const loaded = output.match(/Loaded the sample data into .+: (\d+) organizations, (\d+) contacts, (\d+) deals and (\d+) activities\./)
+  const loaded = output.match(
+    /Loaded the sample data into .+: (\d+) organizations, (\d+) contacts, (\d+) deals and (\d+) activities\./,
+  )
   expect(loaded, output).not.toBeNull()
   const [organizations, contacts, deals] = loaded!.slice(1, 4).map(Number)
 
@@ -22,7 +24,9 @@ test('npm run seed brings back the sample data while the app runs', async ({ pag
 
   // The tables hold exactly the sample data again, and the dashboard is filled.
   const totals = await Promise.all(
-    ['organizations', 'contacts', 'deals'].map(async (kind) => (await getJson<{ total: number }>(page.request, `/${kind}?size=25`)).total),
+    ['organizations', 'contacts', 'deals'].map(
+      async (kind) => (await getJson<{ total: number }>(page.request, `/${kind}?size=25`)).total,
+    ),
   )
   expect(totals).toEqual([organizations, contacts, deals])
   await page.goto('/')

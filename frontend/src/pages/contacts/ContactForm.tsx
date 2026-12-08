@@ -43,7 +43,12 @@ export function ContactForm({
 }) {
   const [open, setOpen] = useState(false)
   return (
-    <FormDialog title={id === undefined ? 'New contact' : 'Edit contact'} trigger={trigger} open={open} onOpenChange={setOpen}>
+    <FormDialog
+      title={id === undefined ? 'New contact' : 'Edit contact'}
+      trigger={trigger}
+      open={open}
+      onOpenChange={setOpen}
+    >
       <ContactFormBody id={id} organization={organization} onSaved={() => setOpen(false)} />
     </FormDialog>
   )
@@ -109,20 +114,48 @@ function ContactFormBody({ id, organization, onSaved }: { id?: number; organizat
   return (
     <DialogForm onSubmit={submit} submitting={save.isPending || loading}>
       <Field id="contact-name" label="Name" required error={errors.name?.message}>
-        <input className="field-input" aria-required="true" autoComplete="off" {...describe('contact-name', errors.name?.message)} {...register('name')} />
+        <input
+          className="field-input"
+          aria-required="true"
+          autoComplete="off"
+          {...describe('contact-name', errors.name?.message)}
+          {...register('name')}
+        />
       </Field>
       <div className="grid grid-cols-2 gap-4">
         <Field id="contact-email" label="Email" error={errors.email?.message}>
-          <input className="field-input" type="email" autoComplete="off" {...describe('contact-email', errors.email?.message)} {...register('email')} />
+          <input
+            className="field-input"
+            type="email"
+            autoComplete="off"
+            {...describe('contact-email', errors.email?.message)}
+            {...register('email')}
+          />
         </Field>
         <Field id="contact-phone" label="Phone" error={errors.phone?.message}>
-          <input className="field-input" type="tel" autoComplete="off" {...describe('contact-phone', errors.phone?.message)} {...register('phone')} />
+          <input
+            className="field-input"
+            type="tel"
+            autoComplete="off"
+            {...describe('contact-phone', errors.phone?.message)}
+            {...register('phone')}
+          />
         </Field>
       </div>
       <Field id="contact-job" label="Job title" error={errors.job_title?.message}>
-        <input className="field-input" autoComplete="off" {...describe('contact-job', errors.job_title?.message)} {...register('job_title')} />
+        <input
+          className="field-input"
+          autoComplete="off"
+          {...describe('contact-job', errors.job_title?.message)}
+          {...register('job_title')}
+        />
       </Field>
-      <Field id="contact-org" label="Organization" error={errors.organization?.message} hint="Optional. Some leads work on their own.">
+      <Field
+        id="contact-org"
+        label="Organization"
+        error={errors.organization?.message}
+        hint="Optional. Some leads work on their own."
+      >
         <Controller
           control={control}
           name="organization"

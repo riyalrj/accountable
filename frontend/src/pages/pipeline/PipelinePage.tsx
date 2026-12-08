@@ -19,7 +19,7 @@ import {
 } from '@dnd-kit/core'
 import { arrayMove } from '@dnd-kit/sortable'
 import { Plus } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { StageBar } from '../../components/charts/StageBar'
 import { Band, PageTitle } from '../../components/layout/Band'
 import { count, money } from '../../lib/format'
@@ -59,19 +59,27 @@ export function PipelinePage() {
   const [announcement, setAnnouncement] = useState('')
 
   const shown = useMemo(
-    () => (board && activeId !== null && preview ? applyMove(board, activeId, preview.stage, preview.beforeId, board.today) : board),
+    () =>
+      board && activeId !== null && preview
+        ? applyMove(board, activeId, preview.stage, preview.beforeId, board.today)
+        : board,
     [board, activeId, preview],
   )
+  // The boards as last drawn, for dnd-kit's callbacks, which it keeps between
+  // renders.
   const boardRef = useRef(board)
-  boardRef.current = board
   const shownRef = useRef(shown)
-  shownRef.current = shown
+  useLayoutEffect(() => {
+    boardRef.current = board
+    shownRef.current = shown
+  }, [board, shown])
   const lastOverId = useRef<UniqueIdentifier | null>(null)
   const recentlyMoved = useRef(false)
   const lastDrop = useRef<string | null>(null)
   const lastAnnouncedOver = useRef<UniqueIdentifier | null>(null)
   const focusAfter = useRef<number | null>(null)
-  const scrollers = useRef<Scrollers>(new Map())
+  // Each column adds its scroll function here once its list is drawn.
+  const [scrollers] = useState<Scrollers>(() => new Map())
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -88,7 +96,7 @@ export function PipelinePage() {
     if (id === null || !board) return
     focusAfter.current = null
     const found = findCard(board, id)
-    if (found) scrollers.current.get(found.column.stage)?.(found.index)
+    if (found) scrollers.get(found.column.stage)?.(found.index)
     // Not cancelled when the board changes again: the server's reply often
     // comes before the card is drawn.
     let tries = 0
@@ -98,7 +106,7 @@ export function PipelinePage() {
       else if (++tries < 30) requestAnimationFrame(focusWhenDrawn)
     }
     requestAnimationFrame(focusWhenDrawn)
-  }, [board])
+  }, [board, scrollers])
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -115,7 +123,10 @@ export function PipelinePage() {
     // card in it. Testing every card's rect cost about 170 ms a step on a
     // board of 1,000 cards, since each rect read adjusts for scrolling
     // (R-PERF-2).
-    const columns = { ...args, droppableContainers: args.droppableContainers.filter((c) => stageOfColumn(c.id) !== null) }
+    const columns = {
+      ...args,
+      droppableContainers: args.droppableContainers.filter((c) => stageOfColumn(c.id) !== null),
+    }
     const pointer = pointerWithin(columns)
     const hits = pointer.length > 0 ? pointer : rectIntersection(columns)
     let overId = getFirstCollision(hits, 'id')
@@ -125,7 +136,8 @@ export function PipelinePage() {
       if (column && column.cards.length > 0) {
         const ids = new Set<UniqueIdentifier>(column.cards.map((c) => c.id))
         overId =
-          closestCenter({ ...args, droppableContainers: args.droppableContainers.filter((c) => ids.has(c.id)) })[0]?.id ?? overId
+          closestCenter({ ...args, droppableContainers: args.droppableContainers.filter((c) => ids.has(c.id)) })[0]
+            ?.id ?? overId
       }
       lastOverId.current = overId
       return [{ id: overId }]
@@ -216,7 +228,15 @@ export function PipelinePage() {
     const order = arrayMove(ids, from, to)
     lastDrop.current = moveAnnouncement(dealName(id), stage, to, order.length)
     const original = findCard(base, id)
-    if (original && original.column.stage === stage && sameOrder(original.column.cards.map((c) => c.id), order)) return
+    if (
+      original &&
+      original.column.stage === stage &&
+      sameOrder(
+        original.column.cards.map((c) => c.id),
+        order,
+      )
+    )
+      return
     move(
       id,
       stage,
@@ -242,7 +262,12 @@ export function PipelinePage() {
       const found = after ? findCard(after, dealId) : null
       if (found) {
         setAnnouncement(
-          moveAnnouncement(found.column.cards[found.index].name, found.column.stage, found.index, found.column.cards.length),
+          moveAnnouncement(
+            found.column.cards[found.index].name,
+            found.column.stage,
+            found.index,
+            found.column.cards.length,
+          ),
         )
       }
       focusAfter.current = dealId
@@ -262,7 +287,8 @@ export function PipelinePage() {
   }
 
   const totals = shown.totals
-  const activeDeal = activeId !== null ? (findCard(shown, activeId)?.column.cards.find((c) => c.id === activeId) ?? null) : null
+  const activeDeal =
+    activeId !== null ? (findCard(shown, activeId)?.column.cards.find((c) => c.id === activeId) ?? null) : null
   const valueOf = (stage: StageKey) => shown.columns.find((c) => c.stage === stage)?.value ?? 0
 
   return (
@@ -333,7 +359,7 @@ export function PipelinePage() {
             the board is narrower than its columns. */}
         <div className="relative -mx-1 mt-4 -mb-1 grid min-h-0 flex-1 auto-cols-[minmax(196px,1fr)] grid-flow-col gap-3 overflow-x-auto px-1 pb-1">
           {shown.columns.map((column) => (
-            <PipelineColumn key={column.stage} column={column} onMove={onMenuMove} scrollers={scrollers.current} />
+            <PipelineColumn key={column.stage} column={column} onMove={onMenuMove} scrollers={scrollers} />
           ))}
         </div>
         <DragOverlay>{activeDeal ? <OverlayCard deal={activeDeal} /> : null}</DragOverlay>

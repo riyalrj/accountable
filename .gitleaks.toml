@@ -1,0 +1,15 @@
+# gitleaks' own rules, with two places a key is allowed in the working tree:
+# - .env at the root, which git ignores. It's where this computer's own keys
+#   belong. npm run check also fails if .env is ever tracked or committed.
+# - .venv/, the installed Python packages. gitleaks already skips node_modules
+#   and Linux's lib/python*/site-packages, but not Windows' Lib/site-packages.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The local .env file, which git ignores"
+paths = ['''^\.env$''']
+
+[[allowlists]]
+description = "Installed Python packages"
+paths = ['''^\.venv/''']

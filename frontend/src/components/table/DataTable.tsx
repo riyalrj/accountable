@@ -5,6 +5,9 @@ import { SortHeading } from './SortHeading'
 
 const features = tableFeatures({ rowSortingFeature })
 
+const ARIA_SORT = { asc: 'ascending', desc: 'descending', none: 'none' } as const
+const CELL = 'px-2 py-2.5 align-middle xl:px-3 group-hover:bg-page first:rounded-l-[10px] last:rounded-r-[10px]'
+
 export interface ColumnSpec<T> {
   /** The sort key the API takes, or a plain id for columns that don't sort. */
   id: string
@@ -40,18 +43,25 @@ export function DataTable<T extends { id: number }>({
   busy?: boolean
 }) {
   const defs = useMemo<Array<ColumnDef<typeof features, T>>>(
-    () => [
-      ...columns.map((spec) => ({
-        id: spec.id,
-        header: spec.header,
-        enableSorting: Boolean(spec.sortable),
-        cell: (info: { row: { original: T } }) => spec.cell(info.row.original),
-        meta: spec,
-      })),
-      ...(actions
-        ? [{ id: '__actions', header: 'Actions', cell: (info: { row: { original: T } }) => actions(info.row.original) }]
-        : []),
-    ] as Array<ColumnDef<typeof features, T>>,
+    () =>
+      [
+        ...columns.map((spec) => ({
+          id: spec.id,
+          header: spec.header,
+          enableSorting: Boolean(spec.sortable),
+          cell: (info: { row: { original: T } }) => spec.cell(info.row.original),
+          meta: spec,
+        })),
+        ...(actions
+          ? [
+              {
+                id: '__actions',
+                header: 'Actions',
+                cell: (info: { row: { original: T } }) => actions(info.row.original),
+              },
+            ]
+          : []),
+      ] as Array<ColumnDef<typeof features, T>>,
     [columns, actions],
   )
 
@@ -68,35 +78,32 @@ export function DataTable<T extends { id: number }>({
 
   const specs = useMemo(() => new Map(columns.map((c) => [c.id, c])), [columns])
 
-  // The body depends only on the rows and the columns. Memoizing it means a
-  // new sort or search, which re-renders the page before the new rows arrive,
-  // doesn't re-render the old rows (R-PERF-1). The pages pass stable columns
-  // and actions for this.
+  // The body depends only on the rows, the columns and the row actions.
+  // Memoizing it means a new sort or search, which re-renders the page before
+  // the new rows arrive, doesn't re-render the old rows (R-PERF-1). The pages
+  // pass stable columns and actions for this. The body is drawn from them
+  // directly, not from the table: useTable returns a new object on every
+  // render (the table spread with the options passed in), so a body memoized
+  // on it would draw every row again on each key press.
   const body = useMemo(
     () => (
       <tbody>
-        {table.getRowModel().rows.map((row) => (
+        {rows.map((row) => (
           <tr key={row.id} className="group">
-            {row.getAllCells().map((cell) => {
-              const spec = specs.get(cell.column.id)
-              const isActions = cell.column.id === '__actions'
-              return (
-                <td
-                  key={cell.id}
-                  className={`px-2 py-2.5 align-middle xl:px-3 group-hover:bg-page first:rounded-l-[10px] last:rounded-r-[10px] ${
-                    spec?.align === 'right' || isActions ? 'text-right' : ''
-                  } ${spec?.numeric ? 'num' : ''} ${isActions ? 'w-[88px] whitespace-nowrap' : ''}`}
-                >
-                  <table.FlexRender cell={cell} />
-                </td>
-              )
-            })}
+            {columns.map((spec) => (
+              <td
+                key={spec.id}
+                className={`${CELL} ${spec.align === 'right' ? 'text-right' : ''} ${spec.numeric ? 'num' : ''}`}
+              >
+                {spec.cell(row)}
+              </td>
+            ))}
+            {actions && <td className={`${CELL} w-[88px] text-right whitespace-nowrap`}>{actions(row)}</td>}
           </tr>
         ))}
       </tbody>
     ),
-    // table is the same object on every render; rows and defs are what change.
-    [rows, defs, specs],
+    [rows, columns, actions],
   )
 
   return (
@@ -117,7 +124,7 @@ export function DataTable<T extends { id: number }>({
                   <th
                     key={header.id}
                     scope="col"
-                    aria-sort={spec?.sortable ? (sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : 'none') : undefined}
+                    aria-sort={spec?.sortable ? ARIA_SORT[sorted || 'none'] : undefined}
                     className={`px-2 pb-2.5 text-xs xl:px-3 font-semibold whitespace-nowrap text-ink-muted ${
                       spec?.align === 'right' || isActions ? 'text-right' : 'text-left'
                     }`}
@@ -126,7 +133,12 @@ export function DataTable<T extends { id: number }>({
                     {isActions ? (
                       <span className="sr-only">Actions</span>
                     ) : spec?.sortable ? (
-                      <SortHeading label={spec.header} sorted={sorted} align={spec.align} onSort={() => onSort(spec.id)} />
+                      <SortHeading
+                        label={spec.header}
+                        sorted={sorted}
+                        align={spec.align}
+                        onSort={() => onSort(spec.id)}
+                      />
                     ) : (
                       spec?.header
                     )}

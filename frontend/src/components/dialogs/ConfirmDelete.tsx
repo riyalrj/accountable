@@ -17,42 +17,50 @@ function plural(n: number, one: string, many: string): string {
   return `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`
 }
 
+const END = "This can't be undone."
+
 /** What happens to the linked records, with their counts (R-DEL-1). */
 export function deleteText(kind: DeleteKind, name: string, impact: Record<string, number> | undefined): string {
-  const end = "This can't be undone."
-  if (!impact || kind === 'activity') return end
-  if (kind === 'organization') {
-    const { contacts = 0, deals = 0 } = impact
-    if (!contacts && !deals) return `It has no contacts or deals. ${end}`
-    const parts = [contacts && plural(contacts, 'contact', 'contacts'), deals && plural(deals, 'deal', 'deals')].filter(Boolean)
-    return `Its ${parts.join(' and ')} will be kept, with no organization. ${end}`
+  if (!impact || kind === 'activity') return END
+  if (kind === 'organization') return organizationText(impact)
+  if (kind === 'contact') return contactText(name, impact)
+  return dealText(impact)
+}
+
+function organizationText({ contacts = 0, deals = 0 }: Record<string, number>): string {
+  if (!contacts && !deals) return `It has no contacts or deals. ${END}`
+  const parts = [contacts && plural(contacts, 'contact', 'contacts'), deals && plural(deals, 'deal', 'deals')].filter(
+    Boolean,
+  )
+  return `Its ${parts.join(' and ')} will be kept, with no organization. ${END}`
+}
+
+function contactText(name: string, { activities = 0, deals = 0 }: Record<string, number>): string {
+  const sentences = []
+  if (activities) {
+    sentences.push(
+      activities === 1
+        ? 'The 1 activity logged on this contact will be deleted.'
+        : `The ${plural(activities, 'activity', 'activities')} logged on this contact will be deleted.`,
+    )
   }
-  if (kind === 'contact') {
-    const { activities = 0, deals = 0 } = impact
-    const sentences = []
-    if (activities) {
-      sentences.push(
-        activities === 1
-          ? 'The 1 activity logged on this contact will be deleted.'
-          : `The ${plural(activities, 'activity', 'activities')} logged on this contact will be deleted.`,
-      )
-    }
-    if (deals) {
-      sentences.push(
-        deals === 1
-          ? `The 1 deal where ${name} is the main contact will be kept, with no main contact.`
-          : `The ${plural(deals, 'deal', 'deals')} where ${name} is the main contact will be kept, with no main contact.`,
-      )
-    }
-    return [...sentences, end].join(' ')
+  if (deals) {
+    sentences.push(
+      deals === 1
+        ? `The 1 deal where ${name} is the main contact will be kept, with no main contact.`
+        : `The ${plural(deals, 'deal', 'deals')} where ${name} is the main contact will be kept, with no main contact.`,
+    )
   }
-  const { activities = 0, stage_changes: changes = 0 } = impact
-  if (!activities && !changes) return end
+  return [...sentences, END].join(' ')
+}
+
+function dealText({ activities = 0, stage_changes: changes = 0 }: Record<string, number>): string {
+  if (!activities && !changes) return END
   const parts = [
     activities && plural(activities, 'activity', 'activities'),
     changes && plural(changes, 'stage change', 'stage changes'),
   ].filter(Boolean)
-  return `Its ${parts.join(' and ')} will be deleted too. ${end}`
+  return `Its ${parts.join(' and ')} will be deleted too. ${END}`
 }
 
 const TOASTS: Record<DeleteKind, string> = {
@@ -101,7 +109,17 @@ export function ConfirmDelete({
 
 /** The dialog's text and buttons, mounted only while it's open, so a table
  * row's closed Delete dialog costs nothing (R-PERF-2). */
-function ConfirmDeleteBody({ kind, id, name, onDone }: { kind: DeleteKind; id: number; name: string; onDone: () => void }) {
+function ConfirmDeleteBody({
+  kind,
+  id,
+  name,
+  onDone,
+}: {
+  kind: DeleteKind
+  id: number
+  name: string
+  onDone: () => void
+}) {
   const [deleting, setDeleting] = useState(false)
   const client = useQueryClient()
   const path = PATHS[kind]
@@ -139,20 +157,24 @@ function ConfirmDeleteBody({ kind, id, name, onDone }: { kind: DeleteKind; id: n
 
   return (
     <>
-          <AlertDialog.Title className="text-xl font-semibold tracking-[-0.01em]">{title}</AlertDialog.Title>
-          <AlertDialog.Description className="mt-3 text-[15px]">
-            {ready ? deleteText(kind, name, impact.data) : impact.isError ? "Couldn't load what would be deleted." : 'Checking linked records...'}
-          </AlertDialog.Description>
-          <div className="mt-6 flex justify-end gap-2.5">
-            <AlertDialog.Cancel asChild>
-              <button type="button" className="btn btn-quiet">
-                Cancel
-              </button>
-            </AlertDialog.Cancel>
-            <button type="button" className="btn btn-danger" disabled={!ready || deleting} onClick={confirm}>
-              {deleting ? 'Deleting...' : 'Delete'}
-            </button>
-          </div>
+      <AlertDialog.Title className="text-xl font-semibold tracking-[-0.01em]">{title}</AlertDialog.Title>
+      <AlertDialog.Description className="mt-3 text-[15px]">
+        {ready
+          ? deleteText(kind, name, impact.data)
+          : impact.isError
+            ? "Couldn't load what would be deleted."
+            : 'Checking linked records...'}
+      </AlertDialog.Description>
+      <div className="mt-6 flex justify-end gap-2.5">
+        <AlertDialog.Cancel asChild>
+          <button type="button" className="btn btn-quiet">
+            Cancel
+          </button>
+        </AlertDialog.Cancel>
+        <button type="button" className="btn btn-danger" disabled={!ready || deleting} onClick={confirm}>
+          {deleting ? 'Deleting...' : 'Delete'}
+        </button>
+      </div>
     </>
   )
 }

@@ -30,9 +30,7 @@ def _select():
         contacts.c.status,
         contacts.c.organization_id,
         organizations.c.name.label("organization_name"),
-    ).select_from(
-        contacts.outerjoin(organizations, organizations.c.id == contacts.c.organization_id)
-    )
+    ).select_from(contacts.outerjoin(organizations, organizations.c.id == contacts.c.organization_id))
 
 
 def list_contacts(
@@ -87,9 +85,7 @@ def _row(conn: Connection, contact_id: int):
 
 def get(conn: Connection, contact_id: int) -> dict:
     result = dict(_row(conn, contact_id))
-    stamps = conn.execute(
-        select(contacts.c.created_at, contacts.c.updated_at).where(contacts.c.id == contact_id)
-    ).one()
+    stamps = conn.execute(select(contacts.c.created_at, contacts.c.updated_at).where(contacts.c.id == contact_id)).one()
     result["created_at"] = iso_utc(stamps.created_at)
     result["updated_at"] = iso_utc(stamps.updated_at)
     result["deals"] = deal_service.list_for(conn, deals.c.contact_id == contact_id)
@@ -99,9 +95,7 @@ def get(conn: Connection, contact_id: int) -> dict:
 def _check_organization(conn: Connection, organization_id: int | None) -> None:
     if organization_id is None:
         return
-    found = conn.execute(
-        select(organizations.c.id).where(organizations.c.id == organization_id)
-    ).first()
+    found = conn.execute(select(organizations.c.id).where(organizations.c.id == organization_id)).first()
     if found is None:
         raise Invalid({"organization_id": "That organization no longer exists."})
 
@@ -114,8 +108,8 @@ def create(conn: Connection, body: ContactIn) -> dict:
     values = {f: getattr(body, f) for f in FIELDS}
     values["status"] = body.status or "lead"
     new_id = conn.execute(
-        insert(contacts).values(**values, created_at=now, updated_at=now)
-    ).inserted_primary_key[0]
+        insert(contacts).values(**values, created_at=now, updated_at=now).returning(contacts.c.id)
+    ).scalar_one()
     return get(conn, new_id)
 
 
@@ -127,19 +121,13 @@ def update_contact(conn: Connection, contact_id: int, body: ContactIn) -> dict:
         _check_organization(conn, body.organization_id)
     values = {f: getattr(body, f) for f in FIELDS if body.sent(f)}
     if values:
-        conn.execute(
-            update(contacts)
-            .where(contacts.c.id == contact_id)
-            .values(**values, updated_at=clock.now())
-        )
+        conn.execute(update(contacts).where(contacts.c.id == contact_id).values(**values, updated_at=clock.now()))
     return get(conn, contact_id)
 
 
 def delete_impact(conn: Connection, contact_id: int) -> dict:
     row = _row(conn, contact_id)
-    activity_n = conn.execute(
-        select(func.count()).where(activities.c.contact_id == contact_id)
-    ).scalar_one()
+    activity_n = conn.execute(select(func.count()).where(activities.c.contact_id == contact_id)).scalar_one()
     deal_n = conn.execute(select(func.count()).where(deals.c.contact_id == contact_id)).scalar_one()
     return {"name": row["name"], "activities": activity_n, "deals": deal_n}
 
@@ -168,4 +156,3 @@ def options(conn: Connection, q: str | None, organization_id: int | None) -> lis
         }
         for row in conn.execute(stmt).mappings()
     ]
-

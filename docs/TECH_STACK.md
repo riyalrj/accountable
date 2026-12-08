@@ -36,6 +36,8 @@ Backend: FastAPI, Pydantic, SQLAlchemy Core and uvicorn.
 
 Repo root: concurrently, to run the backend and frontend together on any OS.
 
+Checks (`npm run check`): Prettier and ESLint with typescript-eslint, eslint-plugin-react-hooks and eslint-plugin-jsx-a11y for TypeScript and JavaScript; ruff (format and lint) and ty for Python; gitleaks for secrets, installed separately like uv. ESLint stays on version 9 until eslint-plugin-jsx-a11y supports 10, and the root has its own TypeScript 6 for typescript-eslint, which doesn't support TypeScript 7 yet; `frontend/` type-checks with TypeScript 7.
+
 ## Database
 
 - The database file is `data/accountable.db`, which git ignores.
@@ -48,6 +50,7 @@ Commands are npm scripts in a `package.json` at the repo root, with `frontend/` 
 
 - `npm run dev` starts the backend and the frontend together. On the first run it installs the npm packages and the Python environment (`npm install`, `uv sync`) if they're missing, using a small Node script with no dependencies of its own. That first run needs an internet connection; later runs don't.
 - `npm test` runs all the tests and fails if any test fails
+- `npm run check` runs the formatters, linters, type checkers, gitleaks and `npm test`, and fails if any of them fails. `npm run check:quick` skips the end-to-end tests, and `npm run format` fixes the formatting.
 - `npm run seed` resets the database to the sample data
 
 Settings by environment variable, with their defaults:
@@ -62,8 +65,8 @@ Settings by environment variable, with their defaults:
 
 Testing will cover:
 
-1. Unit tests for the frontend, using Vitest
-2. Unit tests for the backend, using pytest
+1. Unit tests for the frontend, using Vitest, with Testing Library and jsdom for the pages, and V8 coverage
+2. Unit tests for the backend, using pytest, with coverage through pytest-cov
 3. End-to-end tests of the whole app in a browser, in `e2e/`, using Playwright Test (`@playwright/test`) with the installed Google Chrome. They start the app themselves, so `npm test` needs nothing else running.
 
 The tests use a database of their own, so running them never changes your data. They set `ACCOUNTABLE_DB` and the two ports to their own values.

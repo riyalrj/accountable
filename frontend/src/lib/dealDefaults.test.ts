@@ -3,8 +3,13 @@ import { dealFormChange, type DealFormValues } from './dealDefaults'
 
 const today = '2026-12-08'
 const start: DealFormValues = {
-  name: 'Northwind renewal', organization_id: 1, contact_id: null,
-  stage: 'new', value: '45000', probability: '10', close_date: '2027-01-07',
+  name: 'Northwind renewal',
+  organization_id: 1,
+  contact_id: null,
+  stage: 'new',
+  value: '45000',
+  probability: '10',
+  close_date: '2027-01-07',
 }
 
 describe('choosing a stage', () => {

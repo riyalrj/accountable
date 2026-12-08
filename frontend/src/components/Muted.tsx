@@ -24,7 +24,12 @@ export function Breakable({ text }: { text: string }) {
 export function WebsiteLink({ website }: { website: string }) {
   const href = /^https?:\/\//i.test(website) ? website : `https://${website}`
   return (
-    <a href={href} target="_blank" rel="noreferrer noopener" className="text-cerulean-strong underline-offset-2 hover:underline">
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer noopener"
+      className="text-cerulean-strong underline-offset-2 hover:underline"
+    >
       <Breakable text={website} />
     </a>
   )

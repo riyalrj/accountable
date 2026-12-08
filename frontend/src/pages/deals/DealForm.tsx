@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
 import { addDays, format } from 'date-fns'
 import { useEffect, useMemo, useState, type ReactElement } from 'react'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import { Field, describe } from '../../components/dialogs/Field'
@@ -80,7 +80,13 @@ export function DealForm({
 }) {
   const [open, setOpen] = useState(false)
   return (
-    <FormDialog title={id === undefined ? 'New deal' : 'Edit deal'} trigger={trigger} open={open} onOpenChange={setOpen} wide>
+    <FormDialog
+      title={id === undefined ? 'New deal' : 'Edit deal'}
+      trigger={trigger}
+      open={open}
+      onOpenChange={setOpen}
+      wide
+    >
       <DealFormBody id={id} stage={stage} organization={organization} onSaved={() => setOpen(false)} />
     </FormDialog>
   )
@@ -109,8 +115,9 @@ function DealFormBody({
   // useForm reads its options on every render, so the resolver follows this.
   const resolver = useMemo(() => zodResolver(dealSchema(organizationRequired)), [organizationRequired])
   const form = useForm<Values>({ resolver })
-  const { register, handleSubmit, reset, setError, control, formState, getValues, setValue, watch } = form
+  const { register, handleSubmit, reset, setError, control, formState, getValues, setValue } = form
   const errors = formState.errors
+  const error = (field: keyof Values) => errors[field]?.message
 
   useEffect(() => {
     if (adding) reset(newDeal(stage, organization ?? null))
@@ -159,20 +166,21 @@ function DealFormBody({
     }
   })
 
-  const organizationId = watch('organization')?.id ?? null
+  const organizationId = useWatch({ control, name: 'organization' })?.id ?? null
   const loading = !adding && !record.data
   return (
     <DialogForm onSubmit={submit} submitting={save.isPending || loading}>
-      <Field id="deal-name" label="Name" required error={errors.name?.message}>
-        <input className="field-input" aria-required="true" autoComplete="off" {...describe('deal-name', errors.name?.message)} {...register('name')} />
+      <Field id="deal-name" label="Name" required error={error('name')}>
+        <input
+          className="field-input"
+          aria-required="true"
+          autoComplete="off"
+          {...describe('deal-name', error('name'))}
+          {...register('name')}
+        />
       </Field>
       <div className="grid grid-cols-2 gap-4">
-        <Field
-          id="deal-org"
-          label="Organization"
-          required={adding || hadOrganization}
-          error={errors.organization?.message}
-        >
+        <Field id="deal-org" label="Organization" required={organizationRequired} error={error('organization')}>
           <Controller
             control={control}
             name="organization"
@@ -188,7 +196,7 @@ function DealFormBody({
             )}
           />
         </Field>
-        <Field id="deal-contact" label="Main contact" error={errors.contact?.message}>
+        <Field id="deal-contact" label="Main contact" error={error('contact')}>
           <Controller
             control={control}
             name="contact"
@@ -205,10 +213,10 @@ function DealFormBody({
         </Field>
       </div>
       <div className="grid grid-cols-2 gap-4">
-        <Field id="deal-stage" label="Stage" error={errors.stage?.message}>
+        <Field id="deal-stage" label="Stage" error={error('stage')}>
           <select
             className="field-input"
-            {...describe('deal-stage', errors.stage?.message)}
+            {...describe('deal-stage', error('stage'))}
             {...stageField}
             onChange={(event) => {
               const next = event.target.value as StageKey
@@ -232,16 +240,35 @@ function DealFormBody({
             ))}
           </select>
         </Field>
-        <Field id="deal-close" label="Close date" required error={errors.close_date?.message}>
-          <input className="field-input" type="date" aria-required="true" {...describe('deal-close', errors.close_date?.message)} {...register('close_date')} />
+        <Field id="deal-close" label="Close date" required error={error('close_date')}>
+          <input
+            className="field-input"
+            type="date"
+            aria-required="true"
+            {...describe('deal-close', error('close_date'))}
+            {...register('close_date')}
+          />
         </Field>
       </div>
       <div className="grid grid-cols-2 gap-4">
-        <Field id="deal-value" label="Value (USD)" error={errors.value?.message}>
-          <input className="field-input num" inputMode="numeric" autoComplete="off" placeholder="0" {...describe('deal-value', errors.value?.message)} {...register('value')} />
+        <Field id="deal-value" label="Value (USD)" error={error('value')}>
+          <input
+            className="field-input num"
+            inputMode="numeric"
+            autoComplete="off"
+            placeholder="0"
+            {...describe('deal-value', error('value'))}
+            {...register('value')}
+          />
         </Field>
-        <Field id="deal-probability" label="Probability of close (%)" error={errors.probability?.message}>
-          <input className="field-input num" inputMode="numeric" autoComplete="off" {...describe('deal-probability', errors.probability?.message)} {...register('probability')} />
+        <Field id="deal-probability" label="Probability of close (%)" error={error('probability')}>
+          <input
+            className="field-input num"
+            inputMode="numeric"
+            autoComplete="off"
+            {...describe('deal-probability', error('probability'))}
+            {...register('probability')}
+          />
         </Field>
       </div>
     </DialogForm>

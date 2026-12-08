@@ -117,8 +117,9 @@ def test_delete_removes_activities_and_status_changes_and_keeps_deals(make, clie
     assert client.get(f"/api/contacts/{person['id']}").status_code == 404
     kept = client.get(f"/api/deals/{deal['id']}").json()
     assert kept["contact_id"] is None and kept["contact_name"] is None
-    from backend import db
     from sqlalchemy import func, select
+
+    from backend import db
 
     with db.transaction(write=False) as conn:
         assert conn.execute(select(func.count()).select_from(db.activities)).scalar_one() == 0

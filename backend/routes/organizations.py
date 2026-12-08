@@ -10,9 +10,7 @@ router = APIRouter(prefix="/api")
 
 
 @router.get("/organizations")
-def list_organizations(
-    q: str | None = None, sort: str = "name", dir: str = "asc", page: int = 1, size: int = 25
-):
+def list_organizations(q: str | None = None, sort: str = "name", dir: str = "asc", page: int = 1, size: int = 25):
     with transaction(write=False) as conn:
         return service.list_organizations(conn, q, sort, dir, page, size)
 

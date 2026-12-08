@@ -15,7 +15,13 @@ export const EditButton = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef
 export const DeleteButton = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<'button'> & { name: string }>(
   function DeleteButton({ name, ...props }, ref) {
     return (
-      <button ref={ref} type="button" className="icon-btn hover:!text-raspberry-strong" aria-label={`Delete ${name}`} {...props}>
+      <button
+        ref={ref}
+        type="button"
+        className="icon-btn hover:!text-raspberry-strong"
+        aria-label={`Delete ${name}`}
+        {...props}
+      >
         <Trash2 size={16} aria-hidden="true" />
       </button>
     )

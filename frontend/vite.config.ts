@@ -44,11 +44,21 @@ export default defineConfig({
     },
   },
   test: {
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.{ts,tsx}'],
     setupFiles: ['src/test-setup.ts'],
-    environment: 'node',
+    // A browser-like page, so components can be rendered and clicked.
+    environment: 'jsdom',
     // A test.only left in by mistake fails the run instead of quietly
     // skipping every other test.
     allowOnly: false,
+    restoreMocks: true,
+    // On with --coverage, which npm test uses. Below 80% fails the run.
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/**/*.test.{ts,tsx}', 'src/test-setup.ts', 'src/test/**'],
+      reporter: [['text', { skipFull: true }], 'text-summary'],
+      thresholds: { lines: 80, statements: 80, functions: 80, branches: 80 },
+    },
   },
 })

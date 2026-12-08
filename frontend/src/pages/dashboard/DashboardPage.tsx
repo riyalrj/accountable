@@ -31,7 +31,9 @@ export function DashboardPage() {
       <>
         <Band title={<PageTitle>Dashboard</PageTitle>} />
         <p className="panel mt-5 text-ink-muted">
-          {query.isError ? "Couldn't load the dashboard. Check that the server is running." : 'Loading the dashboard...'}
+          {query.isError
+            ? "Couldn't load the dashboard. Check that the server is running."
+            : 'Loading the dashboard...'}
         </p>
       </>
     )
@@ -42,7 +44,11 @@ export function DashboardPage() {
       <DashboardBand data={data} />
       <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
         <StagePanel data={data} />
-        <Panel title="How far deals get" titleId="funnel-title" sub="Deals created in the last 12 months, by the furthest stage reached">
+        <Panel
+          title="How far deals get"
+          titleId="funnel-title"
+          sub="Deals created in the last 12 months, by the furthest stage reached"
+        >
           <Funnel steps={data.funnel} />
         </Panel>
         <Panel

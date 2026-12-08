@@ -15,7 +15,12 @@ def test_six_columns_in_stage_order_with_cards_by_position(make, client):
     make.deal(name="Upper", stage="proposal")
     board = client.get("/api/pipeline").json()
     assert [c["stage"] for c in board["columns"]] == [
-        "new", "qualified", "proposal", "negotiation", "won", "lost",
+        "new",
+        "qualified",
+        "proposal",
+        "negotiation",
+        "won",
+        "lost",
     ]
     assert [c["name"] for c in by_stage(board)["proposal"]["cards"]] == ["Upper", "Lower"]
 
@@ -57,8 +62,14 @@ def test_column_and_board_totals(make, client):
 def test_cards_carry_their_details_and_late_flag(make, client):
     org = make.org(name="Northwind Logistics")
     person = make.contact(name="Priya Shah")
-    make.deal(name="Northwind renewal", organization_id=org["id"], contact_id=person["id"],
-              stage="negotiation", value=45_000, close_date="2026-12-01")
+    make.deal(
+        name="Northwind renewal",
+        organization_id=org["id"],
+        contact_id=person["id"],
+        stage="negotiation",
+        value=45_000,
+        close_date="2026-12-01",
+    )
     card = by_stage(client.get("/api/pipeline").json())["negotiation"]["cards"][0]
     assert card["organization_name"] == "Northwind Logistics"
     assert card["contact_name"] == "Priya Shah"

@@ -25,7 +25,12 @@ if (mode === 'api') {
   // A fresh database each run: the API seeds it on startup.
   for (const suffix of ['', '-wal', '-shm']) rmSync(db + suffix, { force: true })
   if (flags.includes('--large')) {
-    const seeded = spawnSync('uv run python -m backend.seed --large', { cwd: ROOT, shell: true, stdio: 'inherit', env: process.env })
+    const seeded = spawnSync('uv run python -m backend.seed --large', {
+      cwd: ROOT,
+      shell: true,
+      stdio: 'inherit',
+      env: process.env,
+    })
     if (seeded.status !== 0) process.exit(seeded.status ?? 1)
   }
   start('uv run python -m backend', ROOT)

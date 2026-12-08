@@ -111,7 +111,7 @@ def test_each_column_sorts_both_ways(varied, client, sort, direction):
     key = (lambda v: v.lower()) if isinstance(present[0], str) else (lambda v: v)
     assert present == sorted(present, key=key, reverse=direction == "desc")
     # Blanks go last in both directions.
-    assert values[len(present):] == [None] * (len(values) - len(present))
+    assert values[len(present) :] == [None] * (len(values) - len(present))
 
 
 def test_list_counts_contacts_open_deals_and_open_value(varied, client):
@@ -125,12 +125,10 @@ def test_list_counts_contacts_open_deals_and_open_value(varied, client):
 
 def test_pages_never_overlap(make, client):
     for i in range(60):
-        make.org(name=f"Same name", industry=["A", "B", None][i % 3])
+        make.org(name="Same name", industry=["A", "B", None][i % 3])
     seen = []
     for page in (1, 2, 3):
-        response = client.get(
-            "/api/organizations", params={"sort": "industry", "page": page, "size": 25}
-        ).json()
+        response = client.get("/api/organizations", params={"sort": "industry", "page": page, "size": 25}).json()
         assert response["total"] == 60
         seen += [item["id"] for item in response["items"]]
     assert len(seen) == 60 == len(set(seen))

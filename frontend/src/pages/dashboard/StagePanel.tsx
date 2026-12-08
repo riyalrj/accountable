@@ -10,7 +10,10 @@ export function StagePanel({ data }: { data: Dashboard }) {
   const total = data.open
   return (
     <Panel title="Open pipeline by stage" titleId="stages-title" sub="Deals in New to Negotiation">
-      <StageBar parts={data.stages.map((s) => ({ key: s.stage, value: s.value, color: stageInfo(s.stage).color }))} height={28} />
+      <StageBar
+        parts={data.stages.map((s) => ({ key: s.stage, value: s.value, color: stageInfo(s.stage).color }))}
+        height={28}
+      />
       <table className="mt-[18px] w-full text-sm" aria-labelledby="stages-title" data-testid="stage-table">
         <thead>
           <tr className="text-right text-xs font-medium text-ink-muted">

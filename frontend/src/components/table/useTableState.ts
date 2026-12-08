@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useCallback, useMemo, useRef } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
 import { useSearchParams } from 'react-router'
 import { tableQuery } from '../../lib/queries'
 import {
@@ -15,8 +15,12 @@ export function useTableState(kind: TableKind) {
   const [params, setParams] = useSearchParams()
   const client = useQueryClient()
   const state = useMemo(() => readTableState(kind, params), [kind, params])
+  // The state as last shown, for change() to build on, so change() itself
+  // stays the same function and the memoized table rows needn't re-render.
   const latest = useRef(state)
-  latest.current = state
+  useLayoutEffect(() => {
+    latest.current = state
+  }, [state])
 
   const change = useCallback(
     (tableChange: TableChange) => {

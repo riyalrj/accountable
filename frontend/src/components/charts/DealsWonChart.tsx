@@ -16,7 +16,13 @@ export function DealsWonChart({ months }: { months: MonthFigure[] }) {
   return (
     <div ref={ref}>
       <div role="img" aria-label={dealsSummary(months)}>
-        <BarChart data={months} responsive style={{ width: '100%', height: 250 }} margin={{ top: 16, right: 16, bottom: 8, left: 0 }} accessibilityLayer={false}>
+        <BarChart
+          data={months}
+          responsive
+          style={{ width: '100%', height: 250 }}
+          margin={{ top: 16, right: 16, bottom: 8, left: 0 }}
+          accessibilityLayer={false}
+        >
           <CartesianGrid vertical={false} stroke={GRID} />
           <XAxis
             dataKey="month"

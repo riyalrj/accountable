@@ -41,7 +41,11 @@ export function SearchBox({
       <label htmlFor="table-search" className="sr-only">
         {label}
       </label>
-      <Search size={16} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-muted" />
+      <Search
+        size={16}
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-muted"
+      />
       <input
         id="table-search"
         type="search"

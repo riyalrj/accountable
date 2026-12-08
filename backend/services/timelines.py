@@ -157,9 +157,7 @@ def contact_timeline(conn: Connection, contact_id: int, offset: int = 0, limit: 
     # Activities on deals where they're the main contact now (decision 10).
     their_deals = select(deals.c.id).where(deals.c.contact_id == contact_id)
     parts = [
-        _activities(
-            (activities.c.contact_id == contact_id) | activities.c.deal_id.in_(their_deals)
-        ),
+        _activities((activities.c.contact_id == contact_id) | activities.c.deal_id.in_(their_deals)),
         _status_changes(status_changes.c.contact_id == contact_id),
     ]
     return _page(conn, parts, offset, limit)
@@ -181,9 +179,5 @@ def recent(conn: Connection, limit: int = 10) -> list[dict]:
         top = part.order_by(at.desc(), row_id.desc()).limit(limit).subquery(f"top{index}")
         newest.append(select(top))
     entries = union_all(*newest).subquery("entries")
-    stmt = (
-        select(entries)
-        .order_by(entries.c.at.desc(), entries.c.kind_rank.desc(), entries.c.id.desc())
-        .limit(limit)
-    )
+    stmt = select(entries).order_by(entries.c.at.desc(), entries.c.kind_rank.desc(), entries.c.id.desc()).limit(limit)
     return [serialize(row) for row in conn.execute(stmt).mappings()]

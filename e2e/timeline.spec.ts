@@ -23,7 +23,12 @@ function shortDate(iso: string): string {
   return new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
-async function logActivity(page: Page, description: string, followUp?: string, type: 'Call' | 'Email' | 'Note' = 'Call') {
+async function logActivity(
+  page: Page,
+  description: string,
+  followUp?: string,
+  type: 'Call' | 'Email' | 'Note' = 'Call',
+) {
   const form = page.getByRole('form', { name: 'Log activity' })
   // The radio is hidden behind its label, so click the label as a person would.
   await form.getByText(type, { exact: true }).click()
@@ -144,7 +149,10 @@ test('an activity can be edited and deleted', async ({ page }) => {
   await expect(dialog).toBeHidden()
   await expect(entries(page).first()).toContainText(`${description} changed`)
 
-  await entries(page).first().getByRole('button', { name: /^Delete activity/ }).click()
+  await entries(page)
+    .first()
+    .getByRole('button', { name: /^Delete activity/ })
+    .click()
   const confirm = page.getByRole('alertdialog', { name: 'Delete this activity?' })
   await expect(confirm.getByRole('button', { name: 'Cancel' })).toBeFocused()
   await confirm.getByRole('button', { name: 'Delete' }).click()

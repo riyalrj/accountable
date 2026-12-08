@@ -18,9 +18,33 @@ export interface Stage {
 
 export const STAGES: Stage[] = [
   { key: 'new', name: 'New', probability: 10, open: true, color: '#06D6A0', fill: '#06D6A0', onFill: '#073B4C' },
-  { key: 'qualified', name: 'Qualified', probability: 25, open: true, color: '#FFC145', fill: '#FFC145', onFill: '#073B4C' },
-  { key: 'proposal', name: 'Proposal', probability: 50, open: true, color: '#F78C6B', fill: '#F78C6B', onFill: '#073B4C' },
-  { key: 'negotiation', name: 'Negotiation', probability: 75, open: true, color: '#118AB2', fill: '#0F7799', onFill: '#FFFFFF' },
+  {
+    key: 'qualified',
+    name: 'Qualified',
+    probability: 25,
+    open: true,
+    color: '#FFC145',
+    fill: '#FFC145',
+    onFill: '#073B4C',
+  },
+  {
+    key: 'proposal',
+    name: 'Proposal',
+    probability: 50,
+    open: true,
+    color: '#F78C6B',
+    fill: '#F78C6B',
+    onFill: '#073B4C',
+  },
+  {
+    key: 'negotiation',
+    name: 'Negotiation',
+    probability: 75,
+    open: true,
+    color: '#118AB2',
+    fill: '#0F7799',
+    onFill: '#FFFFFF',
+  },
   { key: 'won', name: 'Won', probability: 100, open: false, color: '#073B4C', fill: '#073B4C', onFill: '#FFFFFF' },
   { key: 'lost', name: 'Lost', probability: 0, open: false, color: '#CDD8DB', fill: '#CDD8DB', onFill: '#073B4C' },
 ]

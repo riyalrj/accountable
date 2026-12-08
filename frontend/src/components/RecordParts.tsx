@@ -9,23 +9,27 @@ export function useRecordId(): number | null {
   return Number.isInteger(value) && value > 0 ? value : null
 }
 
-export const BandEdit = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<'button'>>(function BandEdit(props, ref) {
-  return (
-    <button ref={ref} type="button" className="btn btn-on-dark" {...props}>
-      <Pencil size={16} aria-hidden="true" />
-      Edit
-    </button>
-  )
-})
+export const BandEdit = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<'button'>>(
+  function BandEdit(props, ref) {
+    return (
+      <button ref={ref} type="button" className="btn btn-on-dark" {...props}>
+        <Pencil size={16} aria-hidden="true" />
+        Edit
+      </button>
+    )
+  },
+)
 
-export const BandDelete = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<'button'>>(function BandDelete(props, ref) {
-  return (
-    <button ref={ref} type="button" className="btn btn-danger" {...props}>
-      <Trash2 size={16} aria-hidden="true" />
-      Delete
-    </button>
-  )
-})
+export const BandDelete = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<'button'>>(
+  function BandDelete(props, ref) {
+    return (
+      <button ref={ref} type="button" className="btn btn-danger" {...props}>
+        <Trash2 size={16} aria-hidden="true" />
+        Delete
+      </button>
+    )
+  },
+)
 
 /** Details as a list of label and value pairs. */
 export function Details({ items }: { items: Array<[string, ReactNode]> }) {

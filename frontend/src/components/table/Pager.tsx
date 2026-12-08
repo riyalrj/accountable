@@ -36,10 +36,22 @@ export function Pager({
         {rangeText(page, size, total)}
       </span>
       <div className="flex gap-1">
-        <button type="button" className="icon-btn" aria-label="Previous page" disabled={page <= 1} onClick={() => onPage(page - 1)}>
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label="Previous page"
+          disabled={page <= 1}
+          onClick={() => onPage(page - 1)}
+        >
           <ChevronLeft size={18} aria-hidden="true" />
         </button>
-        <button type="button" className="icon-btn" aria-label="Next page" disabled={page >= last} onClick={() => onPage(page + 1)}>
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label="Next page"
+          disabled={page >= last}
+          onClick={() => onPage(page + 1)}
+        >
           <ChevronRight size={18} aria-hidden="true" />
         </button>
       </div>

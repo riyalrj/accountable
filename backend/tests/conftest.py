@@ -12,12 +12,12 @@ from pathlib import Path
 # Before the app is imported, point the settings away from data/accountable.db.
 os.environ["ACCOUNTABLE_DB"] = str(Path(tempfile.gettempdir()) / "accountable-pytest-guard.db")
 
-import pytest  # noqa: E402
-from fastapi.testclient import TestClient  # noqa: E402
-from sqlalchemy import update  # noqa: E402
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import update
 
-from backend import clock, db, settings  # noqa: E402
-from backend.main import app  # noqa: E402
+from backend import clock, db, settings
+from backend.main import app
 
 TODAY = date(2026, 12, 8)
 NOW = clock.local_to_utc(datetime(2026, 12, 8, 10, 0))

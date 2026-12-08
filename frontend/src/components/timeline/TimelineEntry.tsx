@@ -20,30 +20,59 @@ function DealName({ deal }: { deal: Entry['deal'] }) {
   )
 }
 
-/** One timeline entry: icon, title line, description, date and time.
- * Activities have Edit and Delete; automatic entries have neither (spec 3.7). */
-export function TimelineEntry({ entry, onContactPage }: { entry: Entry; onContactPage: boolean }) {
-  const markDone = useMarkDone()
-  const label = entry.description ? entry.description.slice(0, 60) : 'activity'
-
-  let title
+function EntryTitle({ entry }: { entry: Entry }) {
   if (entry.kind === 'stage_change') {
-    title = (
+    return (
       <>
         Moved from {stageName(entry.from ?? '')} to {stageName(entry.to ?? '')}
       </>
     )
-  } else if (entry.kind === 'status_change') {
-    title = (
+  }
+  if (entry.kind === 'status_change') {
+    return (
       <>
         Became a customer when <DealName deal={entry.deal} /> was won
       </>
     )
-  } else {
-    title = <span className="font-semibold">{TYPE_NAMES[entry.type ?? 'note']}</span>
   }
+  return <span className="font-semibold">{TYPE_NAMES[entry.type ?? 'note']}</span>
+}
 
-  const followUp = entry.kind === 'activity' && entry.follow_up_date ? followUpText(entry.follow_up_date, Boolean(entry.done), todayIso()) : null
+/** The follow-up date, overdue or done, with Mark done until it's done. */
+function FollowUp({ entry, label }: { entry: Entry; label: string }) {
+  const markDone = useMarkDone()
+  if (entry.kind !== 'activity' || !entry.follow_up_date) return null
+  const followUp = followUpText(entry.follow_up_date, Boolean(entry.done), todayIso())
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-3">
+      <span
+        className={`inline-flex items-center gap-1.5 text-[13px] font-semibold ${
+          entry.done ? 'text-sea-green-text' : followUp.overdue ? 'text-raspberry-strong' : 'text-ink-muted'
+        }`}
+      >
+        {entry.done && <Check size={14} aria-hidden="true" />}
+        {followUp.text}
+      </span>
+      {!entry.done && (
+        <button
+          type="button"
+          className="btn btn-quiet btn-sm"
+          disabled={markDone.isPending}
+          onClick={() => markDone.mutate(entry.id)}
+          aria-label={`Mark done: ${label}`}
+        >
+          <Check size={14} aria-hidden="true" />
+          Mark done
+        </button>
+      )}
+    </div>
+  )
+}
+
+/** One timeline entry: icon, title line, description, date and time.
+ * Activities have Edit and Delete; automatic entries have neither (spec 3.7). */
+export function TimelineEntry({ entry, onContactPage }: { entry: Entry; onContactPage: boolean }) {
+  const label = entry.description ? entry.description.slice(0, 60) : 'activity'
 
   return (
     <li className="grid grid-cols-[34px_minmax(0,1fr)] gap-3 py-3">
@@ -51,7 +80,9 @@ export function TimelineEntry({ entry, onContactPage }: { entry: Entry; onContac
       <div className="min-w-0">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="text-sm leading-snug">{title}</p>
+            <p className="text-sm leading-snug">
+              <EntryTitle entry={entry} />
+            </p>
             {entry.kind === 'activity' && onContactPage && entry.deal && (
               <p className="text-[13px] text-ink-muted">
                 On deal: <DealName deal={entry.deal} />
@@ -61,36 +92,18 @@ export function TimelineEntry({ entry, onContactPage }: { entry: Entry; onContac
           {entry.kind === 'activity' && (
             <div className="-mt-1 flex flex-none">
               <ActivityDialog entry={entry} trigger={<EditButton name={`activity: ${label}`} />} />
-              <ConfirmDelete kind="activity" id={entry.id} name={label} trigger={<DeleteButton name={`activity: ${label}`} />} />
+              <ConfirmDelete
+                kind="activity"
+                id={entry.id}
+                name={label}
+                trigger={<DeleteButton name={`activity: ${label}`} />}
+              />
             </div>
           )}
         </div>
         {entry.description && <p className="mt-0.5 text-sm whitespace-pre-line">{entry.description}</p>}
         <p className="mt-1 text-xs text-ink-muted">{formatDateTime(entry.at)}</p>
-        {followUp && (
-          <div className="mt-2 flex flex-wrap items-center gap-3">
-            <span
-              className={`inline-flex items-center gap-1.5 text-[13px] font-semibold ${
-                entry.done ? 'text-sea-green-text' : followUp.overdue ? 'text-raspberry-strong' : 'text-ink-muted'
-              }`}
-            >
-              {entry.done && <Check size={14} aria-hidden="true" />}
-              {followUp.text}
-            </span>
-            {!entry.done && (
-              <button
-                type="button"
-                className="btn btn-quiet btn-sm"
-                disabled={markDone.isPending}
-                onClick={() => markDone.mutate(entry.id)}
-                aria-label={`Mark done: ${label}`}
-              >
-                <Check size={14} aria-hidden="true" />
-                Mark done
-              </button>
-            )}
-          </div>
-        )}
+        <FollowUp entry={entry} label={label} />
       </div>
     </li>
   )

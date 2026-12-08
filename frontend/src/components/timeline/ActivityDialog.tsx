@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect, useState, type ReactElement } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import { Field, describe } from '../dialogs/Field'
@@ -29,7 +29,7 @@ export function ActivityDialog({ entry, trigger }: { entry: TimelineEntry; trigg
 /** The form's fields and saving, mounted only while the dialog is open. */
 function ActivityFormBody({ entry, onSaved }: { entry: TimelineEntry; onSaved: () => void }) {
   const form = useForm<Values>({ resolver: zodResolver(schema) })
-  const { register, handleSubmit, reset, setError, formState, watch } = form
+  const { register, handleSubmit, reset, setError, formState, control } = form
   const errors = formState.errors
 
   useEffect(() => {
@@ -61,11 +61,15 @@ function ActivityFormBody({ entry, onSaved }: { entry: TimelineEntry; onSaved: (
       toast.success('Activity saved.')
       onSaved()
     } catch (error) {
-      showSaveError(error, (field, message) => setError(field as keyof Values, { type: 'server', message }), ACTIVITY_FIELDS)
+      showSaveError(
+        error,
+        (field, message) => setError(field as keyof Values, { type: 'server', message }),
+        ACTIVITY_FIELDS,
+      )
     }
   })
 
-  const hasFollowUp = Boolean(watch('follow_up_date'))
+  const hasFollowUp = Boolean(useWatch({ control, name: 'follow_up_date' }))
   return (
     <DialogForm onSubmit={submit} submitting={save.isPending}>
       <Field id="activity-type" label="Type" error={errors.type?.message}>
@@ -78,14 +82,30 @@ function ActivityFormBody({ entry, onSaved }: { entry: TimelineEntry; onSaved: (
         </select>
       </Field>
       <Field id="activity-description" label="Description" required error={errors.description?.message}>
-        <textarea className="field-input" rows={3} aria-required="true" {...describe('activity-description', errors.description?.message)} {...register('description')} />
+        <textarea
+          className="field-input"
+          rows={3}
+          aria-required="true"
+          {...describe('activity-description', errors.description?.message)}
+          {...register('description')}
+        />
       </Field>
       <div className="grid grid-cols-2 gap-4">
         <Field id="activity-when" label="When" error={errors.occurred_at?.message}>
-          <input type="datetime-local" className="field-input" {...describe('activity-when', errors.occurred_at?.message)} {...register('occurred_at')} />
+          <input
+            type="datetime-local"
+            className="field-input"
+            {...describe('activity-when', errors.occurred_at?.message)}
+            {...register('occurred_at')}
+          />
         </Field>
         <Field id="activity-follow-up" label="Follow-up date" error={errors.follow_up_date?.message}>
-          <input type="date" className="field-input" {...describe('activity-follow-up', errors.follow_up_date?.message)} {...register('follow_up_date')} />
+          <input
+            type="date"
+            className="field-input"
+            {...describe('activity-follow-up', errors.follow_up_date?.message)}
+            {...register('follow_up_date')}
+          />
         </Field>
       </div>
       <label className="flex items-center gap-2.5 text-sm font-semibold">

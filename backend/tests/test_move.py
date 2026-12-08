@@ -60,8 +60,9 @@ def test_the_order_is_kept_after_a_refresh(make, client):
 
 def test_a_move_to_another_column_applies_the_stage_rules(make, client):
     person = make.contact(status="qualified")
-    mover = make.deal(name="Mover", stage="negotiation", probability=90, close_date="2027-01-31",
-                      contact_id=person["id"])
+    mover = make.deal(
+        name="Mover", stage="negotiation", probability=90, close_date="2027-01-31", contact_id=person["id"]
+    )
     target = make_column(make, "won", ["W1", "W2"])
     board = move(client, mover["id"], "won", target["W2"]["id"]).json()
     assert column(board, "won") == ["W1", "Mover", "W2"]

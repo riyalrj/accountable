@@ -108,9 +108,7 @@ def test_won_and_lost_set_today_unless_a_date_is_sent(make, client, stage):
     edited = client.patch(f"/api/deals/{first['id']}", json={"stage": stage}).json()
     assert edited["close_date"] == "2026-12-08"
     second = make.deal(close_date="2027-02-01")
-    dated = client.patch(
-        f"/api/deals/{second['id']}", json={"stage": stage, "close_date": "2026-12-01"}
-    ).json()
+    dated = client.patch(f"/api/deals/{second['id']}", json={"stage": stage, "close_date": "2026-12-01"}).json()
     assert dated["close_date"] == "2026-12-01"
 
 
@@ -176,9 +174,7 @@ def test_a_deal_that_already_has_no_organization_still_saves(make, client):
     org = make.org()
     deal = make.deal(organization_id=org["id"])
     client.delete(f"/api/organizations/{org['id']}")
-    response = client.patch(
-        f"/api/deals/{deal['id']}", json={"name": "Still saves", "organization_id": None}
-    )
+    response = client.patch(f"/api/deals/{deal['id']}", json={"name": "Still saves", "organization_id": None})
     assert response.status_code == 200
     assert response.json()["organization_id"] is None
 
@@ -276,9 +272,7 @@ def test_search_covers_organization_and_contact_names(listed, client):
 )
 def test_limits(make, client, field, value, message):
     org = make.org()
-    response = client.post(
-        "/api/deals", json={"name": "Deal", "organization_id": org["id"], field: value}
-    )
+    response = client.post("/api/deals", json={"name": "Deal", "organization_id": org["id"], field: value})
     assert response.status_code == 422
     assert response.json()["errors"][field] == message
 

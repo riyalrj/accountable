@@ -46,7 +46,11 @@ export function LogActivityForm({ target }: { target: { contact_id: number } | {
       toast.success('Activity logged.')
       reset(fresh())
     } catch (error) {
-      showSaveError(error, (field, message) => setError(field as keyof ActivityValues, { type: 'server', message }), ACTIVITY_FIELDS)
+      showSaveError(
+        error,
+        (field, message) => setError(field as keyof ActivityValues, { type: 'server', message }),
+        ACTIVITY_FIELDS,
+      )
     }
   })
 
@@ -65,15 +69,31 @@ export function LogActivityForm({ target }: { target: { contact_id: number } | {
       </fieldset>
       <div className="mt-3">
         <Field id="log-description" label="Description" required error={errors.description?.message}>
-          <textarea className="field-input min-h-[72px]" rows={2} aria-required="true" {...describe('log-description', errors.description?.message)} {...register('description')} />
+          <textarea
+            className="field-input min-h-[72px]"
+            rows={2}
+            aria-required="true"
+            {...describe('log-description', errors.description?.message)}
+            {...register('description')}
+          />
         </Field>
       </div>
       <div className="mt-3 grid grid-cols-2 gap-3">
         <Field id="log-when" label="When" error={errors.occurred_at?.message}>
-          <input type="datetime-local" className="field-input" {...describe('log-when', errors.occurred_at?.message)} {...register('occurred_at')} />
+          <input
+            type="datetime-local"
+            className="field-input"
+            {...describe('log-when', errors.occurred_at?.message)}
+            {...register('occurred_at')}
+          />
         </Field>
         <Field id="log-follow-up" label="Follow-up date" error={errors.follow_up_date?.message}>
-          <input type="date" className="field-input" {...describe('log-follow-up', errors.follow_up_date?.message)} {...register('follow_up_date')} />
+          <input
+            type="date"
+            className="field-input"
+            {...describe('log-follow-up', errors.follow_up_date?.message)}
+            {...register('follow_up_date')}
+          />
         </Field>
       </div>
       <div className="mt-4 flex justify-end">

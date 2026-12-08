@@ -11,7 +11,9 @@ async function expectFocusOutline(page: Page) {
     const el = document.activeElement as HTMLElement | null
     if (!el || el === document.body) return 'nothing focused'
     const style = getComputedStyle(el)
-    return style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2 ? 'visible' : `outline ${style.outlineStyle} ${style.outlineWidth}`
+    return style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2
+      ? 'visible'
+      : `outline ${style.outlineStyle} ${style.outlineWidth}`
   })
   expect(outline).toBe('visible')
 }
@@ -104,7 +106,7 @@ test.describe('pipeline by keyboard', () => {
   test('Escape puts a lifted card back', async ({ page }) => {
     const deal = await makeDeal(page.request, { name: unique('Cancel'), stage: 'qualified' })
     await page.goto('/pipeline')
-    await keyboardFocus(page, page.getByRole("group", { name: `${deal.name}, $10,000` }))
+    await keyboardFocus(page, page.getByRole('group', { name: `${deal.name}, $10,000` }))
     await page.keyboard.press('Space')
     await page.keyboard.press('ArrowRight')
     await page.keyboard.press('Escape')

@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { api } from '../../lib/api'
 import { applyMove } from '../../lib/pipelineMoves'
@@ -23,22 +23,28 @@ export function useBoard() {
   const query = usePipeline()
   const [board, setBoard] = useState<Board | undefined>(query.data)
   const [seen, setSeen] = useState(query.data)
+  // The board as last drawn, and the newest one while moves wait to be drawn,
+  // so quick moves build on each other.
   const latest = useRef(board)
+  useLayoutEffect(() => {
+    latest.current = board
+  }, [board])
+  // How many moves are waiting for the server's reply: a ref for the
+  // callbacks, which need the count at once, and state for drawing.
   const pending = useRef(0)
+  const [moving, setMoving] = useState(0)
   const failed = useRef(false)
 
   // Take a new board from the server, unless a move is still waiting for its
   // reply: that reply brings a newer board (plan, phase 6).
   if (query.data !== seen) {
     setSeen(query.data)
-    if (pending.current === 0) {
-      latest.current = query.data
-      setBoard(query.data)
-    }
+    if (moving === 0) setBoard(query.data)
   }
 
   function settle() {
     pending.current -= 1
+    setMoving(pending.current)
     if (pending.current > 0) return
     // The dashboard and tables show the moved deal too. After a failure the
     // board itself is fetched again, as other moves may have been undone.
@@ -77,6 +83,7 @@ export function useBoard() {
       latest.current = after
       setBoard(after)
       pending.current += 1
+      setMoving(pending.current)
       void client.cancelQueries({ queryKey: keys.pipeline })
       mutate({ dealId, stage, beforeId, before })
       return after
