@@ -84,6 +84,7 @@ The tests never touch `data/accountable.db`. Playwright runs its own servers on 
 
 ## History
 
+- Harness: `AGENTS.md` points to `docs/STANDARDS.md`, and `docs/REVIEW.md` has a pass that checks each change against it.
 - Harness: docs reorganized for future changes. `intent.md` and `plan.md` moved to `docs/changes/mvp/` (the History entries below give their old paths). `docs/spec.md` rewritten to describe the whole product as it stands, with the problem statement from the intent and the changes from the plan listed above; the requirement IDs, decision numbers and section numbers that the code cites are unchanged. `AGENTS.md` says to read the spec first and only the current branch's folder in `docs/changes/`. `docs/REVIEW.md` flags code the spec doesn't describe.
 - Test: the dashboard and pipeline measured against mockup C with Playwright, and the spacing fixed to match.
 - Test: `npm test` checked to run every test and fail if any fails; a stray `test.only` now fails it; the command is in `AGENTS.md`.
