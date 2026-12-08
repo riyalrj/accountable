@@ -1,0 +1,48 @@
+import { Building2, Check, CircleDollarSign, LayoutDashboard, SquareKanban, Users } from 'lucide-react'
+import { NavLink } from 'react-router'
+
+const SECTIONS = [
+  { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/organizations', label: 'Organizations', icon: Building2, end: false },
+  { to: '/contacts', label: 'Contacts', icon: Users, end: false },
+  { to: '/deals', label: 'Deals', icon: CircleDollarSign, end: false },
+  { to: '/pipeline', label: 'Pipeline', icon: SquareKanban, end: false },
+]
+
+/** The fixed white rail: the wordmark and the five sections (spec 3.7). */
+export function Rail() {
+  return (
+    <nav aria-label="Sections" className="bg-panel">
+      <div className="sticky top-0 px-2.5 py-5">
+        <div className="mb-5 grid justify-items-center gap-1.5 text-xs font-bold">
+          <span className="grid size-10 place-items-center rounded-card bg-ink text-sea-green" aria-hidden="true">
+            <Check size={22} strokeWidth={3} />
+          </span>
+          Accountable
+        </div>
+        <ul className="grid gap-1.5">
+          {SECTIONS.map(({ to, label, icon: Icon, end }) => (
+            <li key={to}>
+              <NavLink
+                to={to}
+                end={end}
+                className={({ isActive }) =>
+                  `group grid justify-items-center gap-1.5 rounded-card px-0.5 pt-2.5 pb-2 text-xs no-underline ${
+                    isActive ? 'bg-ink font-semibold text-white' : 'font-medium hover:bg-page'
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <Icon size={21} strokeWidth={1.8} aria-hidden="true" className={isActive ? 'text-sea-green' : ''} />
+                    {label}
+                  </>
+                )}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </nav>
+  )
+}

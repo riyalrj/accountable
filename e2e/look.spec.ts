@@ -1,0 +1,110 @@
+import AxeBuilder from '@axe-core/playwright'
+import type { Locator, Page } from '@playwright/test'
+import { join } from 'node:path'
+import { expect, test } from './fixtures'
+import { ROOT, getJson, makeDeal, makeOrganization, unique } from './helpers'
+
+// SC7, R-A11Y-2, R-A11Y-3: axe finds no contrast or labeling problems on any
+// page or dialog, and every screen is saved at two sizes for checking by eye.
+
+const SCREENS = join(ROOT, 'test-results', 'screens')
+const SIZES = [
+  { width: 1440, height: 900 },
+  { width: 1024, height: 768 },
+]
+
+interface Screen {
+  name: string
+  /** The address, given a sample record of the page's kind. */
+  path: (id: number) => string
+  kind?: 'organizations' | 'contacts' | 'deals'
+  ready: (page: Page) => Locator
+}
+
+const SCREEN_LIST: Screen[] = [
+  { name: 'dashboard', path: () => '/', ready: (p) => p.getByTestId('recent') },
+  { name: 'organizations', path: () => '/organizations', ready: (p) => p.locator('tbody tr').first() },
+  { name: 'contacts', path: () => '/contacts', ready: (p) => p.locator('tbody tr').first() },
+  { name: 'deals', path: () => '/deals', ready: (p) => p.locator('tbody tr').first() },
+  { name: 'pipeline', path: () => '/pipeline', ready: (p) => p.locator('li[data-deal-id]').first() },
+  {
+    name: 'organization',
+    kind: 'organizations',
+    path: (id) => `/organizations/${id}`,
+    ready: (p) => p.getByRole('heading', { name: /^Contacts \(\d+\)$/ }),
+  },
+  { name: 'contact', kind: 'contacts', path: (id) => `/contacts/${id}`, ready: (p) => p.getByRole('form', { name: 'Log activity' }) },
+  { name: 'deal', kind: 'deals', path: (id) => `/deals/${id}`, ready: (p) => p.getByRole('form', { name: 'Log activity' }) },
+]
+
+async function firstId(page: Page, kind: string): Promise<number> {
+  const list = await getJson<{ items: Array<{ id: number }> }>(page.request, `/${kind}?size=25`)
+  return list.items[0].id
+}
+
+/** axe's WCAG 2.2 A and AA rules, which include contrast, names and labels. */
+async function expectNoAxeProblems(page: Page, where: string) {
+  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
+  const problems = results.violations.map(
+    (v) => `${where}: ${v.id} (${v.impact}) ${v.help}\n  ${v.nodes.map((n) => n.target.join(' ')).join('\n  ')}`,
+  )
+  expect(problems, `axe problems on ${where}`).toEqual([])
+}
+
+for (const screen of SCREEN_LIST) {
+  test(`the ${screen.name} page passes axe and is saved at both sizes`, async ({ page }) => {
+    const path = screen.path(screen.kind ? await firstId(page, screen.kind) : 0)
+    if (screen.name === 'pipeline') {
+      // A long organization name, which a card cuts short.
+      const org = await makeOrganization(page.request, { name: unique('Walkthrough Harbor Supply and Logistics') })
+      await makeDeal(page.request, { organization_id: org.id, name: unique('Long name') })
+    }
+    for (const size of SIZES) {
+      await page.setViewportSize(size)
+      await page.goto(path)
+      await expect(screen.ready(page)).toBeVisible()
+      await page.evaluate(() => document.fonts.ready)
+      await page.screenshot({ path: join(SCREENS, `${screen.name}-${size.width}.png`), fullPage: true })
+      if (size.width === 1440) await expectNoAxeProblems(page, path)
+      // Tables fit their panel down to 1024 px, with no sideways scrolling.
+      const overflowing = await page.evaluate(() =>
+        [...document.querySelectorAll('.overflow-x-auto:has(> table)')].filter((el) => el.scrollWidth > el.clientWidth).length,
+      )
+      expect(overflowing, `tables wider than their panel at ${size.width} px`).toBe(0)
+      // The page itself never scrolls sideways (the pipeline board scrolls on
+      // its own), and nor do the cards in a pipeline column. Headless Chrome
+      // hides scrollbars, so this is measured.
+      const sideways = await page.evaluate(() => ({
+        page: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        columns: [...document.querySelectorAll('section[data-stage] ul')].filter(
+          (list) => list.parentElement!.scrollWidth > list.parentElement!.clientWidth,
+        ).length,
+      }))
+      expect(sideways, `sideways scrolling at ${size.width} px`).toEqual({ page: 0, columns: 0 })
+    }
+  })
+}
+
+test('the dialogs and the not-found page pass axe', async ({ page, allow }) => {
+  const org = await firstId(page, 'organizations')
+
+  await page.goto('/pipeline')
+  await page.getByRole('button', { name: 'New deal' }).click()
+  await expect(page.getByRole('dialog', { name: 'New deal' })).toBeVisible()
+  await page.screenshot({ path: join(SCREENS, 'new-deal-dialog-1440.png') })
+  await expectNoAxeProblems(page, 'the New deal dialog')
+  await page.keyboard.press('Escape')
+
+  await page.goto(`/organizations/${org}`)
+  await page.getByRole('button', { name: 'Delete', exact: true }).click()
+  const confirm = page.getByRole('alertdialog')
+  await expect(confirm.getByText(/This can't be undone\.$/)).toBeVisible()
+  await page.screenshot({ path: join(SCREENS, 'delete-dialog-1440.png') })
+  await expectNoAxeProblems(page, 'the delete dialog')
+  await confirm.getByRole('button', { name: 'Cancel' }).click()
+
+  allow('/api/deals/999999')
+  await page.goto('/deals/999999')
+  await expect(page.getByText("This deal doesn't exist. It may have been deleted.")).toBeVisible()
+  await expectNoAxeProblems(page, 'the not-found page')
+})

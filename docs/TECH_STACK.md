@@ -21,6 +21,7 @@ Frontend:
 | Server data | TanStack Query | Caching, keeps the previous page while loading, optimistic updates for the pipeline |
 | Tables | TanStack Table, with sorting and paging done by the server | Headless, so it takes the brand styling |
 | Drag and drop | dnd-kit (`@dnd-kit/core` and `@dnd-kit/sortable`) | Sorting across columns, keyboard dragging and screen reader announcements. The newer `@dnd-kit/react` is still before 1.0 |
+| Long pipeline columns | TanStack Virtual (`@tanstack/react-virtual`) | Each column draws only the cards in view, so a board of about 1,000 cards keeps up with drags and key presses. Measures each card's real height |
 | Charts | Recharts | Line and bar charts, and bar layouts for the funnel |
 | Dialogs, menus, selects, tooltips | Radix UI | Accessible, handles focus |
 | Search-as-you-type pickers | cmdk in a Radix popover | Picking from thousands of organizations or contacts |
