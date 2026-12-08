@@ -2,7 +2,7 @@
 
 This plan builds the MVP described in `docs/intent.md` and `docs/spec.md`, using the stack in `docs/TECH_STACK.md` and the look of mockup C (`docs/mockups/c-midnight-band.html`).
 
-- **References.** Requirement IDs (R-...) and decisions point back to the spec. SC1 to SC9 are the intent's success criteria.
+- **References.** Requirement IDs (R-...) and decisions point back to the spec. SC1 to SC9 are the intent's success criteria..
 - **Plan decisions.** Where the spec leaves a choice open, this plan makes it and marks it **Plan decision**.
 - **Gaps in the spec.** If building shows the spec is wrong or missing something, fix the spec in the same change and note it in `docs/STATUS.md`. Don't quietly build something different.
 
