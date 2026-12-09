@@ -65,6 +65,25 @@ async function elapsed(page: Page, what: string): Promise<number> {
   return ms
 }
 
+function median(values: number[]): number {
+  const sorted = [...values].sort((a, b) => a - b)
+  return sorted[Math.floor(sorted.length / 2)]
+}
+
+/** One try can be thrown off by garbage collection or a busy computer, so
+ * each timed step runs five times and the median is checked, as the API speed
+ * tests do. A real slowdown is slow on every try, so it still fails. */
+async function medianOfFive(what: string, step: (attempt: number) => Promise<number>): Promise<number> {
+  const times: number[] = []
+  for (let attempt = 1; attempt <= 5; attempt++) times.push(await step(attempt))
+  const typical = median(times)
+  test
+    .info()
+    .annotations.push({ type: 'timing', description: `${what}: median of ${times.join(', ')} = ${typical} ms` })
+  console.log(`${what}: median ${typical} ms`)
+  return typical
+}
+
 interface Listing {
   items: Array<{ name: string }>
   total: number
@@ -83,22 +102,31 @@ for (const table of TABLES) {
     const last = await getJson<Listing>(page.request, `/${table.kind}?size=25&sort=name&dir=desc`)
     const q = last.items[0].name
     const found = await getJson<Listing>(page.request, `/${table.kind}?size=25&q=${encodeURIComponent(q)}`)
+    const sorted = await getJson<Listing>(page.request, `/${table.kind}?size=25&sort=${table.sortBy}&dir=asc`)
 
-    await page.goto(`/${table.kind}`)
-    await expect(page.locator('tbody tr').first()).toBeVisible()
-    await arm(page, 'tbody tr:first-child', { includes: found.items[0].name })
-    await page.getByRole('searchbox', { name: `Search ${table.plural}` }).pressSequentially(q, { delay: 40 })
-    await expect(page.getByTestId('range')).toHaveText(new RegExp(`of ${found.total.toLocaleString('en-US')}$`))
-    expect(await elapsed(page, `${table.plural}: search results after the last key`)).toBeLessThan(LIMIT_MS)
+    // Each try starts from a freshly loaded page.
+    const search = `${table.plural}: search results after the last key`
+    const searching = await medianOfFive(search, async (attempt) => {
+      await page.goto(`/${table.kind}`)
+      await expect(page.locator('tbody tr').first()).toBeVisible()
+      await arm(page, 'tbody tr:first-child', { includes: found.items[0].name })
+      await page.getByRole('searchbox', { name: `Search ${table.plural}` }).pressSequentially(q, { delay: 40 })
+      await expect(page.getByTestId('range')).toHaveText(new RegExp(`of ${found.total.toLocaleString('en-US')}$`))
+      return elapsed(page, `${search} (try ${attempt})`)
+    })
+    expect(searching).toBeLessThan(LIMIT_MS)
 
     // Sorting the whole table by another column.
-    await page.goto(`/${table.kind}`)
-    await expect(page.locator('tbody tr').first()).toBeVisible()
-    const sorted = await getJson<Listing>(page.request, `/${table.kind}?size=25&sort=${table.sortBy}&dir=asc`)
-    await arm(page, 'tbody tr:first-child', { includes: sorted.items[0].name })
-    await page.getByRole('button', { name: table.sortLabel, exact: true }).click()
-    await expect(page.getByRole('columnheader', { name: table.sortLabel })).toHaveAttribute('aria-sort', 'ascending')
-    expect(await elapsed(page, `${table.plural}: sorted by ${table.sortLabel}`)).toBeLessThan(LIMIT_MS)
+    const sort = `${table.plural}: sorted by ${table.sortLabel}`
+    const sorting = await medianOfFive(sort, async (attempt) => {
+      await page.goto(`/${table.kind}`)
+      await expect(page.locator('tbody tr').first()).toBeVisible()
+      await arm(page, 'tbody tr:first-child', { includes: sorted.items[0].name })
+      await page.getByRole('button', { name: table.sortLabel, exact: true }).click()
+      await expect(page.getByRole('columnheader', { name: table.sortLabel })).toHaveAttribute('aria-sort', 'ascending')
+      return elapsed(page, `${sort} (try ${attempt})`)
+    })
+    expect(sorting).toBeLessThan(LIMIT_MS)
   })
 }
 
@@ -106,11 +134,6 @@ for (const table of TABLES) {
 async function boardCount(page: Page): Promise<number> {
   const counts = await page.locator('section[data-stage] h2 .num').allTextContents()
   return counts.reduce((sum, text) => sum + Number(text.replace(/\D/g, '')), 0)
-}
-
-function median(values: number[]): number {
-  const sorted = [...values].sort((a, b) => a - b)
-  return sorted[Math.floor(sorted.length / 2)]
 }
 
 test(`the board holds about 1,000 cards and a keyboard move updates the totals within ${LIMIT_MS} ms`, async ({
@@ -123,11 +146,8 @@ test(`the board holds about 1,000 cards and a keyboard move updates the totals w
   // the column headings; the next test checks every card can be reached.
   expect(await boardCount(page)).toBeGreaterThanOrEqual(1000)
 
-  // One move can be thrown off by garbage collection, so this takes the
-  // median of five, as the API speed tests do.
   const live = page.locator('[id^="DndLiveRegion"]')
-  const times: number[] = []
-  for (let i = 0; i < 5; i++) {
+  const typical = await medianOfFive('pipeline', async (attempt) => {
     const first = page.locator('section[data-stage="new"] li[data-deal-id]').first()
     const id = await first.getAttribute('data-deal-id')
     const card = first.getByRole('group')
@@ -147,13 +167,8 @@ test(`the board holds about 1,000 cards and a keyboard move updates the totals w
     expect((await saved).ok()).toBe(true)
     await expect(page.locator(`section[data-stage="qualified"] li[data-deal-id="${id}"]`)).toBeVisible()
     await expect(page.getByTestId('total-expected')).not.toHaveText(before)
-    times.push(await elapsed(page, `pipeline: totals after keyboard move ${i + 1}`))
-  }
-  const typical = median(times)
-  test
-    .info()
-    .annotations.push({ type: 'timing', description: `pipeline: median of ${times.join(', ')} = ${typical} ms` })
-  console.log(`pipeline: median ${typical} ms`)
+    return elapsed(page, `pipeline: totals after keyboard move ${attempt}`)
+  })
   expect(typical).toBeLessThan(LIMIT_MS)
 })
 

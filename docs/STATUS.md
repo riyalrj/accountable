@@ -35,7 +35,10 @@ The tests never touch `data/accountable.db`. Playwright runs its own servers on 
 - **Picker fixes:** after typing in the organization or contact picker, the first match is highlighted, so Enter picks it. Before, Enter could pick nothing (cmdk kept pointing at an option that the server's results had replaced). And Enter pressed before the results for the typed text arrive now waits for them, then picks the first match (see the walkthrough below). While results are loading the list is dimmed and marked busy.
 - **Tables at 1024 px:** cells use 8 px padding below 1280 px, and emails and websites wrap after `@` or before a dot, so no table scrolls sideways.
 - **Test servers skip Vite's lock** (`--bypass-lock`). Vite 8 refuses a second dev server for the same project, which stopped `npm test` from starting the e2e and perf servers together, and would stop the tests while the app is open. `npm run dev` keeps the lock.
-- **Speed test method:** tracing is off for the `perf` project (its DOM snapshots run on the page's main thread), and the pipeline figure is the median of five keyboard moves. The limits assume full CPU speed. On Dec 8, 2026, with the laptop on battery and its CPU at 1.0 of 2.9 GHz, the same code that had sorted in 115 to 124 ms took 330 to 400 ms, and the pipeline median went from 50 to 237 ms. So run the speed tests on mains power.
+- **Speed test method:** tracing is off for the `perf` project (its DOM snapshots run on the page's main thread). Each figure is the median of five tries: five searches and five sorts on each table, each from a freshly loaded page, and five keyboard moves on the board.
+  - **Why the median (chosen by the student, Dec 9):** the table tests used to time one search and one sort, so one slow moment failed them. A full `npm run check` with other apps busy failed two searches (contacts 410 ms, deals 308 ms), with every other timed step in that run slower too (Vitest 92 s instead of about 35). Single tries jump: in one run, an organizations search took 298 ms and a sort 312 ms, while their other tries took 161 to 214 ms.
+  - **It still catches a slowdown, with less margin:** with the Dec 8 table regression put back for a moment (the body drawn again on each key press), every try got slower and the check failed on contacts and deals (deals search median 318 ms). The organizations medians stayed under the limit, at 265 and 273 ms.
+  - **The limits assume full CPU speed:** on battery, with the CPU at 1.0 of 2.9 GHz, sorting took 330 to 400 ms and the pipeline 237 ms. Run the speed tests on mains power. Plugged in on Dec 9, the medians were: search 206 to 212 ms, sorting 143 to 277 ms, pipeline 61 ms.
 
 ## Checked
 
@@ -86,16 +89,17 @@ The tests never touch `data/accountable.db`. Playwright runs its own servers on 
 
 ## Last full check
 
-`npm run check` on Dec 8, 2026 passes (exit code 0, all 10 checks, 6 min):
+`npm run check` on Dec 9, 2026 passes (exit code 0, all 10 checks, 8 min, on mains power):
 
 - Prettier, ESLint, ruff format, ruff check, tsc and ty: clean.
-- gitleaks: no leaks in 227 commits or in the working tree.
-- pytest: 194 passed (23 s), coverage 98.2%.
+- gitleaks: no leaks in 230 commits or in the working tree.
+- pytest: 194 passed (30 s), coverage 98.2%.
 - Vitest: 137 passed (type check clean), coverage 97.3% of statements, 90.6% of branches, 96.9% of functions, 98.8% of lines.
-- Playwright: 59 passed (e2e, reset and perf, 4.6 min), including axe on every page and dialog and the check that nothing scrolls sideways at 1440 and 1024 px. On the large dataset, table search took 197 to 210 ms after the last key and sorting 142 to 150 ms; a keyboard move on the 1,400-card board updated the totals in a median of 56 ms. The limit is 300 ms.
+- Playwright: 59 passed (e2e, reset and perf, 6.2 min), including axe on every page and dialog and the check that nothing scrolls sideways at 1440 and 1024 px. On the large dataset, the medians of five tries were 212 to 222 ms for table search after the last key and 156 to 183 ms for sorting; a keyboard move on the 1,400-card board updated the totals in a median of 102 ms. The limit is 300 ms.
 
 ## History
 
+- Test: the table speed tests check the median of five searches and five sorts, as the pipeline and API speed tests already did, so one slow moment on a busy computer no longer fails them. The 300 ms limit is unchanged.
 - Harness: hooks. A lefthook pre-commit hook formats the staged files, then runs lint, types and gitleaks. In Claude Code, `npm run check:quick` runs at the end of each turn and sends a failure back once, and `.env` can't be changed.
 - Harness: `npm run check`, `npm run check:quick` and `npm run format`, with Prettier, ESLint (TypeScript, React Hooks, jsx-a11y), ruff, ty, a complexity limit of 15, gitleaks and 80% unit coverage. What the checks found is fixed, and the page tests added for coverage. `AGENTS.md` says to run `npm run check` before calling work done.
 - Harness: `AGENTS.md` points to `docs/STANDARDS.md`, and `docs/REVIEW.md` has a pass that checks each change against it.
