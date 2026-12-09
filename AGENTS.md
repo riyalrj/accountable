@@ -33,4 +33,4 @@ Read `docs/spec.md` first. It describes the whole product as it stands today: th
   - When you finish a turn, `npm run check:quick` runs, and if it fails you get the failure back to fix. It only blocks once, so run `npm run check:quick` yourself to confirm the fix. While a check or test run is still going in the background, it waits for the turn after that run ends.
   - You can't change `.env`. File edits to it are blocked, and so is any shell command that names it. If `.env` needs a change, ask the user to make it.
 
-Update `docs/STATUS.md` when you finish a piece of work
+Update `docs/STATUS.md` when you finish a piece of work.
