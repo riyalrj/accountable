@@ -26,4 +26,11 @@ Read `docs/spec.md` first. It describes the whole product as it stands today: th
 - `npm test` runs every test: the API tests (pytest), a type check and the frontend unit tests (Vitest), then the end-to-end tests (Playwright). It runs all three parts even after one fails, and exits non-zero if any test fails. A `test.only` left in a file also fails it.
 - `npm run test:api`, `npm run test:web` and `npm run test:e2e` run one part. The end-to-end tests start their own servers on their own ports and databases, so they never touch a running copy of the app or its data.
 
+## Hooks
+
+- Git's pre-commit hook (lefthook, set up in `lefthook.yml` and installed by `npm install`) formats the staged files and stages the result, then runs ESLint, ruff check, tsc, ty and gitleaks on what's staged. It skips the tests to stay quick. If it fails, the commit stops: fix what it found rather than skipping it with `--no-verify`.
+- Claude Code's hooks are in `.claude/settings.json`, with their scripts in `.claude/hooks/`:
+  - When you finish a turn, `npm run check:quick` runs, and if it fails you get the failure back to fix. It only blocks once, so run `npm run check:quick` yourself to confirm the fix. While a check or test run is still going in the background, it waits for the turn after that run ends.
+  - You can't change `.env`. File edits to it are blocked, and so is any shell command that names it. If `.env` needs a change, ask the user to make it.
+
 Update `docs/STATUS.md` when you finish a piece of work

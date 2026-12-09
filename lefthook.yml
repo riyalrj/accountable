@@ -1,0 +1,46 @@
+# Git hooks, run by lefthook. npm install installs them (the lefthook package
+# does it after it installs), and this file is read on every commit, so a
+# change here needs no reinstall.
+#
+# pre-commit formats the staged files and stages the result, then runs lint,
+# types and gitleaks on what's staged. It skips the tests to stay quick:
+# npm run check runs everything.
+glob_matcher: doublestar
+
+pre-commit:
+  # Each step waits for the one before, and a failed step stops the commit.
+  piped: true
+  jobs:
+    - name: format
+      group:
+        parallel: true
+        jobs:
+          - name: prettier
+            run: npx --no-install prettier --write --ignore-unknown {staged_files}
+            stage_fixed: true
+          - name: ruff format
+            glob: '**/*.py'
+            # Sort the imports, then format, as npm run format does.
+            run: uv run ruff check --select I --fix --quiet --force-exclude {staged_files} && uv run ruff format --force-exclude {staged_files}
+            stage_fixed: true
+
+    - name: check
+      group:
+        parallel: true
+        jobs:
+          - name: eslint
+            glob: '**/*.{js,mjs,cjs,ts,tsx}'
+            run: npx --no-install eslint --max-warnings=0 --no-warn-ignored {staged_files}
+          - name: ruff check
+            glob: '**/*.py'
+            run: uv run ruff check --force-exclude {staged_files}
+          # Types are checked across the whole frontend or backend, because a
+          # change to one file can break another.
+          - name: tsc
+            glob: 'frontend/**/*.{ts,tsx,json}'
+            run: npm run --silent typecheck -w frontend
+          - name: ty
+            glob: '**/*.py'
+            run: uv run ty check
+          - name: gitleaks
+            run: node scripts/secrets.mjs --staged

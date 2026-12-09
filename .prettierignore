@@ -4,4 +4,5 @@ docs/
 course/
 community_contributions/
 package-lock.json
-.claude/
+.claude/*
+!.claude/hooks/

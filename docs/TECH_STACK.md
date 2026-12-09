@@ -38,6 +38,8 @@ Repo root: concurrently, to run the backend and frontend together on any OS.
 
 Checks (`npm run check`): Prettier and ESLint with typescript-eslint, eslint-plugin-react-hooks and eslint-plugin-jsx-a11y for TypeScript and JavaScript; ruff (format and lint) and ty for Python; gitleaks for secrets, installed separately like uv. ESLint stays on version 9 until eslint-plugin-jsx-a11y supports 10, and the root has its own TypeScript 6 for typescript-eslint, which doesn't support TypeScript 7 yet; `frontend/` type-checks with TypeScript 7.
 
+Git hooks: lefthook, an npm dev dependency that installs the pre-commit hook when `npm install` runs. Its jobs are in `lefthook.yml`. Claude Code's hooks are Node scripts in `.claude/hooks/`, set up in `.claude/settings.json`.
+
 ## Database
 
 - The database file is `data/accountable.db`, which git ignores.

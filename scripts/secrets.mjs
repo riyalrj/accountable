@@ -1,5 +1,6 @@
 // The secrets check in npm run check: gitleaks over every commit on every
-// branch, then over the files on disk, committed or not.
+// branch, then over the files on disk, committed or not. With --staged, as the
+// pre-commit hook runs it, gitleaks reads only the staged changes.
 //
 // .gitleaks.toml lets .env hold keys, because git ignores it. So this first
 // makes sure that's still true: .env is ignored, not staged and in no commit.
@@ -29,11 +30,11 @@ function checkEnv() {
   return problem === null
 }
 
+// --verbose says where each leak is, and --redact hides the secret itself.
+const GITLEAKS_FLAGS = ['--config', '.gitleaks.toml', '--redact', '--verbose', '--no-banner']
+
 function gitleaks(...args) {
-  const result = spawnSync('gitleaks', [...args, '--config', '.gitleaks.toml', '--redact', '--no-banner'], {
-    cwd: ROOT,
-    stdio: 'inherit',
-  })
+  const result = spawnSync('gitleaks', [...args, ...GITLEAKS_FLAGS], { cwd: ROOT, stdio: 'inherit' })
   if (result.error?.code === 'ENOENT') {
     console.error(
       'The secrets check needs gitleaks. Install it with "winget install -e --id Gitleaks.Gitleaks" on Windows or "brew install gitleaks" on a Mac, then try again.',
@@ -44,6 +45,10 @@ function gitleaks(...args) {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const results = [checkEnv(), gitleaks('git'), gitleaks('dir', '.')]
+  // --staged, for the pre-commit hook: only what's about to be committed.
+  const scans = process.argv.includes('--staged')
+    ? [() => gitleaks('git', '--pre-commit', '--staged')]
+    : [() => gitleaks('git'), () => gitleaks('dir', '.')]
+  const results = [checkEnv(), ...scans.map((scan) => scan())]
   process.exit(results.every(Boolean) ? 0 : 1)
 }
