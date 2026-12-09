@@ -24,6 +24,7 @@ Read `docs/spec.md` first. It describes the whole product as it stands today: th
 - `npm run check:quick` runs the same checks without the end-to-end tests, for while you work. `npm run format` fixes the formatting (Prettier, ruff's import order and ruff format).
 - gitleaks must be installed (`winget install -e --id Gitleaks.Gitleaks` on Windows, `brew install gitleaks` on a Mac). It allows a key only in the git-ignored `.env` (and in the installed packages in `.venv/`), and the check fails if `.env` is ever tracked or committed.
 - `npm test` runs every test: the API tests (pytest), a type check and the frontend unit tests (Vitest), then the end-to-end tests (Playwright). It runs all three parts even after one fails, and exits non-zero if any test fails. A `test.only` left in a file also fails it.
+- CI (`.github/workflows/ci.yml`) runs on every push to any branch, as one GitHub Actions job named `check`. It runs the secrets check first (`node scripts/secrets.mjs`), so a leaked key fails the run before anything is installed, then `npm run check` with the Google Chrome on GitHub's runner. When the run fails, the Playwright HTML report is uploaded with it. It uses no secrets.
 - `npm run test:api`, `npm run test:web` and `npm run test:e2e` run one part. The end-to-end tests start their own servers on their own ports and databases, so they never touch a running copy of the app or its data.
 
 ## Hooks

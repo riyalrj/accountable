@@ -57,7 +57,8 @@ export default defineConfig({
   forbidOnly: true,
   timeout: 30_000,
   expect: { timeout: 5_000 },
-  reporter: [['list']],
+  // In CI, also an HTML report, which the workflow uploads when the run fails.
+  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : [['list']],
   outputDir: join(tmpdir(), 'accountable-test-results'),
   use: {
     channel: 'chrome',

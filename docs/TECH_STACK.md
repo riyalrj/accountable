@@ -40,6 +40,8 @@ Checks (`npm run check`): Prettier and ESLint with typescript-eslint, eslint-plu
 
 Git hooks: lefthook, an npm dev dependency that installs the pre-commit hook when `npm install` runs. Its jobs are in `lefthook.yml`. Claude Code's hooks are Node scripts in `.claude/hooks/`, set up in `.claude/settings.json`.
 
+CI: GitHub Actions on `ubuntu-latest`, in `.github/workflows/ci.yml`. It installs gitleaks 8.30.1 from its release (checked against the release's SHA-256), Node 24 with `actions/setup-node` and the latest uv with `astral-sh/setup-uv`, which has no major version tags, so the workflow names its full version. The end-to-end tests use the Google Chrome already on the runner. In CI only, Playwright also writes an HTML report to `playwright-report/`.
+
 ## Database
 
 - The database file is `data/accountable.db`, which git ignores.

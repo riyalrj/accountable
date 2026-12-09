@@ -43,6 +43,12 @@ The tests never touch `data/accountable.db`. Playwright runs its own servers on 
 ## Checked
 
 - `npm run check`: see "Last full check" below.
+- **CI workflow**, checked Dec 9, 2026, without a push (the first real run comes with the student's next push):
+  - The secrets step runs `node scripts/secrets.mjs` rather than plain `gitleaks git`, because `.gitleaks.toml` allows keys in `.env`. In throwaway repos, a key in a `.env` that was committed and later removed passed `gitleaks git` (exit 0) but failed the script (exit 1). A key in a tracked source file failed both, and a clean repo passed both.
+  - The "Install gitleaks" step, copied from `ci.yml` as written, ran under bash in Ubuntu (WSL): the download matched its SHA-256, and gitleaks 8.30.1 ran from the folder the step added to the PATH. With a wrong SHA-256, the step exited 1 before unpacking anything. That Linux gitleaks found no leaks in this repo's history.
+  - With `CI` set, Playwright wrote `playwright-report/index.html`; without it, no report.
+  - Prettier and ESLint pass on the new files. The workflow wasn't checked with actionlint, which would have had to be downloaded.
+  - The lockfile lists the Linux builds of rolldown, Tailwind's oxide and lightningcss, which `npm ci` on the runner needs. No test compares screenshots, and the one test that depends on the OS (`restart.spec.ts`) handles Linux.
 - **The three hooks**, checked Dec 8, 2026:
   - The pre-commit hook was run the way git runs it (`.git/hooks/pre-commit`), with throwaway staged files. Badly formatted TypeScript and Python files came out formatted, with the fix staged and nothing left unstaged, and then every check passed. Next, a lint error, a type error in each language and a fake GitHub token: ESLint, ruff check, tsc, ty and gitleaks all failed, and the hook exited 1, which stops a commit. It took about 5 s. gitleaks now names the file and line of a leak (`--verbose`, with the secret still redacted). A real `git commit` wasn't run, as commits are the student's.
   - The `.env` guard was given 17 sample tool calls. It blocked edits and writes to `.env` in any folder, and shell commands that name it; it allowed `.env.example`, `.envrc` and `app.env`. In the session itself, it blocked a write to a `.env` in a scratch folder, and it blocked a test command that had `.env` in its text.
@@ -83,22 +89,24 @@ The tests never touch `data/accountable.db`. Playwright runs its own servers on 
 
 ## Still open
 
+- **CI hasn't run yet.** The whole of `npm run check` has only run on Windows. Its first run on Linux, and the speed limits (300 ms, measured on this laptop) on GitHub's runner, will be proved by the first push.
 - **Small:** at 1024 px the Contacts search placeholder is cut short. The box has its own label, so it still works.
 - **Small:** at 1024 px a late card's close date wraps onto two lines ("Dec 4, / 2026") beside the Late tag.
 - **Windows note:** in `cmd.exe`, Ctrl+C on `npm run dev` stops both servers, then Windows asks "Terminate batch job (Y/N)?" because npm runs as a batch file there; either answer is fine. PowerShell doesn't ask. `concurrently` also reports the API as "exited with code 1", which is how uvicorn ends on Ctrl+C on Windows.
 
 ## Last full check
 
-`npm run check` on Dec 9, 2026 passes (exit code 0, all 10 checks, 8 min, on mains power):
+`npm run check` on Dec 9, 2026 passes (exit code 0, all 10 checks, 5.6 min, on mains power, after the CI workflow was added):
 
 - Prettier, ESLint, ruff format, ruff check, tsc and ty: clean.
 - gitleaks: no leaks in 230 commits or in the working tree.
-- pytest: 194 passed (30 s), coverage 98.2%.
+- pytest: 194 passed (21 s), coverage 98.2%.
 - Vitest: 137 passed (type check clean), coverage 97.3% of statements, 90.6% of branches, 96.9% of functions, 98.8% of lines.
-- Playwright: 59 passed (e2e, reset and perf, 6.2 min), including axe on every page and dialog and the check that nothing scrolls sideways at 1440 and 1024 px. On the large dataset, the medians of five tries were 212 to 222 ms for table search after the last key and 156 to 183 ms for sorting; a keyboard move on the 1,400-card board updated the totals in a median of 102 ms. The limit is 300 ms.
+- Playwright: 59 passed (e2e, reset and perf, 4.5 min), including axe on every page and dialog and the check that nothing scrolls sideways at 1440 and 1024 px. On the large dataset, the medians of five tries were 193 to 207 ms for table search after the last key and 118 to 125 ms for sorting; a keyboard move on the 1,400-card board updated the totals in a median of 48 ms. The limit is 300 ms.
 
 ## History
 
+- Harness: CI. A GitHub Actions job, `check`, runs on every push to any branch: the secrets check first, then `npm run check` with the runner's Google Chrome, and it uploads the Playwright report when the run fails.
 - Test: the table speed tests check the median of five searches and five sorts, as the pipeline and API speed tests already did, so one slow moment on a busy computer no longer fails them. The 300 ms limit is unchanged.
 - Harness: hooks. A lefthook pre-commit hook formats the staged files, then runs lint, types and gitleaks. In Claude Code, `npm run check:quick` runs at the end of each turn and sends a failure back once, and `.env` can't be changed.
 - Harness: `npm run check`, `npm run check:quick` and `npm run format`, with Prettier, ESLint (TypeScript, React Hooks, jsx-a11y), ruff, ty, a complexity limit of 15, gitleaks and 80% unit coverage. What the checks found is fixed, and the page tests added for coverage. `AGENTS.md` says to run `npm run check` before calling work done.
