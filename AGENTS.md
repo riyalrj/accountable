@@ -16,6 +16,7 @@ Read `docs/spec.md` first. It describes the whole product as it stands today: th
 - Each change has its own branch and a folder named after the branch, `docs/changes/<branch name>/`. The folder holds the change's `intent.md` (what it's for and how we'll know it worked) and `plan.md` (how it gets built and proved).
 - Only read the current change's folder: the one named after the branch you're on (`git branch --show-current`). The other folders are history, and `docs/spec.md` already describes what they built.
 - A change that alters the product updates `docs/spec.md` on its branch, so the spec describes the product as it will be once the change merges.
+- At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`.
 
 ## Checks and tests
 
