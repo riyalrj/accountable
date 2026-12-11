@@ -11,11 +11,13 @@ const SECTIONS = [
 ]
 
 /** The fixed rail in the panel color: the wordmark, the five sections, and
- * the mode toggle at its foot, kept at the bottom of the window (spec 3.7). */
+ * the mode toggle at its foot, kept at the bottom of the window (spec 3.7).
+ * At least the window's height rather than exactly it: in a window shorter
+ * than the rail, the rail runs on and its foot is reached by scrolling. */
 export function Rail() {
   return (
     <nav aria-label="Sections" className="bg-panel">
-      <div className="sticky top-0 flex h-screen flex-col px-2.5 py-5">
+      <div className="sticky top-0 flex min-h-screen flex-col px-2.5 py-5">
         <div className="mb-[22px] grid justify-items-center gap-1.5 text-xs font-bold">
           <span className="grid size-10 place-items-center rounded-card bg-band text-sea-green" aria-hidden="true">
             <Check size={20} strokeWidth={3} />

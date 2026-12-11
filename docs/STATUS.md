@@ -2,7 +2,7 @@
 
 The MVP in `docs/changes/mvp/plan.md` is built: all eight phases. `npm test` passes, and the walkthrough in the plan (SC9) has been done, from a fresh copy in a folder whose path has a space. The walkthrough found four bugs, now fixed and covered by tests. A few small things are under "Still open".
 
-Dark mode (`docs/changes/dark-mode/plan.md`) is built on the `dark-mode` branch: all six phases, with the dark mockup approved by the student on Dec 11, 2026 before the build started. Not committed yet; commits are the student's.
+Dark mode (`docs/changes/dark-mode/plan.md`) is built on the `dark-mode` branch: all six phases, with the dark mockup approved by the student on Dec 11, 2026 before the build started. Reviewed against `docs/REVIEW.md` the same day, with every finding and nit fixed apart from the walkthrough by hand (see "Still open"). Not merged yet.
 
 ## Run, test and reset
 
@@ -50,12 +50,21 @@ The tests never touch `data/accountable.db`. Playwright runs its own servers on 
 - **The SC3 dashboard screenshots are the full page** at 1440 px wide (the window is 1440×900), like the dark mockup's dashboard screenshot. The pipeline ones are the 1440×900 window. Taken from freshly seeded data, switching with the toggle itself.
 - **`mode.spec.ts` checks the toggle's place with one test per page** (both sizes in each), as all 16 page loads in one test went past the 30 s limit.
 
+### Dark mode: fixes from the review (Dec 11, 2026)
+
+- **The foot of the rail couldn't be reached in a short window** (the one Important finding). The rail's column was exactly the window's height (`h-screen`), and it needs about 530 px, so in a shorter window (browser zoom, such as a 1366×768 laptop at 150%) the rest hung below the window and never scrolled into view: under 440 px the toggle couldn't be clicked, under about 400 px the Pipeline link couldn't either. The column is now at least the window's height (`min-h-screen`), so in a short window it runs on and its foot is reached by scrolling to the end of the page, as the rail was before dark mode. New test in `mode.spec.ts`, in a 400 px tall window on the deals and pipeline pages; it failed with `h-screen` (the Pipeline link's bottom edge at 463 px). Light mode is still identical byte for byte (25 of 25).
+- **`colors.test.ts` now catches Tailwind's own palette** (`text-gray-500`, `bg-black` and so on), which `@import 'tailwindcss'` still provides and which wouldn't follow the mode. Nothing used it.
+- **The toast check in `mode.spec.ts` saves an organization it made**, rather than a sample one, as spec 3.12 asks.
+- **`mode.spec.ts` checks the stage headings and tags in both modes** (plan risk 3): each heading's fill and text, and the tint of every stage and status tag, worked out from the stage color, the panel and `tint-tag`.
+- **`theme.test.ts` checks what the script in `index.html` does**, not how it's written: a plain inline script in `<head>`, the stylesheet linked there, and dark mode only for a stored `dark`.
+- **Spec 3.7:** the sentence on window widths is back in the Layout paragraph, and the Mode toggle paragraph says what happens in a short window.
+
 ## Checked
 
 - `npm run check`: see "Last full check" below.
 - **Dark mode: light mode unchanged, byte for byte (Dec 11, 2026).** A throwaway Playwright script (not committed) took 25 screenshots against `npm run dev` on a copy of one freshly seeded database, with the browser clock fixed: every page and the not-found page at 1440×900 and 1024×768, the New deal and delete dialogs, an open card menu, an open picker list, both chart tooltips and a toast.
   - **Making the comparison trustworthy first:** two runs with no code change differed on the two tooltip screenshots, by at most 1 of 255 in one color channel, only on chart grid lines near the tooltip. Cause: Chrome redraws only the changed part of the screen (partial raster), and a redrawn anti-aliased line can land one step off. With Chrome's `--disable-partial-raster`, two runs with no change matched on all 25, and every comparison below used it.
-  - After every color moved to a token (phase 2): 25 of 25 identical. After the dark block, the script in `index.html` and the linked stylesheet (phase 3): 25 of 25. After the segmented control change: 25 of 25. At the end, with the toggle in the rail hidden but keeping its space: 25 of 25, so the toggle is the only change in light mode.
+  - After every color moved to a token (phase 2): 25 of 25 identical. After the dark block, the script in `index.html` and the linked stylesheet (phase 3): 25 of 25. After the segmented control change: 25 of 25. At the end, with the toggle in the rail hidden but keeping its space: 25 of 25, so the toggle is the only change in light mode. After the review's rail fix, the same: 25 of 25 (on the same seeded database as the "before" set; the sample data's times today come from when it was seeded, so a newly seeded copy differs in Recent activity).
 - **Dark mode by eye, against the approved dark mockup (Dec 11, 2026):** the rail, bands, panels, tables, forms and their date fields (dark browser controls), the dialogs, the card menu, both pickers, toasts, the server banner (with every API request failing), both charts and their tooltips, the funnel, the stage bars, tags, timeline icons and the pipeline headings (Won in Sea Mist with Midnight text, Lost in slate with white). One problem found and fixed: the segmented control above.
 - **axe in dark mode:** no problems on any page, dialog, card menu or picker list (`look.spec.ts`). Its "needs review" contrast items in dark mode, from a throwaway run over every screen: 39 are chart text in the SVG (axe can't see its background) and 8 are picker options or dialog fields it couldn't measure while the picker list was open over them. All of these are `ink` or `ink-muted` on `panel` or `raised`, which `styles.test.ts` checks in both modes. The last one is an empty input's placeholder: Tailwind's placeholder is the text color at 50%, which works out to 3.9:1 in dark mode against 2.9:1 in light, so dark mode is no worse than light.
 - **Dark mode walkthrough (Dec 11, 2026)**, in Chrome at 1440×900 with the console watched, on freshly seeded data, driven through the real UI by a throwaway Playwright script rather than by hand. In each mode: switched modes on each of the five sections and reloaded (the mode stayed); hovered both charts; opened and closed New, Edit and Delete on each table and on the organization and deal pages; filtered contacts by status; opened the organization and contact pickers; opened a card menu; dragged a card from New to Qualified (saved); marked a follow-up done; logged an activity and opened its Edit dialog. Every step passed, with no console or page errors. Screenshots of the drag, the pickers and the toasts were checked by eye.
@@ -106,24 +115,26 @@ The tests never touch `data/accountable.db`. Playwright runs its own servers on 
 
 ## Still open
 
-- **`docs/STANDARDS.md` doesn't exist**, though `AGENTS.md` says to follow it in every change. Dark mode followed the existing code's style and the spec.
+- **Dark mode walkthrough by hand.** Spec 3.12 and the plan (phase 6) ask for someone to use the app in both modes by hand before the change is done. So far it was driven by a Playwright script (see "Checked"). This one is the student's.
+- **`docs/STANDARDS.md` doesn't exist** on `main` or this branch, though `AGENTS.md` and `docs/REVIEW.md` point to it. It is in commit 8240b6e on the course branches. Dark mode followed the existing code's style and the spec, and the review used that commit's version.
 - **Small:** at 1024 px the Contacts search placeholder is cut short. The box has its own label, so it still works.
 - **Small:** at 1024 px a late card's close date wraps onto two lines ("Dec 4, / 2026") beside the Late tag.
 - **Windows note:** in `cmd.exe`, Ctrl+C on `npm run dev` stops both servers, then Windows asks "Terminate batch job (Y/N)?" because npm runs as a batch file there; either answer is fine. PowerShell doesn't ask. `concurrently` also reports the API as "exited with code 1", which is how uvicorn ends on Ctrl+C on Windows.
 
 ## Last full check
 
-`npm run check` on Dec 11, 2026 passes (exit code 0, all 10 checks, 8.3 min, with dark mode built):
+`npm run check` on Dec 11, 2026 passes (exit code 0, all 10 checks, 7.6 min, with dark mode and the review fixes):
 
 - Prettier, ESLint, ruff format, ruff check, tsc and ty: clean.
-- gitleaks: no leaks in 238 commits or in the working tree.
-- pytest: 194 passed (26 s), coverage 98.2%.
-- Vitest: 176 passed (type check clean), coverage 97.3% of statements, 90.7% of branches, 97.0% of functions, 98.8% of lines.
-- Playwright: 82 passed (e2e, reset and perf, 6.7 min), including the mode tests, axe on every page, dialog, card menu and picker list in light and dark mode, and the check that nothing scrolls sideways at 1440 and 1024 px in either mode. On the large dataset, the medians of five tries were 195 to 216 ms for table search after the last key and 112 to 169 ms for sorting; a keyboard move on the 1,400-card board updated the totals in a median of 57 ms. The limit is 300 ms.
-- Not part of the check: `vite build` was run once into a scratch folder. The stylesheet linked from `index.html` is bundled as a `<link>`, the mode script stays in the page, and the built CSS holds the dark block and every stage token.
+- gitleaks: no leaks in 239 commits or in the working tree.
+- pytest: 194 passed (19 s), coverage 98.2%.
+- Vitest: 175 passed (type check clean), coverage 97.3% of statements, 90.7% of branches, 97.0% of functions, 98.8% of lines.
+- Playwright: 85 passed (e2e, reset and perf, 6.4 min), including the mode tests (the short window, and stage headings and tags in both modes), axe on every page, dialog, card menu and picker list in light and dark mode, and the check that nothing scrolls sideways at 1440 and 1024 px in either mode. On the large dataset, the medians of five tries were 200 to 206 ms for table search after the last key and 112 to 126 ms for sorting; a keyboard move on the 1,400-card board updated the totals in a median of 50 ms. The limit is 300 ms.
+- Not part of the check: `vite build` was run once into a scratch folder, before the review. The stylesheet linked from `index.html` is bundled as a `<link>`, the mode script stays in the page, and the built CSS holds the dark block and every stage token.
 
 ## History
 
+- Review: dark mode, against `docs/REVIEW.md`. The rail's foot is reachable in short windows again; the color, theme and mode tests are tighter; spec 3.7 tidied.
 - Build: dark mode, all six phases of `docs/changes/dark-mode/plan.md`. The dark mockup (`docs/mockups/c-midnight-band-dark.html`) was approved first; then every color moved to a token with light mode compared byte for byte, the dark values, the script and linked stylesheet in `index.html`, the toggle, axe in both modes, and the SC3 screenshots.
 - Harness: improve. `docs/IMPROVE.md` says how to improve the harness after each change, and `AGENTS.md` says to follow it at Deploy, after the review fixes and before the merge.
 - Harness: CI. A GitHub Actions job, `check`, runs on every push to any branch: the secrets check first, then `npm run check` with the runner's Google Chrome, and it uploads the Playwright report when the run fails.

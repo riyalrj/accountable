@@ -12,6 +12,9 @@ const LITERAL = [
   /\b(rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(/i,
   /['"`](white|black|red|green|blue|gray|grey|silver|navy|teal|orange|yellow|purple|pink)['"`]/i,
   /\[#/,
+  // Tailwind's own palette, which @import 'tailwindcss' still provides.
+  /\b[a-z]+-(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}\b/,
+  /\b(bg|text|border|outline|ring|fill|stroke|accent|decoration|divide|caret|placeholder|from|via|to|shadow)-black\b/,
 ]
 
 function sourceFiles(dir: string): string[] {
@@ -58,6 +61,9 @@ describe('colors', () => {
     expect(literalsIn('cursor={{ fill: "rgba(7, 59, 76, 0.04)" }}')).toHaveLength(1)
     expect(literalsIn("className='accent-[#047D5E]'")).toHaveLength(1)
     expect(literalsIn("stroke: 'white'")).toHaveLength(1)
+    expect(literalsIn('className="mt-2 text-gray-500"')).toHaveLength(1)
+    expect(literalsIn('className="hover:bg-black/40"')).toHaveLength(1)
     expect(literalsIn("fill: 'var(--color-grid)'")).toHaveLength(0)
+    expect(literalsIn('className="font-black bg-sea-green text-sea-green-text"')).toHaveLength(0)
   })
 })
