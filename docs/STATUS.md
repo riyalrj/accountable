@@ -2,7 +2,7 @@
 
 The MVP in `docs/changes/mvp/plan.md` is built: all eight phases. `npm test` passes, and the walkthrough in the plan (SC9) has been done, from a fresh copy in a folder whose path has a space. The walkthrough found four bugs, now fixed and covered by tests. A few small things are under "Still open".
 
-Dark mode (`docs/changes/dark-mode/plan.md`) is built on the `dark-mode` branch: all six phases, with the dark mockup approved by the student on Dec 11, 2026 before the build started. Reviewed against `docs/REVIEW.md` the same day, with every finding and nit fixed apart from the walkthrough by hand (see "Still open"). Not merged yet.
+Dark mode (`docs/changes/dark-mode/plan.md`) is built on the `dark-mode` branch: all six phases, with the dark mockup approved by the student on Dec 11, 2026 before the build started. Reviewed against `docs/REVIEW.md` the same day, with every finding and nit fixed apart from the walkthrough by hand (see "Still open"). A second review the same day found nothing Important; two of its three nits are under "Still open", and the third is fixed. Then `docs/IMPROVE.md` was followed (see "Dark mode: what went wrong").
 
 ## Run, test and reset
 
@@ -26,7 +26,7 @@ The tests never touch `data/accountable.db`. Playwright runs its own servers on 
 - **Pipeline (phase 6):** six columns, drag and drop with the mouse, the keyboard (Space, arrows, Space) and an actions menu, with screen reader announcements; totals that change before the server replies; failed moves put back. Each column draws only the cards in view, so a board of 1,400 cards keeps up.
 - **Dashboard (phase 7):** greeting, alert links, four headline figures, open pipeline by stage, the funnel, revenue and deals-won charts (with tooltips and hidden summary tables), follow-ups with Mark done, recent activity.
 - **Proof (phase 8):** all the Playwright specs in the plan, including axe on every page and dialog, keyboard-only use, restart, reset and speed.
-- **Dark mode (Dec 11, 2026):** a "Dark mode" toggle at the foot of the rail on every page, kept at the bottom of the window. Every color is now a token in `styles.css` with a light and a dark value (spec 3.8), and no component sets a color of its own: the charts, stage colors, tags, icon squares and toasts use the tokens too. The choice is kept in `localStorage` (`accountable-theme`); a script in `index.html` sets it before the page draws, and `styles.css` is linked from `index.html` so the first paint waits for the colors. New tests: `theme.test.ts`, `ModeToggle.test.tsx`, `styles.test.ts` (every token's values and contrast in both modes), `colors.test.ts` (no color outside the tokens), `mode.spec.ts`, and `look.spec.ts` now runs every page, dialog, an open card menu and an open picker list in both modes. SC3's screenshots are in `docs/changes/dark-mode/`.
+- **Dark mode (Dec 11, 2026):** a "Dark mode" toggle at the foot of the rail on every page, kept at the bottom of the window (in a window shorter than the rail, at the end of the page). Every color is now a token in `styles.css` with a light and a dark value (spec 3.8), and no component sets a color of its own: the charts, stage colors, tags, icon squares and toasts use the tokens too. The choice is kept in `localStorage` (`accountable-theme`); a script in `index.html` sets it before the page draws, and `styles.css` is linked from `index.html` so the first paint waits for the colors. New tests: `theme.test.ts`, `ModeToggle.test.tsx`, `styles.test.ts` (every token's values and contrast in both modes), `colors.test.ts` (no color outside the tokens), `mode.spec.ts`, and `look.spec.ts` now runs every page, dialog, an open card menu and an open picker list in both modes. SC3's screenshots are in `docs/changes/dark-mode/`.
 
 ## Changes from the plan
 
@@ -59,6 +59,19 @@ The tests never touch `data/accountable.db`. Playwright runs its own servers on 
 - **`theme.test.ts` checks what the script in `index.html` does**, not how it's written: a plain inline script in `<head>`, the stylesheet linked there, and dark mode only for a stored `dark`.
 - **Spec 3.7:** the sentence on window widths is back in the Layout paragraph, and the Mode toggle paragraph says what happens in a short window.
 
+### Dark mode: what went wrong (Dec 11, 2026, for `docs/IMPROVE.md`)
+
+- **The reviews:** the first found the rail bug in short windows (Important); tests narrower than the spec and plan said (`colors.test.ts` missed Tailwind's palette, and the plan's stage color check was only partly built); an end-to-end test saving a sample record; the walkthrough by hand not done; and three nits: a spec sentence in the wrong paragraph, STATUS still saying "not committed", and `theme.test.ts` checking the script's source text. The second found nothing Important and three nits: two more tests tied to how the code is written (see "Still open") and a STATUS line saying `vite build` was run "before the review".
+- **What the student corrected:** they said "leave the commits to me" in two prompts, and "report only, skip style" in both review prompts. They approved the dark mockup without changes.
+- **What the checks caught:** a Playwright test that loaded 16 pages went past the 30 s limit (now one test per page), and `colors.test.ts` first couldn't find its files under jsdom. Both full `npm run check` runs passed first time, and the end-of-turn hook never blocked.
+- **Mistakes that happened twice, and the fix in the harness:**
+  - Tests tied to how the code is written (three times): suggested for the student's `docs/STANDARDS.md`. No tool catches it.
+  - Tests doing less than the plan's Proof section said (twice): `AGENTS.md` now says to check each Proof item against its test before calling a change built.
+  - Layout bugs at window sizes the tests didn't try (the MVP's sideways scrolling, found by the walkthrough, and the rail here): `AGENTS.md` now says to try a layout change in a window about 400 px tall. `mode.spec.ts` covers the rail.
+  - STATUS lines that went out of date (twice): `AGENTS.md` now says to leave out whether work is committed, and words like "before the review".
+  - Commits left to the student, and style left out of reviews (each asked for twice): in `AGENTS.md` and `docs/REVIEW.md`.
+  - `docs/STANDARDS.md` missing (raised four times, never fixed, as it's the student's): `docs/IMPROVE.md` now checks that every file `AGENTS.md` and `docs/REVIEW.md` point to exists.
+
 ## Checked
 
 - `npm run check`: see "Last full check" below.
@@ -83,7 +96,7 @@ The tests never touch `data/accountable.db`. Playwright runs its own servers on 
 - **What the checks found, and the fixes (no rule turned down or off):** ESLint's React Hooks rules found refs written during render (`useTableState`, `useBoard`, the pipeline page), React Hook Form's `watch()` (now `useWatch`), a Map rebuilt on each render (pipeline scrollers) and a memo missing a dependency (table body); jsx-a11y found `aria-invalid` on the picker's button, which ARIA doesn't allow there (now `data-invalid`, styled the same; the error is still linked with `aria-describedby`). The complexity limit split the functions over 15, among them the sample data builder (complexity 42; the sample data it makes is byte for byte the same), the delete dialog's wording and the pipeline's arrow-key targets. ruff and ty found inserts reading `inserted_primary_key` (now `RETURNING`), untyped dicts and a nested `if`. Unit coverage of the frontend was 19%; 78 tests of the pages through a fake API brought it to 97%.
 - **A speed regression from the lint fixes, found by the check and fixed.** The first full run failed the speed tests: table search took 320 to 455 ms after the last key and sorting 280 to 360 ms (limit 300). The cause: the table body's memo now listed TanStack Table's `table`, and `useTable` returns a new object on every render (its source spreads the table with the options passed in), so every row was drawn again on each key press. The body is now drawn from the rows and column specs directly, and search is back to about 200 ms and sorting about 150 ms.
 - **`npm test` fails when a test fails**, checked Dec 8, 2026, by planting a failing test in each runner: `npm run test:api`, `test:web` and `test:e2e` each exit 1, and `concurrently --success all` exits 1 when any part does, after running the rest. Every test file sits where its runner looks (pytest `backend/tests`, Vitest `src/**/*.test.ts`, Playwright `e2e/` across the e2e, reset and perf projects), and none is skipped. Before this check, a stray `test.only` quietly ran just that test and passed; Vitest (`allowOnly: false`) and Playwright (`forbidOnly: true`) now fail on it, which was checked the same way.
-- **Walkthrough by hand (SC9), Dec 8, 2026**, in Chrome at 1440×900 with the console watched, from a fresh copy in a folder whose path has a space. The copy had the files a commit would hold, since the app isn't committed yet, so a `git clone` would only have the docs. All ten steps passed after the fixes below:
+- **Walkthrough by hand (SC9), Dec 8, 2026**, in Chrome at 1440×900 with the console watched, from a fresh copy in a folder whose path has a space. The copy had the files a commit would hold, since the app wasn't committed then, so a `git clone` would only have had the docs. All ten steps passed after the fixes below:
   1. The dashboard matches the mockup C screenshot panel by panel.
   2. Added Walkthrough Harbor Supply, Priya Walker (a lead) and a $48,000 deal for them; found each by search; sorted each table both ways.
   3. Logged a call on the deal with a follow-up for tomorrow. It showed on Priya's timeline ("On deal: ...") and under Next 7 days on the dashboard.
@@ -116,24 +129,26 @@ The tests never touch `data/accountable.db`. Playwright runs its own servers on 
 ## Still open
 
 - **Dark mode walkthrough by hand.** Spec 3.12 and the plan (phase 6) ask for someone to use the app in both modes by hand before the change is done. So far it was driven by a Playwright script (see "Checked"). This one is the student's.
-- **`docs/STANDARDS.md` doesn't exist** on `main` or this branch, though `AGENTS.md` and `docs/REVIEW.md` point to it. It is in commit 8240b6e on the course branches. Dark mode followed the existing code's style and the spec, and the review used that commit's version.
+- **`docs/STANDARDS.md` doesn't exist** on `main` or this branch, though `AGENTS.md` and `docs/REVIEW.md` point to it. It is the student's to write. The commit meant to add it (0dbaad8, "Harness: coding standards") added a file named `q` instead, holding 800 lines of `git log` output; `q` is now deleted. Ed's version is in commit 8240b6e on the course branches. Dark mode followed the existing code's style and the spec, and both reviews used that commit's version.
+- **Two tests tied to how the code is written** (nits from the second review): `frontend/src/styles.test.ts` (the `color-scheme: dark` check) only passes while that line comes first in the dark block, and `e2e/mode.spec.ts` (the card background in "everything follows dark mode") finds the card with `article, div`, which depends on its markup.
 - **Small:** at 1024 px the Contacts search placeholder is cut short. The box has its own label, so it still works.
 - **Small:** at 1024 px a late card's close date wraps onto two lines ("Dec 4, / 2026") beside the Late tag.
 - **Windows note:** in `cmd.exe`, Ctrl+C on `npm run dev` stops both servers, then Windows asks "Terminate batch job (Y/N)?" because npm runs as a batch file there; either answer is fine. PowerShell doesn't ask. `concurrently` also reports the API as "exited with code 1", which is how uvicorn ends on Ctrl+C on Windows.
 
 ## Last full check
 
-`npm run check` on Dec 11, 2026 passes (exit code 0, all 10 checks, 7.6 min, with dark mode and the review fixes):
+`npm run check` on Dec 11, 2026 passes (exit code 0, all 10 checks, 7.5 min, with dark mode, the review fixes and the harness changes from `docs/IMPROVE.md`):
 
 - Prettier, ESLint, ruff format, ruff check, tsc and ty: clean.
-- gitleaks: no leaks in 239 commits or in the working tree.
+- gitleaks: no leaks in 240 commits or in the working tree.
 - pytest: 194 passed (19 s), coverage 98.2%.
 - Vitest: 175 passed (type check clean), coverage 97.3% of statements, 90.7% of branches, 97.0% of functions, 98.8% of lines.
-- Playwright: 85 passed (e2e, reset and perf, 6.4 min), including the mode tests (the short window, and stage headings and tags in both modes), axe on every page, dialog, card menu and picker list in light and dark mode, and the check that nothing scrolls sideways at 1440 and 1024 px in either mode. On the large dataset, the medians of five tries were 200 to 206 ms for table search after the last key and 112 to 126 ms for sorting; a keyboard move on the 1,400-card board updated the totals in a median of 50 ms. The limit is 300 ms.
-- Not part of the check: `vite build` was run once into a scratch folder, before the review. The stylesheet linked from `index.html` is bundled as a `<link>`, the mode script stays in the page, and the built CSS holds the dark block and every stage token.
+- Playwright: 85 passed (e2e, reset and perf, 6.3 min), including the mode tests (the short window, and stage headings and tags in both modes), axe on every page, dialog, card menu and picker list in light and dark mode, and the check that nothing scrolls sideways at 1440 and 1024 px in either mode. On the large dataset, the medians of five tries were 194 to 212 ms for table search after the last key and 124 to 133 ms for sorting; a keyboard move on the 1,400-card board updated the totals in a median of 52 ms. The limit is 300 ms.
+- Not part of the check: `vite build` was run into a scratch folder on Dec 11, 2026, with dark mode and again with the review fixes. The stylesheet linked from `index.html` is bundled as a `<link>`, the mode script stays in the page, and the built CSS holds the dark block and every stage token.
 
 ## History
 
+- Deploy: harness improved after dark mode, following `docs/IMPROVE.md` (see "Dark mode: what went wrong"). `AGENTS.md`: check tests against the plan's Proof section, commits are the student's, try layout changes in a short window, and keep STATUS free of lines that go stale. `docs/REVIEW.md`: no style nits. `docs/IMPROVE.md`: count repeated instructions as corrections, compare with earlier changes, check that linked files exist, and record what went wrong. Stale lines in this file fixed. The stray `q` file deleted.
 - Review: dark mode, against `docs/REVIEW.md`. The rail's foot is reachable in short windows again; the color, theme and mode tests are tighter; spec 3.7 tidied.
 - Build: dark mode, all six phases of `docs/changes/dark-mode/plan.md`. The dark mockup (`docs/mockups/c-midnight-band-dark.html`) was approved first; then every color moved to a token with light mode compared byte for byte, the dark values, the script and linked stylesheet in `index.html`, the toggle, axe in both modes, and the SC3 screenshots.
 - Harness: improve. `docs/IMPROVE.md` says how to improve the harness after each change, and `AGENTS.md` says to follow it at Deploy, after the review fixes and before the merge.
