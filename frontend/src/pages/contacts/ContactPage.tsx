@@ -75,7 +75,7 @@ export function ContactPage() {
                   contact.email ? (
                     <a
                       href={`mailto:${contact.email}`}
-                      className="text-cerulean-strong underline-offset-2 hover:underline"
+                      className="text-cerulean-text underline-offset-2 hover:underline"
                     >
                       {contact.email}
                     </a>

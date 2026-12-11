@@ -18,7 +18,7 @@ export const DeleteButton = forwardRef<HTMLButtonElement, ComponentPropsWithoutR
       <button
         ref={ref}
         type="button"
-        className="icon-btn hover:!text-raspberry-strong"
+        className="icon-btn hover:!text-raspberry-text"
         aria-label={`Delete ${name}`}
         {...props}
       >

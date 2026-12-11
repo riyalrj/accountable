@@ -2,6 +2,8 @@
 
 The MVP in `docs/changes/mvp/plan.md` is built: all eight phases. `npm test` passes, and the walkthrough in the plan (SC9) has been done, from a fresh copy in a folder whose path has a space. The walkthrough found four bugs, now fixed and covered by tests. A few small things are under "Still open".
 
+Dark mode (`docs/changes/dark-mode/plan.md`) is built on the `dark-mode` branch: all six phases, with the dark mockup approved by the student on Dec 11, 2026 before the build started. Not committed yet; commits are the student's.
+
 ## Run, test and reset
 
 | What | Command | Notes |
@@ -11,10 +13,10 @@ The MVP in `docs/changes/mvp/plan.md` is built: all eight phases. `npm test` pas
 | One test suite | `npm run test:api`, `npm run test:web`, `npm run test:e2e` | Playwright projects: `npx playwright test --project=e2e`, `--project=reset`, `--project=perf` (use `=`, not a space). |
 | Reset the data | `npm run seed` | Puts the sample data back. Safe while the app is running; refresh the page after. |
 | Every check | `npm run check` | Prettier, ESLint, ruff format, ruff check, tsc, ty, gitleaks, then the three test parts with unit coverage of at least 80%. Runs them all even after one fails, then lists each as pass or FAIL; exits non-zero if any failed. Needs gitleaks installed. |
-| Checks without Playwright | `npm run check:quick` | The same, without the end-to-end tests: about 75 s instead of 6 min. |
+| Checks without Playwright | `npm run check:quick` | The same, without the end-to-end tests: about 75 s instead of 8 min. |
 | Fix the formatting | `npm run format` | Prettier, then ruff's import order and ruff format. |
 
-The tests never touch `data/accountable.db`. Playwright runs its own servers on ports 8101/5174 (e2e), 8102/5175 (perf, large dataset) and 8103 (restart test), with databases in the system temp folder. Screenshots from `look.spec.ts` are saved to `test-results/screens/` (git ignores it).
+The tests never touch `data/accountable.db`. Playwright runs its own servers on ports 8101/5174 (e2e), 8102/5175 (perf, large dataset) and 8103 (restart test), with databases in the system temp folder. Screenshots from `look.spec.ts` are saved to `test-results/screens/` (git ignores it), named `<screen>-<width>-<mode>.png`, in light and dark mode.
 
 ## What's built
 
@@ -24,6 +26,7 @@ The tests never touch `data/accountable.db`. Playwright runs its own servers on 
 - **Pipeline (phase 6):** six columns, drag and drop with the mouse, the keyboard (Space, arrows, Space) and an actions menu, with screen reader announcements; totals that change before the server replies; failed moves put back. Each column draws only the cards in view, so a board of 1,400 cards keeps up.
 - **Dashboard (phase 7):** greeting, alert links, four headline figures, open pipeline by stage, the funnel, revenue and deals-won charts (with tooltips and hidden summary tables), follow-ups with Mark done, recent activity.
 - **Proof (phase 8):** all the Playwright specs in the plan, including axe on every page and dialog, keyboard-only use, restart, reset and speed.
+- **Dark mode (Dec 11, 2026):** a "Dark mode" toggle at the foot of the rail on every page, kept at the bottom of the window. Every color is now a token in `styles.css` with a light and a dark value (spec 3.8), and no component sets a color of its own: the charts, stage colors, tags, icon squares and toasts use the tokens too. The choice is kept in `localStorage` (`accountable-theme`); a script in `index.html` sets it before the page draws, and `styles.css` is linked from `index.html` so the first paint waits for the colors. New tests: `theme.test.ts`, `ModeToggle.test.tsx`, `styles.test.ts` (every token's values and contrast in both modes), `colors.test.ts` (no color outside the tokens), `mode.spec.ts`, and `look.spec.ts` now runs every page, dialog, an open card menu and an open picker list in both modes. SC3's screenshots are in `docs/changes/dark-mode/`.
 
 ## Changes from the plan
 
@@ -40,9 +43,22 @@ The tests never touch `data/accountable.db`. Playwright runs its own servers on 
   - **It still catches a slowdown, with less margin:** with the Dec 8 table regression put back for a moment (the body drawn again on each key press), every try got slower and the check failed on contacts and deals (deals search median 318 ms). The organizations medians stayed under the limit, at 265 and 273 ms.
   - **The limits assume full CPU speed:** on battery, with the CPU at 1.0 of 2.9 GHz, sorting took 330 to 400 ms and the pipeline 237 ms. Run the speed tests on mains power. Plugged in on Dec 9, the medians were: search 206 to 212 ms, sorting 143 to 277 ms, pipeline 61 ms.
 
+### Dark mode: changes from its plan
+
+- **The chosen option of a segmented control sits on `raised`, not `panel`.** Found by eye in phase 3: in the Log activity form the control's track is the panel color, so in dark mode the chosen option (black on black, with a black shadow) could only be told apart by its slightly brighter text. `raised` is white in light mode, so light mode is unchanged (checked byte for byte), and in dark mode the chosen option is `#0C3341` on the black track. The mockup had no segmented control. Spec 3.8 lists the new use.
+- **A `white` token**, for text on the band and on the strong fills, so `styles.css` has no color outside its two token blocks.
+- **The SC3 dashboard screenshots are the full page** at 1440 px wide (the window is 1440×900), like the dark mockup's dashboard screenshot. The pipeline ones are the 1440×900 window. Taken from freshly seeded data, switching with the toggle itself.
+- **`mode.spec.ts` checks the toggle's place with one test per page** (both sizes in each), as all 16 page loads in one test went past the 30 s limit.
+
 ## Checked
 
 - `npm run check`: see "Last full check" below.
+- **Dark mode: light mode unchanged, byte for byte (Dec 11, 2026).** A throwaway Playwright script (not committed) took 25 screenshots against `npm run dev` on a copy of one freshly seeded database, with the browser clock fixed: every page and the not-found page at 1440×900 and 1024×768, the New deal and delete dialogs, an open card menu, an open picker list, both chart tooltips and a toast.
+  - **Making the comparison trustworthy first:** two runs with no code change differed on the two tooltip screenshots, by at most 1 of 255 in one color channel, only on chart grid lines near the tooltip. Cause: Chrome redraws only the changed part of the screen (partial raster), and a redrawn anti-aliased line can land one step off. With Chrome's `--disable-partial-raster`, two runs with no change matched on all 25, and every comparison below used it.
+  - After every color moved to a token (phase 2): 25 of 25 identical. After the dark block, the script in `index.html` and the linked stylesheet (phase 3): 25 of 25. After the segmented control change: 25 of 25. At the end, with the toggle in the rail hidden but keeping its space: 25 of 25, so the toggle is the only change in light mode.
+- **Dark mode by eye, against the approved dark mockup (Dec 11, 2026):** the rail, bands, panels, tables, forms and their date fields (dark browser controls), the dialogs, the card menu, both pickers, toasts, the server banner (with every API request failing), both charts and their tooltips, the funnel, the stage bars, tags, timeline icons and the pipeline headings (Won in Sea Mist with Midnight text, Lost in slate with white). One problem found and fixed: the segmented control above.
+- **axe in dark mode:** no problems on any page, dialog, card menu or picker list (`look.spec.ts`). Its "needs review" contrast items in dark mode, from a throwaway run over every screen: 39 are chart text in the SVG (axe can't see its background) and 8 are picker options or dialog fields it couldn't measure while the picker list was open over them. All of these are `ink` or `ink-muted` on `panel` or `raised`, which `styles.test.ts` checks in both modes. The last one is an empty input's placeholder: Tailwind's placeholder is the text color at 50%, which works out to 3.9:1 in dark mode against 2.9:1 in light, so dark mode is no worse than light.
+- **Dark mode walkthrough (Dec 11, 2026)**, in Chrome at 1440×900 with the console watched, on freshly seeded data, driven through the real UI by a throwaway Playwright script rather than by hand. In each mode: switched modes on each of the five sections and reloaded (the mode stayed); hovered both charts; opened and closed New, Edit and Delete on each table and on the organization and deal pages; filtered contacts by status; opened the organization and contact pickers; opened a card menu; dragged a card from New to Qualified (saved); marked a follow-up done; logged an activity and opened its Edit dialog. Every step passed, with no console or page errors. Screenshots of the drag, the pickers and the toasts were checked by eye.
 - **CI workflow**, first checked Dec 9, 2026, before any push, then run on GitHub on Dec 10:
   - The first run, on `harness` in the student's fork (run 48476077086), passed in 4 min 35 s with no warnings. Both gitleaks scans found no leaks; `npm run check` passed all 10 checks in 250 s with the latest uv (0.13.13) and the runner's Chrome: 194 pytest and 137 Vitest tests, coverage the same as on Windows, and 59 Playwright tests. On the runner, the speed medians were 181 to 188 ms for table search after the last key, 96 to 120 ms for sorting and 53 ms for a keyboard move on the board (limit 300 ms). The report upload was skipped, as nothing failed.
   - The secrets step runs `node scripts/secrets.mjs` rather than plain `gitleaks git`, because `.gitleaks.toml` allows keys in `.env`. In throwaway repos, a key in a `.env` that was committed and later removed passed `gitleaks git` (exit 0) but failed the script (exit 1). A key in a tracked source file failed both, and a clean repo passed both.
@@ -90,22 +106,25 @@ The tests never touch `data/accountable.db`. Playwright runs its own servers on 
 
 ## Still open
 
+- **`docs/STANDARDS.md` doesn't exist**, though `AGENTS.md` says to follow it in every change. Dark mode followed the existing code's style and the spec.
 - **Small:** at 1024 px the Contacts search placeholder is cut short. The box has its own label, so it still works.
 - **Small:** at 1024 px a late card's close date wraps onto two lines ("Dec 4, / 2026") beside the Late tag.
 - **Windows note:** in `cmd.exe`, Ctrl+C on `npm run dev` stops both servers, then Windows asks "Terminate batch job (Y/N)?" because npm runs as a batch file there; either answer is fine. PowerShell doesn't ask. `concurrently` also reports the API as "exited with code 1", which is how uvicorn ends on Ctrl+C on Windows.
 
 ## Last full check
 
-`npm run check` on Dec 10, 2026 passes (exit code 0, all 10 checks, 6.8 min, after `docs/IMPROVE.md` was added):
+`npm run check` on Dec 11, 2026 passes (exit code 0, all 10 checks, 8.3 min, with dark mode built):
 
 - Prettier, ESLint, ruff format, ruff check, tsc and ty: clean.
-- gitleaks: no leaks in 233 commits or in the working tree.
-- pytest: 194 passed (20 s), coverage 98.2%.
-- Vitest: 137 passed (type check clean), coverage 97.3% of statements, 90.6% of branches, 96.9% of functions, 98.8% of lines.
-- Playwright: 59 passed (e2e, reset and perf, 4.4 min), including axe on every page and dialog and the check that nothing scrolls sideways at 1440 and 1024 px. On the large dataset, the medians of five tries were 196 to 205 ms for table search after the last key and 115 to 124 ms for sorting; a keyboard move on the 1,400-card board updated the totals in a median of 47 ms. The limit is 300 ms.
+- gitleaks: no leaks in 238 commits or in the working tree.
+- pytest: 194 passed (26 s), coverage 98.2%.
+- Vitest: 176 passed (type check clean), coverage 97.3% of statements, 90.7% of branches, 97.0% of functions, 98.8% of lines.
+- Playwright: 82 passed (e2e, reset and perf, 6.7 min), including the mode tests, axe on every page, dialog, card menu and picker list in light and dark mode, and the check that nothing scrolls sideways at 1440 and 1024 px in either mode. On the large dataset, the medians of five tries were 195 to 216 ms for table search after the last key and 112 to 169 ms for sorting; a keyboard move on the 1,400-card board updated the totals in a median of 57 ms. The limit is 300 ms.
+- Not part of the check: `vite build` was run once into a scratch folder. The stylesheet linked from `index.html` is bundled as a `<link>`, the mode script stays in the page, and the built CSS holds the dark block and every stage token.
 
 ## History
 
+- Build: dark mode, all six phases of `docs/changes/dark-mode/plan.md`. The dark mockup (`docs/mockups/c-midnight-band-dark.html`) was approved first; then every color moved to a token with light mode compared byte for byte, the dark values, the script and linked stylesheet in `index.html`, the toggle, axe in both modes, and the SC3 screenshots.
 - Harness: improve. `docs/IMPROVE.md` says how to improve the harness after each change, and `AGENTS.md` says to follow it at Deploy, after the review fixes and before the merge.
 - Harness: CI. A GitHub Actions job, `check`, runs on every push to any branch: the secrets check first, then `npm run check` with the runner's Google Chrome, and it uploads the Playwright report when the run fails.
 - Test: the table speed tests check the median of five searches and five sorts, as the pipeline and API speed tests already did, so one slow moment on a busy computer no longer fails them. The 300 ms limit is unchanged.

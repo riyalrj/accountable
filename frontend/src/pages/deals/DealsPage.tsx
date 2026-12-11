@@ -79,7 +79,7 @@ export function DealsPage() {
         sortable: true,
         cell: (row) => (
           <span
-            className={`inline-flex items-center gap-2 whitespace-nowrap ${row.is_late ? 'font-semibold text-raspberry-strong' : ''}`}
+            className={`inline-flex items-center gap-2 whitespace-nowrap ${row.is_late ? 'font-semibold text-raspberry-text' : ''}`}
           >
             {row.is_late && <LateTag />}
             {formatDate(row.close_date)}

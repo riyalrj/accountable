@@ -10,7 +10,7 @@ export const TYPE_NAMES = { note: 'Note', call: 'Call', email: 'Email' } as cons
  * stage's color, "became a customer" with Sea Green (spec 3.7). */
 export function EntryIcon({ entry }: { entry: Pick<TimelineEntry, 'kind' | 'type' | 'to'> }) {
   let Icon = FileText
-  let tint = '#CDD8DB'
+  let tint = 'var(--color-mist)'
   if (entry.kind === 'activity' && entry.type) Icon = ACTIVITY_ICONS[entry.type]
   if (entry.kind === 'stage_change') {
     Icon = ArrowRight
@@ -18,13 +18,13 @@ export function EntryIcon({ entry }: { entry: Pick<TimelineEntry, 'kind' | 'type
   }
   if (entry.kind === 'status_change') {
     Icon = UserCheck
-    tint = '#06D6A0'
+    tint = 'var(--color-sea-green)'
   }
   return (
     <span
       aria-hidden="true"
       className="grid size-[34px] flex-none place-items-center rounded-[10px] text-ink"
-      style={{ background: `color-mix(in srgb, ${tint} 22%, #fff)` }}
+      style={{ background: `color-mix(in srgb, ${tint} var(--tint-icon), var(--color-panel))` }}
     >
       <Icon size={16} strokeWidth={2} />
     </span>

@@ -1,7 +1,7 @@
 import '@fontsource-variable/instrument-sans'
 import '@fontsource-variable/jetbrains-mono'
 import '@fontsource/instrument-serif'
-import './styles.css'
+// styles.css is linked from index.html, so it loads before the app draws.
 
 import { QueryClientProvider } from '@tanstack/react-query'
 import { StrictMode } from 'react'
@@ -25,6 +25,7 @@ createRoot(document.getElementById('root')!).render(
           style: {
             fontFamily: 'var(--font-sans)',
             color: 'var(--color-ink)',
+            background: 'var(--color-raised)',
             borderRadius: '12px',
             border: '0',
             boxShadow: 'var(--shadow-pop)',

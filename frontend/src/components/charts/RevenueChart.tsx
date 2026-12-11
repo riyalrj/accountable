@@ -3,7 +3,19 @@ import { revenueSummary } from '../../lib/dashboardText'
 import { money, niceTicks, shortMoney } from '../../lib/format'
 import type { MonthFigure } from '../../lib/types'
 import { ChartSummary } from './ChartSummary'
-import { GRID, INK, INK_MUTED, MONO, MonthTick, MonthTooltip, SEA_GREEN, axisLabels, useWidth } from './chartParts'
+import {
+  CURSOR,
+  GRID,
+  INK,
+  INK_MUTED,
+  MONO,
+  MonthTick,
+  MonthTooltip,
+  PANEL,
+  SEA_GREEN,
+  axisLabels,
+  useWidth,
+} from './chartParts'
 
 interface DotProps {
   cx?: number
@@ -28,9 +40,9 @@ export function RevenueChart({ months }: { months: MonthFigure[] }) {
     return (
       <g key={index}>
         {isCurrent ? (
-          <circle cx={cx} cy={cy} r={4.5} fill="#fff" stroke={SEA_GREEN} strokeWidth={2.5} />
+          <circle cx={cx} cy={cy} r={4.5} fill={PANEL} stroke={SEA_GREEN} strokeWidth={2.5} />
         ) : (
-          <circle cx={cx} cy={cy} r={4.5} fill={SEA_GREEN} stroke="#fff" strokeWidth={2} />
+          <circle cx={cx} cy={cy} r={4.5} fill={SEA_GREEN} stroke={PANEL} strokeWidth={2} />
         )}
         {index === best && (payload?.revenue ?? 0) > 0 && (
           <text x={cx} y={cy - 14} textAnchor="middle" fill={INK} fontSize={12} fontWeight={600} fontFamily={MONO}>
@@ -74,7 +86,7 @@ export function RevenueChart({ months }: { months: MonthFigure[] }) {
           />
           <Tooltip
             content={(props) => <MonthTooltip {...props} current={current} />}
-            cursor={{ stroke: '#CDD8DB' }}
+            cursor={{ stroke: CURSOR }}
             isAnimationActive={false}
           />
           <Area
@@ -87,7 +99,7 @@ export function RevenueChart({ months }: { months: MonthFigure[] }) {
             fill={SEA_GREEN}
             fillOpacity={0.1}
             dot={dot}
-            activeDot={{ r: 6, fill: SEA_GREEN, stroke: '#fff', strokeWidth: 2 }}
+            activeDot={{ r: 6, fill: SEA_GREEN, stroke: PANEL, strokeWidth: 2 }}
             isAnimationActive={false}
           />
         </AreaChart>

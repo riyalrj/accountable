@@ -332,7 +332,7 @@ export function PipelinePage() {
         <div className="mt-4">
           <StageBar
             parts={OPEN_STAGES.map((s) => ({ key: s.key, value: valueOf(s.key), color: s.color }))}
-            empty="rgba(255, 255, 255, 0.15)"
+            empty="var(--color-band-track)"
           />
         </div>
       </Band>

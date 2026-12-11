@@ -47,7 +47,7 @@ function FollowUp({ entry, label }: { entry: Entry; label: string }) {
     <div className="mt-2 flex flex-wrap items-center gap-3">
       <span
         className={`inline-flex items-center gap-1.5 text-[13px] font-semibold ${
-          entry.done ? 'text-sea-green-text' : followUp.overdue ? 'text-raspberry-strong' : 'text-ink-muted'
+          entry.done ? 'text-sea-green-text' : followUp.overdue ? 'text-raspberry-text' : 'text-ink-muted'
         }`}
       >
         {entry.done && <Check size={14} aria-hidden="true" />}

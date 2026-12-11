@@ -28,7 +28,7 @@ export function WebsiteLink({ website }: { website: string }) {
       href={href}
       target="_blank"
       rel="noreferrer noopener"
-      className="text-cerulean-strong underline-offset-2 hover:underline"
+      className="text-cerulean-text underline-offset-2 hover:underline"
     >
       <Breakable text={website} />
     </a>

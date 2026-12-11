@@ -48,6 +48,26 @@ describe('the dashboard', () => {
     await waitFor(() => expect(document.querySelectorAll('.recharts-wrapper text').length).toBeGreaterThan(0))
   })
 
+  it('draws both charts in token colors, so they follow the mode (R-MODE-3)', async () => {
+    fakeApi({ 'GET /dashboard': dashboard() })
+    renderApp('/')
+    await waitFor(() => expect(document.querySelectorAll('.recharts-cartesian-grid line').length).toBeGreaterThan(0))
+    await waitFor(() => expect(document.querySelectorAll('.recharts-wrapper text').length).toBeGreaterThan(0))
+
+    const painted = [...document.querySelectorAll('.recharts-wrapper [fill], .recharts-wrapper [stroke]')]
+    const colors = new Set(
+      painted
+        .flatMap((el) => [el.getAttribute('fill'), el.getAttribute('stroke')])
+        .filter((value): value is string => value !== null && value !== 'none'),
+    )
+    expect([...colors].filter((value) => !/^var\(--color-[a-z-]+\)$/.test(value))).toEqual([])
+    // Grid lines, axis labels, the best month's value, the line and columns,
+    // and the hollow current month.
+    for (const token of ['grid', 'ink-muted', 'ink', 'sea-green', 'panel']) {
+      expect(colors, token).toContain(`var(--color-${token})`)
+    }
+  })
+
   it('lists follow-ups and recent activity, each linking to its record', async () => {
     fakeApi({ 'GET /dashboard': dashboard() })
     renderApp('/')

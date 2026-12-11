@@ -77,7 +77,7 @@ export function DealPage() {
                 'Close date',
                 <span
                   key="close"
-                  className={`inline-flex items-center gap-2 ${deal.is_late ? 'font-semibold text-raspberry-strong' : ''}`}
+                  className={`inline-flex items-center gap-2 ${deal.is_late ? 'font-semibold text-raspberry-text' : ''}`}
                 >
                   {formatDate(deal.close_date)}
                   {deal.is_late && <LateTag />}

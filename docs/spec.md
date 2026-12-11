@@ -64,7 +64,7 @@ These choices shape the rest of the spec. Code and tests refer to them by number
     *Decision:* the contact's timeline shows their own activities, the activities on deals where they're the main contact, and the "became a customer" entry. Stage changes stay on the deal's timeline. Activities on a deal show on the timeline of whoever is the deal's main contact now.
 
 11. **Remembering light or dark mode.** The choice could be kept in the browser or in the database.
-    *Decision:* in the browser's `localStorage`, under `accountable-theme` (`light` or `dark`). A short script in `index.html` reads it before the page is drawn, so a dark page never flashes light first, and the server doesn't change. The choice doesn't follow the user to another browser or computer. The device's own light or dark setting is ignored: the app opens in light mode until the toggle is used.
+    *Decision:* in the browser's `localStorage`, under `accountable-theme` (`light` or `dark`). A short script in `index.html` reads it before the page is drawn, so a dark page never flashes light first, and the server doesn't change. `styles.css` is linked from `index.html` rather than imported by the app's JavaScript, so the first paint waits for the colors instead of showing a blank white page. The choice doesn't follow the user to another browser or computer. The device's own light or dark setting is ignored: the app opens in light mode until the toggle is used.
 
 12. **Midnight in dark mode.** Midnight is the Won stage and the page band. On the black panels of dark mode, Midnight is only 1.7:1 against the panel, so Won's dots, column heading and tags would almost disappear.
     *Decision:* the band stays Midnight in both modes, with the same white and Sea Mist text on it. In dark mode, Won takes Sea Mist (Midnight text on it, 8.3:1) and Lost takes slate `#52707A` (white text on it, 5.3:1). So in both modes Won stands out most from the panel and Lost the least. Stage names always sit beside their colors (R-A11Y-4), so Sea Mist meaning Lost in light mode and Won in dark mode never relies on color alone.
@@ -407,7 +407,7 @@ Chart tooltips give the full figures, for example "Nov 2026: $245,000 from 4 dea
 |---|---|---|---|
 | `page` | `#F0F4F5` | `#04232E` | Page background, and quiet fills inside panels (quiet buttons, segmented controls, row hover) |
 | `panel` | `#FFFFFF` | `#000000` | Panels, cards, dialogs, the rail, form fields |
-| `raised` | `#FFFFFF` | `#0C3341` | Menus, picker lists, chart tooltips and toasts, which can open over a panel or a dialog |
+| `raised` | `#FFFFFF` | `#0C3341` | Menus, picker lists, chart tooltips and toasts, which can open over a panel or a dialog. Also the chosen option of a segmented control, which would vanish on a black track in dark mode |
 | `band` | `#073B4C` Midnight | `#073B4C` Midnight | The page band, the current section and the wordmark tile in the rail (decision 12) |
 | `hover` | `#E3EAEC` | `#0E3A49` | Quiet buttons on hover |
 | `overlay` | Midnight at 45% | Midnight at 85% | Behind dialogs |
@@ -419,6 +419,7 @@ Chart tooltips give the full figures, for example "Nov 2026: $245,000 from 4 dea
 | `ink` | `#073B4C` Midnight | `#CDD8DB` Sea Mist | Body text, headings. Light 12.1:1 on white. Dark 14.4:1 on black, 11.2:1 on page, 9.2:1 on `raised` |
 | `ink-muted` | `#52707A` | `#94ABB2` | Secondary text. Light 5.3:1 on white, 4.8:1 on page. Dark 8.7:1 on black, 6.8:1 on page, 5.6:1 on `raised` |
 | `mist` | `#CDD8DB` Sea Mist | `#CDD8DB` Sea Mist | Text on the band (8.3:1) |
+| `white` | `#FFFFFF` | `#FFFFFF` | Text on the band, on `cerulean-strong` and `raspberry-strong` fills, and on the dark Lost heading |
 | `on-accent` | `#073B4C` Midnight | `#073B4C` Midnight | Text on Sea Green, Marigold and Coral fills, such as primary buttons (6.4:1, 7.5:1, 5.1:1) |
 | `control` | `#7A949C` | `#7A949C` | Field borders and the done circle. Light 3.2:1 on white, dark 6.5:1 on black |
 | `focus` | `#0F7799` | `#06D6A0` Sea Green | Focus rings. Light 5.1:1 on white, dark 11.1:1 on black and 7.1:1 on `raised` |
@@ -458,7 +459,25 @@ In light mode the `-text` shades are darker versions of the brand colors, made t
 | `cursor` | `#CDD8DB` | `#52707A` | The line that follows the pointer on the revenue chart |
 | `chart-hover` | Midnight at 4% | Sea Mist at 6% | The column under the pointer on the deals-won chart |
 
+*On the band, the same in both modes, since the band stays Midnight*
+
+| Token | Value | Use |
+|---|---|---|
+| `band-wash` | White at 10% | Quiet buttons on the band (`.btn-on-dark`) |
+| `band-wash-hover` | White at 18% | The same on hover |
+| `band-track` | White at 15% | The empty part of the bar in the pipeline band |
+
+*Shadows*
+
 The shadows are tokens too: soft and Midnight-tinted in light mode, black and stronger in dark mode.
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `shadow-panel` | `0 1px 2px` Midnight 4%, `0 12px 30px -20px` Midnight 22% | `0 1px 2px` black 30%, `0 12px 30px -20px` black 60% | Panels and dialogs |
+| `shadow-card` | `0 1px 2px` Midnight 6%, `0 6px 14px -8px` Midnight 16% | `0 1px 2px` black 35%, `0 6px 14px -8px` black 50% | Pipeline cards |
+| `shadow-lifted` | `0 18px 40px -12px` Midnight 35%, `0 2px 6px` Midnight 12% | `0 18px 40px -12px` black 70%, `0 2px 6px` black 50% | A card being dragged |
+| `shadow-pop` | `0 8px 28px` Midnight 18%, `0 1px 3px` Midnight 12% | `0 8px 28px` black 50%, `0 1px 3px` black 40% | Menus, picker lists, chart tooltips, toasts and the skip link |
+| `shadow-segment` | `0 1px 3px` Midnight 15% | `0 1px 3px` black 50% | The chosen option of a segmented control |
 
 Coral and Marigold sit close together for normal vision, and Marigold is lighter than a chart palette would usually allow. They're the brand's colors, so they stay, and every colored mark has its name or figures beside it in text.
 
@@ -475,7 +494,7 @@ Coral and Marigold sit close together for normal vision, and Marigold is lighter
 
 Contact status, in both modes: Lead Coral, Qualified Marigold, Customer Sea Green.
 
-Tags mix a tint of their color into the panel color, with a solid dot of the full color: about 15% on white with Midnight text in light mode, and about 25% on black with Sea Mist text in dark mode (8.3:1 or more for every stage and status). So they pass contrast whatever the color. The tinted icon squares in Recent activity and on timelines mix their color in the same way: about 22% on white, and about 30% on black. The Late tag is `raspberry-strong` with white text in both modes.
+Tags mix a tint of their color into the panel color, with a solid dot of the full color: 15% on white with Midnight text in light mode, and 25% on black with Sea Mist text in dark mode (8.3:1 or more for every stage and status). So they pass contrast whatever the color. The tinted icon squares in Recent activity and on timelines mix their color in the same way: 22% on white, and 30% on black. The amounts are tokens too, `tint-tag` and `tint-icon`. The Late tag is `raspberry-strong` with white text in both modes.
 
 **Type.** Instrument Sans for everything (page titles 28 px semibold, panel titles 18 px semibold, body 14 to 15 px, nothing under 12 px). Instrument Serif only for the dashboard greeting (56 px). JetBrains Mono with tabular figures for money, counts and percentages. Text keeps a line height of 1.45 at every size.
 
@@ -549,10 +568,10 @@ The Playwright tests start their own servers with their own databases in the sys
 ### 3.12 Testing approach
 
 - **Backend (pytest, `backend/tests/`):** every test gets a new temporary database and a clock fixed at Tuesday, Dec 8, 2026, 10:00 local time. The tests cover every rule in 3.4, every delete rule, stage defaults and close dates, positions and renumbering, customer conversion, search and sort on each table, the dashboard figures against hand-worked data, sample data invariants (every stage present, late deals, overdue follow-ups, won contacts are customers), and the speed check with the large dataset.
-- **Frontend (Vitest, `frontend/src/**/*.test.{ts,tsx}`):** a type check runs first. Everything runs in the `America/Los_Angeles` time zone so a date shifted by a day shows up. The pure functions are tested directly: date and money formats, board totals and the optimistic move, table state in the URL, form defaults when the stage changes. The pages are tested in jsdom with Testing Library, as a user would use them, against a fake API (`src/test/fakeApi.ts`) that answers `fetch` and keeps what was sent: tables, forms and their errors, pickers, delete dialogs, record pages and timelines, the dashboard, the pipeline's menu moves, drags, announcements and failed moves, and the mode toggle (light by default, switching, storing the choice, and a browser that won't store it).
+- **Frontend (Vitest, `frontend/src/**/*.test.{ts,tsx}`):** a type check runs first. Everything runs in the `America/Los_Angeles` time zone so a date shifted by a day shows up. The pure functions are tested directly: date and money formats, board totals and the optimistic move, table state in the URL, form defaults when the stage changes. The pages are tested in jsdom with Testing Library, as a user would use them, against a fake API (`src/test/fakeApi.ts`) that answers `fetch` and keeps what was sent: tables, forms and their errors, pickers, delete dialogs, record pages and timelines, the dashboard, the pipeline's menu moves, drags, announcements and failed moves, and the mode toggle (light by default, switching, storing the choice, and a browser that won't store it). For dark mode, `styles.test.ts` reads `styles.css` and checks every token's light and dark value against 3.8 and the contrast of every text and fill pair in both modes, tags and tints included, which axe can't measure inside charts or over `color-mix()` fills. `colors.test.ts` fails on any color written outside the token blocks, and `theme.test.ts` checks that the script in `index.html` uses the same storage key as the app.
 - **Coverage:** `npm test` measures unit test coverage, with coverage.py for the API (statements, `backend/` apart from its tests) and V8 for the frontend (lines, statements, functions and branches in `src/`). Either one under 80% fails the run.
 - **Checks:** `npm run check` runs the formatters and linters before the tests: Prettier and ESLint (the recommended JavaScript, TypeScript, React Hooks and jsx-a11y rules), ruff format and ruff check (ruff's defaults), a cyclomatic complexity limit of 15 per function in both (ESLint `complexity`, ruff `C901`), tsc and ty, and gitleaks over the working tree and every commit. gitleaks allows a key only in the git-ignored `.env` and in `.venv/`; the check also fails if `.env` is tracked or in any commit.
 - **Hooks:** before each commit, a lefthook pre-commit hook formats the staged files, then runs ESLint, ruff check, tsc, ty and gitleaks on what's staged (no tests). In Claude Code, `npm run check:quick` runs when Claude finishes a turn, and a failure is sent back to Claude once to fix. Claude Code also can't change `.env`: edits to it are blocked, and so are shell commands that name it.
 - **CI:** every push to any branch runs one GitHub Actions job, `check`: the secrets check first, then `npm run check` on Linux with the runner's Google Chrome. A failed run keeps the Playwright HTML report for 14 days.
-- **End to end (Playwright, `e2e/`, installed Chrome):** one worker, on the tests' own servers. Every test fails on a console error, a page error or a request that leaves the computer, and creates its own records with unique names. The tests cover every section and action, a refresh and a server restart to prove data is kept, the reset command, moving a card by mouse, by keyboard and from its menu, the mode toggle and its choice surviving a reload, axe (WCAG 2.2 A and AA) on every page and dialog in light and in dark mode, no sideways scrolling at 1440 and 1024 px, and the speed limits on the large dataset, each checked as the median of five tries.
+- **End to end (Playwright, `e2e/`, installed Chrome):** one worker, on the tests' own servers. Every test fails on a console error, a page error or a request that leaves the computer, and creates its own records with unique names. The tests cover every section and action, a refresh and a server restart to prove data is kept, the reset command, moving a card by mouse, by keyboard and from its menu, the mode toggle and its choice surviving a reload (`mode.spec.ts`: the page already dark before the app's code runs, a browser that won't store the choice, the toggle at the foot of the rail on every page at both sizes, and the computed colors of each surface in dark mode), axe (WCAG 2.2 A and AA) on every page and dialog, an open card menu and an open picker list, in light and in dark mode, no sideways scrolling at 1440 and 1024 px, and the speed limits on the large dataset, each checked as the median of five tries.
 - **By hand, in a real browser:** before a change is called done, someone uses what it touches the way a salesperson would, checks each screen in both modes against the brand and the chosen mockups, and watches the console for errors. Passing tests is necessary, but it isn't enough.

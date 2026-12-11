@@ -57,4 +57,7 @@ window.matchMedia = (query: string) =>
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
+  // Each test starts in light mode with nothing stored (R-MODE-2).
+  localStorage.clear()
+  document.documentElement.removeAttribute('data-theme')
 })

@@ -22,7 +22,7 @@ export function Field({
         {label}
         {required && (
           <>
-            <span aria-hidden="true" className="text-raspberry-strong">
+            <span aria-hidden="true" className="text-raspberry-text">
               {' '}
               *
             </span>

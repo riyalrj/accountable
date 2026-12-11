@@ -9,7 +9,7 @@ export interface StageBarPart {
 export function StageBar({
   parts,
   height = 8,
-  empty = '#E6ECEE',
+  empty = 'var(--color-track)',
 }: {
   parts: StageBarPart[]
   height?: number

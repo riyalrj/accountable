@@ -109,7 +109,7 @@ function ActivityFormBody({ entry, onSaved }: { entry: TimelineEntry; onSaved: (
         </Field>
       </div>
       <label className="flex items-center gap-2.5 text-sm font-semibold">
-        <input type="checkbox" className="size-4 accent-[#047D5E]" disabled={!hasFollowUp} {...register('done')} />
+        <input type="checkbox" className="size-4 accent-sea-green-text" disabled={!hasFollowUp} {...register('done')} />
         Follow-up done
         {!hasFollowUp && <span className="font-normal text-ink-muted">(add a follow-up date first)</span>}
       </label>

@@ -74,3 +74,11 @@ export function todayIso(): string {
   const d = new Date()
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
+
+/** Opens every page in this mode: stores it before the page loads, as the
+ * toggle would have (R-MODE-2). */
+export async function startIn(page: Page, mode: 'light' | 'dark') {
+  await page.addInitScript((m) => {
+    localStorage.setItem('accountable-theme', m)
+  }, mode)
+}

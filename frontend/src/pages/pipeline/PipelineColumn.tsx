@@ -134,7 +134,7 @@ export const PipelineColumn = memo(function PipelineColumn({
       </SortableContext>
       {column.hidden > 0 && (
         <p className="flex-none px-1 pt-2 text-[13px]">
-          <Link to={`/deals?stage=${column.stage}`} className="font-semibold text-cerulean-strong">
+          <Link to={`/deals?stage=${column.stage}`} className="font-semibold text-cerulean-text">
             See {column.hidden} older {column.hidden === 1 ? 'deal' : 'deals'}
           </Link>
         </p>

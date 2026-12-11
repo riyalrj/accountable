@@ -151,7 +151,7 @@ export function Picker({
                 <Command.Item
                   value="__none"
                   onSelect={() => choose(null)}
-                  className="cursor-pointer rounded-lg px-2.5 py-2 text-sm text-ink-muted data-[selected=true]:bg-page data-[selected=true]:text-ink data-[selected=true]:outline-2 data-[selected=true]:-outline-offset-2 data-[selected=true]:outline-cerulean-strong"
+                  className="cursor-pointer rounded-lg px-2.5 py-2 text-sm text-ink-muted data-[selected=true]:bg-page data-[selected=true]:text-ink data-[selected=true]:outline-2 data-[selected=true]:-outline-offset-2 data-[selected=true]:outline-focus"
                 >
                   {noneLabel}
                 </Command.Item>
@@ -161,7 +161,7 @@ export function Picker({
                   key={option.id}
                   value={String(option.id)}
                   onSelect={() => choose({ id: option.id, name: option.name })}
-                  className="cursor-pointer rounded-lg px-2.5 py-2 text-sm data-[selected=true]:bg-page data-[selected=true]:outline-2 data-[selected=true]:-outline-offset-2 data-[selected=true]:outline-cerulean-strong"
+                  className="cursor-pointer rounded-lg px-2.5 py-2 text-sm data-[selected=true]:bg-page data-[selected=true]:outline-2 data-[selected=true]:-outline-offset-2 data-[selected=true]:outline-focus"
                 >
                   <span className="block font-medium">{option.name}</span>
                   {option.detail && <span className="block text-xs text-ink-muted">{option.detail}</span>}

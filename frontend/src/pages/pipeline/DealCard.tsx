@@ -44,7 +44,7 @@ export const CardBody = memo(function CardBody({ deal, isFirst, isLast, onMove, 
       </p>
       <div className="mt-1.5 flex min-h-7 items-center justify-between gap-1.5">
         <span
-          className={`flex items-center gap-1.5 text-[13px] ${deal.is_late ? 'font-semibold text-raspberry-strong' : 'text-ink-muted'}`}
+          className={`flex items-center gap-1.5 text-[13px] ${deal.is_late ? 'font-semibold text-raspberry-text' : 'text-ink-muted'}`}
         >
           {deal.is_late && <LateTag />}
           {formatDate(deal.close_date)}
@@ -106,7 +106,7 @@ export function SortableCard({ index, total, measure, ...props }: SortableProps)
         {...attributes}
         {...listeners}
         aria-label={`${deal.name}, ${money(deal.value)}`}
-        className={`${CARD} cursor-grab focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cerulean-strong ${
+        className={`${CARD} cursor-grab focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
           isDragging ? 'outline-2 outline-dashed outline-ink-muted/40' : ''
         }`}
       >

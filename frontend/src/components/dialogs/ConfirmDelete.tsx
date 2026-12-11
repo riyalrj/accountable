@@ -90,7 +90,7 @@ export function ConfirmDelete({
     <AlertDialog.Root open={open} onOpenChange={setOpen}>
       <AlertDialog.Trigger asChild>{trigger}</AlertDialog.Trigger>
       <AlertDialog.Portal>
-        <AlertDialog.Overlay className="fixed inset-0 z-40 bg-ink/45" />
+        <AlertDialog.Overlay className="fixed inset-0 z-40 bg-overlay" />
         <AlertDialog.Content className="panel fixed top-1/2 left-1/2 z-40 w-[calc(100vw-48px)] max-w-[480px] -translate-x-1/2 -translate-y-1/2">
           <ConfirmDeleteBody
             kind={kind}

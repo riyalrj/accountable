@@ -59,13 +59,13 @@ export function DashboardBand({ data }: { data: Dashboard }) {
             <p className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
               {overdue > 0 && (
                 <a href="#follow-ups-title" onClick={goToFollowUps} className={ALERT}>
-                  <span className="dot" style={{ background: '#EF476F' }} aria-hidden="true" />
+                  <span className="dot" style={{ background: 'var(--color-raspberry)' }} aria-hidden="true" />
                   {overdueText(overdue)}
                 </a>
               )}
               {late > 0 && (
                 <Link to="/deals?late=true" className={ALERT}>
-                  <span className="dot" style={{ background: '#EF476F' }} aria-hidden="true" />
+                  <span className="dot" style={{ background: 'var(--color-raspberry)' }} aria-hidden="true" />
                   {lateText(late)}
                 </Link>
               )}

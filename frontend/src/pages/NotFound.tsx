@@ -17,14 +17,14 @@ export function NotFound({ kind }: { kind?: keyof typeof LISTS }) {
         {list ? (
           <p>
             This {kind} doesn't exist. It may have been deleted.{' '}
-            <Link to={list.to} className="font-semibold text-cerulean-strong">
+            <Link to={list.to} className="font-semibold text-cerulean-text">
               Back to {list.label}
             </Link>
           </p>
         ) : (
           <p>
             There's no page at this address.{' '}
-            <Link to="/" className="font-semibold text-cerulean-strong">
+            <Link to="/" className="font-semibold text-cerulean-text">
               Go to the dashboard
             </Link>
           </p>

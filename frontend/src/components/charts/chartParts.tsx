@@ -3,12 +3,17 @@ import { monthTooltip } from '../../lib/dashboardText'
 import { monthLabels, type MonthLabel } from '../../lib/format'
 import type { MonthFigure } from '../../lib/types'
 
-// Shared pieces of the two month charts (plan, phase 7). SVG attributes can't
-// read the Tailwind theme, so the colors are repeated here from styles.css.
-export const SEA_GREEN = '#06D6A0'
-export const INK = '#073B4C'
-export const INK_MUTED = '#52707A'
-export const GRID = '#E3EAEC'
+// Shared pieces of the two month charts (plan, phase 7). The colors are
+// tokens from styles.css: Recharts passes the var() strings to the SVG, and
+// the browser reads them, so the charts follow light and dark mode.
+export const SEA_GREEN = 'var(--color-sea-green)'
+export const INK = 'var(--color-ink)'
+export const INK_MUTED = 'var(--color-ink-muted)'
+export const GRID = 'var(--color-grid)'
+export const CURSOR = 'var(--color-cursor)'
+export const CHART_HOVER = 'var(--color-chart-hover)'
+/** The hollow current month is filled with the panel color. */
+export const PANEL = 'var(--color-panel)'
 export const MONO = "'JetBrains Mono Variable', ui-monospace, monospace"
 export const SANS = "'Instrument Sans Variable', system-ui, sans-serif"
 

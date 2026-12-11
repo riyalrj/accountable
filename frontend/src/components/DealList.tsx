@@ -17,7 +17,7 @@ export function DealList({ deals, show }: { deals: Deal[]; show: 'organization' 
             <p className="flex flex-wrap items-center gap-2 text-[13px] text-ink-muted">
               <StageTag stage={deal.stage} />
               {deal.is_late && <LateTag />}
-              <span className={deal.is_late ? 'font-semibold text-raspberry-strong' : ''}>
+              <span className={deal.is_late ? 'font-semibold text-raspberry-text' : ''}>
                 {formatDate(deal.close_date)}
               </span>
               {show === 'contact' && <span>{deal.contact_name ?? 'No main contact'}</span>}

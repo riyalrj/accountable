@@ -1,5 +1,6 @@
 import { Building2, Check, CircleDollarSign, LayoutDashboard, SquareKanban, Users } from 'lucide-react'
 import { NavLink } from 'react-router'
+import { ModeToggle } from './ModeToggle'
 
 const SECTIONS = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -9,13 +10,14 @@ const SECTIONS = [
   { to: '/pipeline', label: 'Pipeline', icon: SquareKanban, end: false },
 ]
 
-/** The fixed white rail: the wordmark and the five sections (spec 3.7). */
+/** The fixed rail in the panel color: the wordmark, the five sections, and
+ * the mode toggle at its foot, kept at the bottom of the window (spec 3.7). */
 export function Rail() {
   return (
     <nav aria-label="Sections" className="bg-panel">
-      <div className="sticky top-0 px-2.5 py-5">
+      <div className="sticky top-0 flex h-screen flex-col px-2.5 py-5">
         <div className="mb-[22px] grid justify-items-center gap-1.5 text-xs font-bold">
-          <span className="grid size-10 place-items-center rounded-card bg-ink text-sea-green" aria-hidden="true">
+          <span className="grid size-10 place-items-center rounded-card bg-band text-sea-green" aria-hidden="true">
             <Check size={20} strokeWidth={3} />
           </span>
           Accountable
@@ -28,7 +30,7 @@ export function Rail() {
                 end={end}
                 className={({ isActive }) =>
                   `group grid justify-items-center gap-[5px] rounded-card px-0.5 pt-2.5 pb-[9px] text-xs no-underline ${
-                    isActive ? 'bg-ink font-semibold text-white' : 'font-medium hover:bg-page'
+                    isActive ? 'bg-band font-semibold text-white' : 'font-medium hover:bg-page'
                   }`
                 }
               >
@@ -47,6 +49,9 @@ export function Rail() {
             </li>
           ))}
         </ul>
+        <div className="mt-auto">
+          <ModeToggle />
+        </div>
       </div>
     </nav>
   )

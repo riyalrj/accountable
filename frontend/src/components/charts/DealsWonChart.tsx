@@ -3,7 +3,18 @@ import { dealsSummary } from '../../lib/dashboardText'
 import { niceTicks } from '../../lib/format'
 import type { MonthFigure } from '../../lib/types'
 import { ChartSummary } from './ChartSummary'
-import { GRID, INK_MUTED, MONO, MonthTick, MonthTooltip, SEA_GREEN, axisLabels, useWidth } from './chartParts'
+import {
+  CHART_HOVER,
+  GRID,
+  INK_MUTED,
+  MONO,
+  MonthTick,
+  MonthTooltip,
+  PANEL,
+  SEA_GREEN,
+  axisLabels,
+  useWidth,
+} from './chartParts'
 
 /** Deals won per month: Sea Green columns, at most 24 px wide, with rounded
  * tops. This month is a hollow column (R-DASH-2). */
@@ -45,14 +56,14 @@ export function DealsWonChart({ months }: { months: MonthFigure[] }) {
           />
           <Tooltip
             content={(props) => <MonthTooltip {...props} current={current} />}
-            cursor={{ fill: 'rgba(7, 59, 76, 0.04)' }}
+            cursor={{ fill: CHART_HOVER }}
             isAnimationActive={false}
           />
           <Bar dataKey="count" maxBarSize={24} radius={[4, 4, 0, 0]} isAnimationActive={false}>
             {months.map((m) => (
               <Cell
                 key={m.month}
-                fill={m.month === current ? '#fff' : SEA_GREEN}
+                fill={m.month === current ? PANEL : SEA_GREEN}
                 stroke={m.month === current ? SEA_GREEN : undefined}
                 strokeWidth={m.month === current ? 2 : 0}
               />

@@ -1,23 +1,80 @@
 @import 'tailwindcss';
 
-/* Every token in docs/spec.md section 3.8. */
-@theme {
+/* Every color and shadow is a token from docs/spec.md section 3.8, with its
+   light value here. No class or component sets a color of its own.
+   `static` writes out every token, including the ones only used as
+   var(--color-...) in TypeScript, such as the stage colors. */
+@theme static {
+  /* Surfaces */
   --color-page: #f0f4f5;
   --color-panel: #ffffff;
+  --color-raised: #ffffff;
+  --color-band: #073b4c;
+  --color-hover: #e3eaec;
+  --color-overlay: rgb(7 59 76 / 0.45);
+
+  /* Text */
   --color-ink: #073b4c;
   --color-ink-muted: #52707a;
   --color-mist: #cdd8db;
+  --color-white: #ffffff;
+  --color-on-accent: #073b4c;
+  --color-control: #7a949c;
+  --color-focus: #0f7799;
+
+  /* Brand fills, the same in both modes */
   --color-sea-green: #06d6a0;
   --color-marigold: #ffc145;
   --color-coral: #f78c6b;
   --color-cerulean: #118ab2;
   --color-raspberry: #ef476f;
+  --color-cerulean-strong: #0f7799;
+  --color-raspberry-strong: #c43a5b;
+  --color-sea-green-hover: #05c493;
+  --color-raspberry-hover: #ad3150;
+
+  /* Colored text */
   --color-sea-green-text: #047d5e;
   --color-marigold-text: #8a6825;
   --color-coral-text: #a15b46;
-  --color-cerulean-strong: #0f7799;
-  --color-raspberry-strong: #c43a5b;
-  --color-control: #7a949c;
+  --color-cerulean-text: #0f7799;
+  --color-raspberry-text: #c43a5b;
+
+  /* White washes on the band: its quiet buttons and the pipeline's bar */
+  --color-band-wash: rgb(255 255 255 / 0.1);
+  --color-band-wash-hover: rgb(255 255 255 / 0.18);
+  --color-band-track: rgb(255 255 255 / 0.15);
+
+  /* Charts */
+  --color-grid: #e3eaec;
+  --color-track: #e6ecee;
+  --color-cursor: #cdd8db;
+  --color-chart-hover: rgb(7 59 76 / 0.04);
+
+  /* Stages: the color, and the text on its heading fill. Negotiation's
+     heading fill is cerulean-strong. */
+  --color-stage-new: #06d6a0;
+  --color-on-stage-new: #073b4c;
+  --color-stage-qualified: #ffc145;
+  --color-on-stage-qualified: #073b4c;
+  --color-stage-proposal: #f78c6b;
+  --color-on-stage-proposal: #073b4c;
+  --color-stage-negotiation: #118ab2;
+  --color-on-stage-negotiation: #ffffff;
+  --color-stage-won: #073b4c;
+  --color-on-stage-won: #ffffff;
+  --color-stage-lost: #cdd8db;
+  --color-on-stage-lost: #073b4c;
+
+  /* How much of its color a tag or an icon square mixes into the panel */
+  --tint-tag: 15%;
+  --tint-icon: 22%;
+
+  --shadow-panel: 0 1px 2px rgb(7 59 76 / 0.04), 0 12px 30px -20px rgb(7 59 76 / 0.22);
+  --shadow-card: 0 1px 2px rgb(7 59 76 / 0.06), 0 6px 14px -8px rgb(7 59 76 / 0.16);
+  --shadow-lifted: 0 18px 40px -12px rgb(7 59 76 / 0.35), 0 2px 6px rgb(7 59 76 / 0.12);
+  --shadow-pop: 0 8px 28px rgb(7 59 76 / 0.18), 0 1px 3px rgb(7 59 76 / 0.12);
+  --shadow-segment: 0 1px 3px rgb(7 59 76 / 0.15);
 
   --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
   --font-serif: 'Instrument Serif', Georgia, serif;
@@ -33,11 +90,50 @@
   --radius-panel: 16px;
   --radius-card: 12px;
   --radius-band: 18px;
+}
 
-  --shadow-panel: 0 1px 2px rgb(7 59 76 / 0.04), 0 12px 30px -20px rgb(7 59 76 / 0.22);
-  --shadow-card: 0 1px 2px rgb(7 59 76 / 0.06), 0 6px 14px -8px rgb(7 59 76 / 0.16);
-  --shadow-lifted: 0 18px 40px -12px rgb(7 59 76 / 0.35), 0 2px 6px rgb(7 59 76 / 0.12);
-  --shadow-pop: 0 8px 28px rgb(7 59 76 / 0.18), 0 1px 3px rgb(7 59 76 / 0.12);
+/* Dark mode (decisions 11 to 13): index.html's script and the toggle set
+   data-theme="dark" on <html>. Only the tokens change; color-scheme turns
+   the browser's own controls dark too. */
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-page: #04232e;
+  --color-panel: #000000;
+  --color-raised: #0c3341;
+  --color-hover: #0e3a49;
+  --color-overlay: rgb(7 59 76 / 0.85);
+
+  --color-ink: #cdd8db;
+  --color-ink-muted: #94abb2;
+  --color-focus: #06d6a0;
+
+  --color-sea-green-text: #51e2bd;
+  --color-marigold-text: #ffd47d;
+  --color-coral-text: #f9af97;
+  --color-cerulean-text: #64b3cd;
+  --color-raspberry-text: #f587a1;
+
+  --color-grid: #173540;
+  --color-track: #173540;
+  --color-cursor: #52707a;
+  --color-chart-hover: rgb(205 216 219 / 0.06);
+
+  /* Midnight would vanish on black, so Won takes Sea Mist and Lost slate
+     (decision 12). */
+  --color-stage-won: #cdd8db;
+  --color-on-stage-won: #073b4c;
+  --color-stage-lost: #52707a;
+  --color-on-stage-lost: #ffffff;
+
+  --tint-tag: 25%;
+  --tint-icon: 30%;
+
+  --shadow-panel: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 30px -20px rgb(0 0 0 / 0.6);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35), 0 6px 14px -8px rgb(0 0 0 / 0.5);
+  --shadow-lifted: 0 18px 40px -12px rgb(0 0 0 / 0.7), 0 2px 6px rgb(0 0 0 / 0.5);
+  --shadow-pop: 0 8px 28px rgb(0 0 0 / 0.5), 0 1px 3px rgb(0 0 0 / 0.4);
+  --shadow-segment: 0 1px 3px rgb(0 0 0 / 0.5);
 }
 
 @layer base {
@@ -62,10 +158,10 @@
   button:disabled {
     cursor: default;
   }
-  /* Focus ring: 2 px cerulean-strong with a 2 px gap; Sea Green on dark
-     surfaces (spec 3.9). */
+  /* Focus ring: 2 px in the focus color with a 2 px gap; Sea Green on the
+     band (spec 3.9). */
   :focus-visible {
-    outline: 2px solid var(--color-cerulean-strong);
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
   .on-dark :focus-visible {
@@ -124,8 +220,8 @@
   }
 
   .band {
-    background: var(--color-ink);
-    color: #fff;
+    background: var(--color-band);
+    color: var(--color-white);
     border-radius: var(--radius-band);
   }
 
@@ -144,31 +240,31 @@
   }
   .btn-primary {
     background: var(--color-sea-green);
-    color: var(--color-ink);
+    color: var(--color-on-accent);
   }
   .btn-primary:hover {
-    background: #05c493;
+    background: var(--color-sea-green-hover);
   }
   .btn-quiet {
     background: var(--color-page);
     color: var(--color-ink);
   }
   .btn-quiet:hover {
-    background: #e3eaec;
+    background: var(--color-hover);
   }
   .btn-on-dark {
-    background: rgb(255 255 255 / 0.1);
-    color: #fff;
+    background: var(--color-band-wash);
+    color: var(--color-white);
   }
   .btn-on-dark:hover {
-    background: rgb(255 255 255 / 0.18);
+    background: var(--color-band-wash-hover);
   }
   .btn-danger {
     background: var(--color-raspberry-strong);
-    color: #fff;
+    color: var(--color-white);
   }
   .btn-danger:hover {
-    background: #ad3150;
+    background: var(--color-raspberry-hover);
   }
   .btn-sm {
     height: 32px;
@@ -213,7 +309,8 @@
     color: var(--color-sea-green-text);
   }
 
-  /* Tags: a light tint with Midnight text and a solid dot (spec 3.8). */
+  /* Tags: a tint of their color mixed into the panel, with a solid dot
+     (spec 3.8). */
   .tag {
     display: inline-flex;
     align-items: center;
@@ -225,7 +322,7 @@
     font-weight: 600;
     line-height: 1;
     white-space: nowrap;
-    background: color-mix(in srgb, var(--c, var(--color-mist)) 15%, #fff);
+    background: color-mix(in srgb, var(--c, var(--color-mist)) var(--tint-tag), var(--color-panel));
     color: var(--color-ink);
   }
   .tag::before {
@@ -237,10 +334,10 @@
   }
   .tag-late {
     background: var(--color-raspberry-strong);
-    color: #fff;
+    color: var(--color-white);
   }
   .tag-late::before {
-    background: #fff;
+    background: var(--color-white);
   }
   .dot {
     display: inline-block;
@@ -281,7 +378,7 @@
     margin-top: 6px;
     font-size: 13px;
     font-weight: 500;
-    color: var(--color-raspberry-strong);
+    color: var(--color-raspberry-text);
   }
   .field-hint {
     margin-top: 6px;
@@ -310,20 +407,22 @@
     color: var(--color-ink-muted);
     cursor: pointer;
   }
+  /* The chosen option sits on raised, so it still stands out in dark mode
+     where its track is the black panel (Log activity's type). */
   .segmented > :is(button[aria-pressed='true'], label:has(input:checked)) {
-    background: var(--color-panel);
+    background: var(--color-raised);
     color: var(--color-ink);
-    box-shadow: 0 1px 3px rgb(7 59 76 / 0.15);
+    box-shadow: var(--shadow-segment);
   }
   .segmented > label:has(input:focus-visible) {
-    outline: 2px solid var(--color-cerulean-strong);
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
 
   .popover {
     z-index: 50;
     border-radius: 12px;
-    background: var(--color-panel);
+    background: var(--color-raised);
     box-shadow: var(--shadow-pop);
   }
 }
