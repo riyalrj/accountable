@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
+import { ContactForm } from "@/components/contact-form";
 import { DealForm } from "@/components/deal-form";
 import type { Deal } from "@/lib/types";
 import {
@@ -205,4 +206,50 @@ test("what the backend refuses is shown beside its field", async () => {
     message,
   );
   expect(within(screen.getByRole("dialog")).queryByRole("alert")).not.toBeInTheDocument();
+});
+
+const LINKED = {
+  organization_id: 2,
+  organization_name: "Summit Legal",
+  contact_id: 2,
+  contact_name: "Omar Farouk",
+};
+
+test("the linked records are named before the lists have loaded", () => {
+  const never = () => new Promise(() => {});
+  edit(LINKED, { "GET organizations": never, "GET contacts": never });
+  expect(screen.getByRole("combobox", { name: "Organization" })).toHaveTextContent("Summit Legal");
+  expect(screen.getByRole("combobox", { name: "Main contact" })).toHaveTextContent("Omar Farouk");
+});
+
+test("if the lists can't be loaded the form says so, and they can be loaded again", async () => {
+  let running = false;
+  const list = (records: unknown) => () =>
+    running ? records : answer({ message: "Something went wrong. Try again.", fields: {} }, 500);
+  const changes = edit(LINKED, {
+    "GET organizations": list(LISTS["GET organizations"]),
+    "GET contacts": list(LISTS["GET contacts"]),
+  });
+  const alert = await screen.findByRole("alert");
+  expect(alert).toHaveTextContent("The organizations and contacts couldn't be loaded.");
+  expect(alert).toHaveTextContent("Something went wrong.");
+  expect(screen.getByRole("combobox", { name: "Organization" })).toHaveTextContent("Summit Legal");
+
+  running = true;
+  await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+  await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
+  await choose("Organization", "Harbor Foods");
+  await save();
+  await waitFor(() => expect(changes[0]?.body).toEqual({ organization_id: 1 }));
+});
+
+test("the contact form does the same", async () => {
+  pretendBackend({
+    "GET organizations": () => answer({ message: "Something went wrong.", fields: {} }, 500),
+  });
+  const { organization_id, organization_name } = LINKED;
+  draw(<ContactForm contact={contact({ organization_id, organization_name })} onClose={onClose} />);
+  expect(await screen.findByRole("alert")).toHaveTextContent("couldn't be loaded");
+  expect(screen.getByRole("combobox", { name: "Organization" })).toHaveTextContent("Summit Legal");
+  expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
 });

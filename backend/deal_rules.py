@@ -8,9 +8,10 @@ The board, the deal form and the deal's page all come through here, so the rules
 - Every change of stage adds an entry to the timeline.
 """
 
+from collections.abc import Mapping
 from typing import NamedTuple
 
-from sqlalchemy import Connection, bindparam, delete, func, insert, select, update
+from sqlalchemy import Connection, bindparam, delete, func, insert, or_, select, update
 
 from backend import clock
 from backend.errors import ApiError, out_of_date, wrong
@@ -99,15 +100,43 @@ def undo(connection: Connection, stage_change_id: int) -> int:
     connection.execute(update(deals).where(deals.c.id == deal["id"]).values(restored))
     place(connection, deal["id"], moved["from_stage"], before["position"])
     renumber(connection, moved["to_stage"])
-    if moved["to_stage"] == "Won" and before["contact_status"] is not None:
+    if moved["to_stage"] == "Won" and before["contact_status"] not in (None, "customer"):
+        restore_status(connection, moved)
+    connection.execute(delete(stage_changes).where(this_move))
+    return deal["id"]
+
+
+def restore_status(connection: Connection, moved: Mapping) -> None:
+    """Puts the main contact's status back, unless another deal has been won with them since.
+
+    That deal keeps them a customer. If its own move can be undone, the status is passed on to it,
+    so undoing both puts it back.
+    """
+    before = moved["before"]
+    latest = func.max(stage_changes.c.id)
+    next_win = connection.execute(
+        select(latest)
+        .select_from(deals.outerjoin(stage_changes))
+        .where(deals.c.contact_id == before["contact_id"], deals.c.stage == "Won")
+        .group_by(deals.c.id)
+        # A deal added straight into Won has no stage change.
+        .having(or_(latest > moved["id"], deals.c.created_at > moved["changed_at"]))
+        .order_by(latest)
+    ).first()
+    if next_win is None:
         # A status changed by hand since the move is left alone.
         connection.execute(
             update(contacts)
-            .where(contacts.c.id == deal["contact_id"], contacts.c.status == "customer")
+            .where(contacts.c.id == before["contact_id"], contacts.c.status == "customer")
             .values(status=before["contact_status"])
         )
-    connection.execute(delete(stage_changes).where(this_move))
-    return deal["id"]
+        return
+
+    its_move = stage_changes.c.id == next_win[0]
+    its_before = connection.scalar(select(stage_changes.c.before).where(its_move))
+    if its_before and its_before["contact_status"] == "customer":
+        passed_on = its_before | {"contact_status": before["contact_status"]}
+        connection.execute(update(stage_changes).where(its_move).values(before=passed_on))
 
 
 def changed_since(what: str) -> ApiError:

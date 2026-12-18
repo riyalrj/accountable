@@ -44,6 +44,19 @@ The totals took 0.2 to 0.5 seconds to change after a drop. The cause was React's
 - **React's development version** has no warnings in any end-to-end test.
 - From a million dollars, cards on the board show a short figure such as $1.25M, because the whole one doesn't fit at 1280 pixels wide. Columns do the same from ten million. Pointing at it shows the whole figure, and it's in the Deals table.
 
+## What the review found
+
+The branch was reviewed with `docs/REVIEW.md`, and everything it found is fixed. All but the last have their own tests:
+
+- Another page on the same computer could download the whole database through Vite.
+- The delete dialog got stuck, with no message, if it couldn't check the linked records. A form's lists failed silently too.
+- The date at the top stayed on yesterday if the app was left open past midnight.
+- A done follow-up given a new date stayed done. It's now still to do.
+- Undoing one of two wins with the same contact made them a lead again. They now stay a customer until both are undone.
+- Deleting a record that's already gone, from another tab, left it in the table.
+- Half an emoji in a name gave an error from the server. The form now says what's wrong.
+- A copy of the data cut off part-way could have been committed. Git now ignores all of `data/`.
+
 ## Compared with the mockup
 
 The dashboard and the board were measured against mockup 2, text by text and shape by shape, and what differed was fixed. At 1440 pixels wide, everything is now within about a pixel. Three differences are on purpose:

@@ -17,6 +17,17 @@ test("the current section is marked in the navigation", async () => {
   expect(screen.getByRole("link", { name: "Dashboard" })).not.toHaveAttribute("aria-current");
 });
 
+test("the date at the top changes at midnight, with the app left open", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true, now: new Date("2026-12-31T23:58:30") });
+  pretendBackend({ "GET stages": STAGES, "GET contacts": [] });
+  open("/contacts", routes);
+  expect(await screen.findByText("Thursday, December 31, 2026")).toBeVisible();
+  await act(() => vi.advanceTimersByTimeAsync(60_000));
+  expect(screen.getByText("Thursday, December 31, 2026")).toBeVisible();
+  await act(() => vi.advanceTimersByTimeAsync(90_000));
+  expect(screen.getByText("Friday, January 1, 2027")).toBeVisible();
+});
+
 test("an unknown address says so and links to the dashboard", async () => {
   pretendBackend({ "GET stages": STAGES });
   open("/nothing-here", routes);

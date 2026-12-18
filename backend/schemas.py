@@ -39,6 +39,9 @@ def text(limit: int, if_blank: str | None = None):
             raise refuse("Enter some text.")
         if len(value.strip()) > limit:
             raise refuse(f"Use {limit:,} characters or fewer.")
+        # Half an emoji, which can't be stored
+        if re.search(r"[\ud800-\udfff]", value):
+            raise refuse("This has a character that can't be saved. Type it again.")
         return value.strip()
 
     return BeforeValidator(check)

@@ -33,8 +33,8 @@ type DealFormProps = {
 export function DealForm({ deal, stage: firstStage = "New", onClose }: DealFormProps) {
   const save = useSave();
   const { stages, usualProbability } = useStages();
-  const organizations = useOrganizations().data ?? [];
-  const contacts = useContacts().data ?? [];
+  const organizations = useOrganizations();
+  const contacts = useContacts();
   const startsAt = deal?.stage ?? firstStage;
   const form = useForm({
     defaultValues: {
@@ -73,6 +73,7 @@ export function DealForm({ deal, stage: firstStage = "New", onClose }: DealFormP
       title={deal ? "Edit deal" : "Add a deal"}
       action={deal ? "Save changes" : "Add deal"}
       form={form}
+      lists={{ organizations, contacts }}
       onClose={onClose}
       save={async (typed) => {
         const values = {
@@ -112,7 +113,8 @@ export function DealForm({ deal, stage: firstStage = "New", onClose }: DealFormP
               <LinkPicker
                 {...control}
                 noun="organization"
-                options={organizations}
+                options={organizations.data ?? []}
+                linked={deal && { id: deal.organization_id, name: deal.organization_name }}
                 value={field.value}
                 onChange={field.onChange}
               />
@@ -129,11 +131,12 @@ export function DealForm({ deal, stage: firstStage = "New", onClose }: DealFormP
               <LinkPicker
                 {...control}
                 noun="main contact"
-                options={contacts.map(({ id, name, organization_name }) => ({
+                options={(contacts.data ?? []).map(({ id, name, organization_name }) => ({
                   id,
                   name,
                   detail: organization_name,
                 }))}
+                linked={deal && { id: deal.contact_id, name: deal.contact_name }}
                 value={field.value}
                 onChange={field.onChange}
               />

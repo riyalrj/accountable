@@ -1,4 +1,14 @@
-import { button, expect, FAILED_REQUEST, message, names, runCommand, test } from "./app";
+import {
+  button,
+  choose,
+  expect,
+  FAILED_REQUEST,
+  message,
+  names,
+  row,
+  runCommand,
+  test,
+} from "./app";
 
 test.describe("with no records", () => {
   test.beforeEach(() => runCommand("clear"));
@@ -71,5 +81,45 @@ test.describe("when the backend can't be reached", () => {
     await page.unroute("/api/**");
     await form.getByRole("button", { name: "Add contact" }).click();
     await expect(message(page, "Ines Duarte added")).toBeVisible();
+  });
+
+  test("deleting says so, and works once it's back", async ({ page }) => {
+    await page.goto("/organizations");
+    await expect(names(page)).toHaveCount(20);
+    await page.route("/api/**", (route) => route.fulfill({ status: 502, body: "" }));
+    await button(page, "Delete Harbor Foods").click();
+    const dialog = page.getByRole("alertdialog");
+    await expect(dialog.getByRole("alert")).toContainText("can't be reached", { timeout: 10_000 });
+    await expect(dialog.getByRole("button", { name: "Delete" })).toBeDisabled();
+
+    await page.unroute("/api/**");
+    await dialog.getByRole("button", { name: "Try again" }).click();
+    await expect(dialog).toContainText("will be kept, with no organization set.");
+    await dialog.getByRole("button", { name: "Delete" }).click();
+    await expect(message(page, "Harbor Foods deleted")).toBeVisible();
+    await expect(names(page)).toHaveCount(19);
+  });
+
+  test("a form says which lists are missing, and can load them again", async ({ page }) => {
+    await page.goto("/deals");
+    const linked = await row(page, "Claims portal").getByRole("cell").nth(1).innerText();
+    await page.route("/api/**", (route) => route.fulfill({ status: 502, body: "" }));
+    await button(page, "Edit Claims portal").click();
+    const form = page.getByRole("dialog");
+    const organization = form.getByRole("combobox", { name: "Organization" });
+    await expect(organization).toHaveText(linked);
+    const problem = form.getByRole("alert");
+    await expect(problem).toContainText("The organizations and contacts couldn't be loaded.", {
+      timeout: 10_000,
+    });
+    await expect(organization).toHaveText(linked);
+
+    await page.unroute("/api/**");
+    await problem.getByRole("button", { name: "Try again" }).click();
+    await expect(problem).toHaveCount(0);
+    await choose(page, "Organization", "Harbor Foods");
+    await form.getByRole("button", { name: "Save changes" }).click();
+    await expect(message(page, "Changes saved")).toBeVisible();
+    await expect(row(page, "Claims portal")).toContainText("Harbor Foods");
   });
 });

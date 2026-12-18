@@ -23,9 +23,6 @@ const showDate = (date: Date) => format(date, inThisYear(date) ? "MMM d" : "MMM 
 /** "Dec 22", or "Jan 15, 2027" in another year */
 export const showDay = (day: string) => showDate(asDate(day));
 
-/** "December 22, 2026" */
-export const showFullDay = (day: string) => format(asDate(day), "MMMM d, yyyy");
-
 /** "December", from 2026-12 */
 export const monthName = (month: string) => format(asDate(`${month}-01`), "MMMM");
 

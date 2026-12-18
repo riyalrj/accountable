@@ -6,7 +6,6 @@ import {
   monthName,
   showDay,
   showDue,
-  showFullDay,
   showWhen,
   today,
   toTimeInput,
@@ -24,7 +23,6 @@ test("the tests run where the clocks change", () => {
 test("a day is written with its year only if that isn't this year", () => {
   expect(showDay("2026-12-22")).toBe("Dec 22");
   expect(showDay("2027-01-15")).toBe("Jan 15, 2027");
-  expect(showFullDay("2026-12-22")).toBe("December 22, 2026");
   expect(monthName("2026-11")).toBe("November");
 });
 

@@ -1,7 +1,7 @@
 /** Loading and saving. */
 
 import { QueryClient, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 
 import { type Method, request, Unreachable } from "@/lib/api";
 import type {
@@ -11,6 +11,7 @@ import type {
   Deal,
   DealPage,
   Entry,
+  Kind,
   Organization,
   OrganizationPage,
   Stage,
@@ -54,6 +55,14 @@ export const useDeal = (id: string | number) => useData<DealPage>("deals", id);
 export const useTimeline = (kind: "contacts" | "deals", id: string | number) =>
   useData<Entry[]>(kind, id, "timeline");
 export const useDashboard = () => useData<Dashboard>("dashboard");
+
+/** Loads a table again once one of its records turns out to be gone, deleted in another tab. */
+export function useReloadIfGone(kind: Kind, gone: boolean) {
+  const client = useQueryClient();
+  useEffect(() => {
+    if (gone) void client.invalidateQueries({ queryKey: [kind], exact: true });
+  }, [client, kind, gone]);
+}
 
 /**
  * Returns a function that saves a change, then reloads whatever is on screen. Everything loaded

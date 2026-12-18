@@ -28,10 +28,13 @@ def add_activity(new: NewActivity, db: Db):
 @router.patch("/{id}")
 def change_activity(id: RecordId, changes: ActivityChanges, db: Db):
     with db.write() as connection:
+        activity = find(connection, activities, id)
         values = changes.given()
-        changed = find(connection, activities, id) | values
-        # Done only means something with a follow-up date, so removing the date clears it.
-        values["done"] = changed["done"] and changed["follow_up_date"] is not None
+        day = values.get("follow_up_date", activity["follow_up_date"])
+        # Done is about one follow-up date. A new date is still to do, and with no date there's
+        # nothing to have done.
+        done = values.get("done", activity["done"] and day == activity["follow_up_date"])
+        values["done"] = done and day is not None
         connection.execute(update(activities).where(activities.c.id == id).values(values))
         return timelines.of_activity(connection, id)
 

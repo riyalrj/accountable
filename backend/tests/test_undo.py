@@ -1,5 +1,7 @@
 """B8: undoing a move to Won or Lost."""
 
+from itertools import permutations
+
 import pytest
 
 CLOSES = "2027-03-01"
@@ -122,3 +124,67 @@ def test_undoing_lost_leaves_a_contact_who_became_a_customer_alone(api, deal, co
     api.change(f"contacts/{contact['id']}", status="customer")
     undo(api, moved)
     assert api.read(f"contacts/{contact['id']}")["status"] == "customer"
+
+
+class TestAnotherDealWonWithThem:
+    """They're a customer for as long as one of the wins that made them one still stands."""
+
+    @pytest.fixture
+    def status(self, api, contact):
+        return lambda: api.read(f"contacts/{contact['id']}")["status"]
+
+    @pytest.fixture
+    def add_deal(self, api, contact):
+        def add(name, **values):
+            return api.add("deals", name=name, value=1, contact_id=contact["id"], **values)
+
+        return add
+
+    @pytest.mark.parametrize("order", list(permutations(range(3))))
+    def test_the_status_goes_back_with_the_last_win_undone(self, api, add_deal, status, order):
+        moves = [api.move(add_deal(name), "Won") for name in "ABC"]
+        for place in order:
+            assert status() == "customer"
+            undo(api, moves[place])
+        assert status() == "qualified"
+
+    def test_a_win_that_has_been_taken_back_since_does_not_count(self, api, deal, add_deal, status):
+        moved = api.move(deal, "Won")
+        other = add_deal("Labels")
+        api.move(other, "Won")
+        api.move(other, "Negotiation")
+        undo(api, moved)
+        assert status() == "qualified"
+
+    def test_a_deal_won_in_the_form_counts(self, api, deal, add_deal, status):
+        other = add_deal("Labels")
+        moved = api.move(deal, "Won")
+        api.change(f"deals/{other['id']}", stage="Won")
+        undo(api, moved)
+        assert status() == "customer"
+
+    def test_a_deal_added_straight_into_won_counts(self, api, deal, add_deal, status, set_clock):
+        moved = api.move(deal, "Won")
+        set_clock(2026, 12, 18, 14, 33)
+        add_deal("Labels", stage="Won")
+        undo(api, moved)
+        assert status() == "customer"
+
+    def test_an_earlier_win_does_not(self, api, contact, deal, add_deal, status, set_clock):
+        add_deal("Labels", stage="Won")
+        api.move(add_deal("Signs"), "Won")
+        set_clock(2026, 12, 18, 14, 33)
+        api.change(f"contacts/{contact['id']}", status="qualified")
+        undo(api, api.move(deal, "Won"))
+        assert status() == "qualified"
+
+    def test_a_status_set_by_hand_between_two_wins_comes_back(
+        self, api, contact, deal, add_deal, status
+    ):
+        first = api.move(deal, "Won")
+        api.change(f"contacts/{contact['id']}", status="lead")
+        second = api.move(add_deal("Labels"), "Won")
+        undo(api, first)
+        assert status() == "customer"
+        undo(api, second)
+        assert status() == "lead"

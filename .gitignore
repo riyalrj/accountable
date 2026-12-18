@@ -43,6 +43,9 @@ htmlcov/
 coverage.xml
 coverage/
 
+# Your data and the copies of it, finished or not
+/data/
+
 # Local databases
 *.db
 *.sqlite

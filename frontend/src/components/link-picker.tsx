@@ -16,6 +16,8 @@ type LinkPickerProps = {
   /** What's being chosen: "organization" */
   noun: string;
   options: Option[];
+  /** The record that's linked now, so it's there even if the list couldn't be loaded */
+  linked?: { id: number | null; name: string | null };
   value: number | null;
   onChange: (id: number | null) => void;
   "aria-invalid"?: boolean;
@@ -23,9 +25,21 @@ type LinkPickerProps = {
 };
 
 /** Chooses a record to link to, from a list you can search. */
-export function LinkPicker({ noun, options, value, onChange, ...control }: LinkPickerProps) {
+export function LinkPicker({
+  noun,
+  options: list,
+  linked,
+  value,
+  onChange,
+  ...control
+}: LinkPickerProps) {
   const [open, setOpen] = useState(false);
   const none = `No ${noun}`;
+  const { id: linkedId, name: linkedName } = linked ?? {};
+  const options =
+    linkedId && linkedName && !list.some(({ id }) => id === linkedId)
+      ? [{ id: linkedId, name: linkedName }, ...list]
+      : list;
   const chosen = options.find((option) => option.id === value);
   const choose = (id: number | null) => {
     onChange(id);

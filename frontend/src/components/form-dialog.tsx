@@ -1,10 +1,14 @@
+import type { UseQueryResult } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import type { FieldValues, Path, UseFormReturn } from "react-hook-form";
 import { toast } from "sonner";
 
+import { Problem } from "@/components/problem";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { ApiError } from "@/lib/api";
+
+type Lists = Record<string, UseQueryResult<unknown>>;
 
 type FormDialogProps<Values extends FieldValues> = {
   title: string;
@@ -13,6 +17,8 @@ type FormDialogProps<Values extends FieldValues> = {
   action: string;
   /** Saves, and returns the short message to show afterwards */
   save: (values: Values) => Promise<string>;
+  /** The lists its fields choose from, by name: { organizations } */
+  lists?: Lists;
   onClose: () => void;
   children: ReactNode;
 };
@@ -26,6 +32,7 @@ export function FormDialog<Values extends FieldValues>({
   form,
   action,
   save,
+  lists = {},
   onClose,
   children,
 }: FormDialogProps<Values>) {
@@ -60,11 +67,8 @@ export function FormDialog<Values extends FieldValues>({
         <DialogTitle>{title}</DialogTitle>
         <form onSubmit={submit} noValidate className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4">
           {children}
-          {errors.root && (
-            <p role="alert" className="col-span-2 rounded-control bg-alert-wash px-4 py-3 text-alert">
-              {errors.root.message}
-            </p>
-          )}
+          <ListsProblem lists={lists} />
+          {errors.root && <Problem className="col-span-2">{errors.root.message}</Problem>}
           <div className="col-span-2 mt-2 flex justify-end gap-2">
             <Button variant="soft" onClick={onClose}>
               Cancel
@@ -76,5 +80,22 @@ export function FormDialog<Values extends FieldValues>({
         </form>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** Says which lists couldn't be loaded. It stays there while they're being tried again. */
+function ListsProblem({ lists }: { lists: Lists }) {
+  const failed = Object.entries(lists).filter(([, list]) => !list.data && list.isFetched);
+  if (failed.length === 0) return null;
+  const names = failed.map(([name]) => name).join(" and ");
+  const error = failed.find(([, list]) => list.error)?.[1].error;
+  return (
+    <Problem
+      className="col-span-2"
+      retrying={failed.some(([, list]) => list.isFetching)}
+      onRetry={() => failed.forEach(([, list]) => void list.refetch())}
+    >
+      The {names} couldn't be loaded. {error?.message}
+    </Problem>
   );
 }

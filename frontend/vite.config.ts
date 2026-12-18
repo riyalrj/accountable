@@ -14,17 +14,23 @@ if (!process.env.VITEST && process.env.ACCOUNTABLE_REACT !== "development") {
   process.env.NODE_ENV = "production";
 }
 
+const inRepo = (path: string) => fileURLToPath(new URL(`../${path}`, import.meta.url));
+
 export default defineConfig({
   // Vite allows one server for each cache folder. With one for each port, the end-to-end tests
   // can run while the app is open.
-  cacheDir: fileURLToPath(new URL(`../node_modules/.vite/${port}`, import.meta.url)),
+  cacheDir: inRepo(`node_modules/.vite/${port}`),
   plugins: [react(), tailwindcss()],
-  resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
+  resolve: { alias: { "@": inRepo("frontend/src") } },
   server: {
     host: "localhost",
     port,
     // Stop with a message if the port is taken, so the address is always the documented one.
     strictPort: true,
+    // Normally Vite hands out any file in the repo, your data included, and lets any page from this
+    // computer read it. Here it's only the frontend's own files, and only for the app itself.
+    cors: false,
+    fs: { allow: [inRepo("frontend"), inRepo("node_modules")] },
     // Vite changes the Host header unless told not to, and the backend checks it against the Origin.
     proxy: { "/api": { target: `http://127.0.0.1:${backendPort}`, changeOrigin: false } },
   },

@@ -118,7 +118,7 @@ These rules hold wherever the change is made: the board, the table, or the deal'
 - **B6** Each column has an add button that opens the deal form at that stage. New deals, and deals whose stage was changed on another screen, go to the top of their column.
 - **B7** Cards can also be moved with the keyboard.
 - **B8** After a card moves to Won or Lost from another column, a message says what changed and has an Undo button. It stays for 10 seconds, and longer while the pointer or keyboard focus is on it.
-  - Undo puts back the deal's stage, place in its column, probability and close date, and the main contact's status if the move changed it. It also removes the move's timeline entry, so the dashboard's figures are as they were before.
+  - Undo puts back the deal's stage, place in its column, probability and close date, and the main contact's status if the move changed it. If another deal has been won with them since, they stay a customer until that one is undone too. It also removes the move's timeline entry, so the dashboard's figures are as they were before.
   - If the deal's stage, close date or main contact has been changed again since the move, Undo changes nothing and says why. Other edits, such as a new name or value, are kept.
 
 ### Dashboard
@@ -163,7 +163,7 @@ Browser  ->  React app (Vite, port 5173)  ->  /api  ->  FastAPI (port 8000)  -> 
 ```
 
 - `npm run dev` starts both halves and prints the address to open, http://localhost:5173. Vite passes `/api` requests on to FastAPI, so the browser only deals with one address.
-- Both halves listen only on the computer they run on. There's no sign-in, so nobody else on the network should be able to open the app.
+- Both halves listen only on the computer they run on. There's no sign-in, so nobody else on the network should be able to open the app. A website open in the same browser can't read anything from it either, even one running on the same computer, and Vite hands out only the frontend's own files.
 - The backend owns the rules D1 to D3, the dashboard's figures and the checks on what's saved. The frontend shows the results, so a rule behaves the same on every screen.
 - The exception is the board's totals. The browser adds those up from the cards it already has, so they change the moment a card is dropped, while the save happens behind it.
 
@@ -186,7 +186,7 @@ All in one SQLite file, `data/accountable.db`, which git ignores.
 - **Before** holds what a move to Won or Lost replaced: the deal's position, probability and close date, and who the main contact was and their status. Undo reads it from here. It goes ahead only if this is the deal's latest stage change, the close date is still the day of the move and the main contact is the same person.
 - **Industry** is free text, with suggestions from the industries already used.
 - **Website** gets `https://` added if it's missing, and only web addresses are accepted.
-- **Done** only means something with a follow-up date. Removing the date clears it.
+- **Done** only means something with a follow-up date. Removing the date clears it, and so does changing it, because the new date is still to do.
 - **Dates and times:** close and follow-up dates are plain dates. Other times are stored in UTC and shown in the computer's own time. "Today" is the computer's local date, and the backend gets it from one function so tests can set it.
 
 ### Figures

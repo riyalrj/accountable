@@ -1,5 +1,7 @@
 """Adding, reading, changing and deleting every kind of record."""
 
+import json
+
 import pytest
 
 ORGANIZATION = {
@@ -225,6 +227,16 @@ class TestWrongValues:
             "organization_id": "This one has been deleted. Choose another."
         }
 
+    @pytest.mark.parametrize("field", ["name", "website", "industry", "notes"])
+    def test_half_an_emoji_is_refused(self, api, field):
+        sent = json.dumps(ORGANIZATION | {field: "Harbor \ud83d.example"})
+        headers = {"Content-Type": "application/json"}
+        response = api.post("/api/organizations", content=sent, headers=headers)
+        assert response.status_code == 422
+        message = "This has a character that can't be saved. Type it again."
+        assert response.json()["fields"] == {field: message}
+        assert api.add("organizations", name="Harbor \U0001f41f")["name"] == "Harbor \U0001f41f"
+
     def test_something_unreadable_gets_a_message_too(self, api):
         response = api.post("/api/deals", content="{", headers={"Content-Type": "application/json"})
         assert response.status_code == 422
@@ -282,6 +294,19 @@ def test_removing_the_follow_up_date_clears_done(api):
     assert api.change(address, done=True)["done"] is True
     assert api.change(address, follow_up_date=None)["done"] is False
     assert api.change(address, done=True)["done"] is False
+
+
+def test_a_done_follow_up_given_a_new_date_is_to_do_again(api):
+    contact = api.add("contacts", **CONTACT)
+    added = api.add("activities", **ACTIVITY, done=True, contact_id=contact["id"])
+    address = f"activities/{added['id']}"
+    same_date = {"description": "Asked for two quotes", "follow_up_date": ACTIVITY["follow_up_date"]}
+    assert api.change(address, **same_date)["done"] is True
+    assert api.read("dashboard")["follow_ups"] == []
+
+    assert api.change(address, follow_up_date="2026-12-24")["done"] is False
+    assert [f["id"] for f in api.read("dashboard")["follow_ups"]] == [added["id"]]
+    assert api.change(address, follow_up_date="2026-12-28", done=True)["done"] is True
 
 
 def test_an_activity_can_be_dated_in_the_past(api):

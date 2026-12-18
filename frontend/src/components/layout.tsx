@@ -1,5 +1,6 @@
 import { cn } from "cn";
 import { format } from "date-fns";
+import { useSyncExternalStore } from "react";
 import { NavLink, Outlet, ScrollRestoration } from "react-router";
 import { Toaster } from "sonner";
 
@@ -39,9 +40,7 @@ export function Layout() {
             </NavLink>
           ))}
         </nav>
-        <p className="num ml-auto text-[14px] text-quiet">
-          {format(new Date(), "EEEE, MMMM d, yyyy")}
-        </p>
+        <TodaysDate />
       </header>
       <main>
         <Loaded query={stages}>
@@ -67,4 +66,15 @@ export function Layout() {
       />
     </div>
   );
+}
+
+function everyMinute(check: () => void) {
+  const timer = setInterval(check, 60_000);
+  return () => clearInterval(timer);
+}
+
+/** Checked every minute, so it's right after midnight if the app is left open. */
+function TodaysDate() {
+  const date = useSyncExternalStore(everyMinute, () => format(new Date(), "EEEE, MMMM d, yyyy"));
+  return <p className="num ml-auto text-[14px] text-quiet">{date}</p>;
 }

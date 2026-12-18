@@ -21,7 +21,7 @@ type ContactFormProps = { contact?: Contact; onClose: () => void };
 /** Adds a contact, or edits the one it's given. A new contact starts as a lead. */
 export function ContactForm({ contact, onClose }: ContactFormProps) {
   const save = useSave();
-  const organizations = useOrganizations().data ?? [];
+  const organizations = useOrganizations();
   const form = useForm({
     defaultValues: {
       name: contact?.name ?? "",
@@ -39,6 +39,7 @@ export function ContactForm({ contact, onClose }: ContactFormProps) {
       title={contact ? "Edit contact" : "Add a contact"}
       action={contact ? "Save changes" : "Add contact"}
       form={form}
+      lists={{ organizations }}
       onClose={onClose}
       save={async (values) => {
         if (contact) {
@@ -69,7 +70,8 @@ export function ContactForm({ contact, onClose }: ContactFormProps) {
               <LinkPicker
                 {...control}
                 noun="organization"
-                options={organizations}
+                options={organizations.data ?? []}
+                linked={contact && { id: contact.organization_id, name: contact.organization_name }}
                 value={field.value}
                 onChange={field.onChange}
               />

@@ -14,7 +14,7 @@ There's no app code yet, so almost everything is new.
 |---|---|
 | `package.json`, `package-lock.json` | The commands below, with `frontend/` as a workspace |
 | `pyproject.toml`, `uv.lock`, `.python-version` | Python 3.12, the backend's libraries and the pytest settings |
-| `data/` | Made by the app: `accountable.db` and `backups/`. Git already ignores `*.db`. |
+| `data/` | Made by the app: `accountable.db` and `backups/`. Git ignores the whole folder. |
 
 | Command | What it runs |
 |---|---|
@@ -74,7 +74,7 @@ Unit tests sit beside the file they test, as `*.test.ts` or `*.test.tsx`.
 
 - `docs/STATUS.md` changes at the end of every phase. By the end it says how to install, run, test, reset and clear the app, and how to go back to a copy of the data.
 - `AGENTS.md` isn't touched by the build. The course's Test stage adds `npm test` to it.
-- `README.md`, `docs/intent.md`, `docs/TECH_STACK.md`, `docs/mockups/`, `course/` and `.gitignore` stay as they are.
+- `README.md`, `docs/intent.md`, `docs/TECH_STACK.md`, `docs/mockups/` and `course/` stay as they are. `.gitignore` gets one line, for `data/`.
 
 ## Order of work
 
@@ -91,7 +91,7 @@ There are seven phases. Each one ends with something that works, `npm test` pass
 ### Details the spec leaves open
 
 - **Position** starts at 0, and means the card's place in its column after it has been taken out of its old place. A position past the end means the end.
-- **Undo and the contact's status:** Undo puts the status back only if the move changed it and it's still customer. If it was changed by hand since, it's left alone.
+- **Undo and the contact's status:** Undo puts the status back only if the move changed it and it's still customer. If it was changed by hand since, it's left alone. If another deal has been won with them since, they stay a customer, and the old status is passed on to that deal's own Undo.
 - **The move's answer** also says who became a customer, if anyone did, because the message names them. This is one addition to the spec's API.
 - **The delete message** gets its counts from `GET /{kind}/{id}` when the dialog opens, so they're up to date.
 - **After saving:** adding or editing closes the form, stays on the same screen and shows a short message. Deleting a record from its own page goes back to its table.
@@ -214,7 +214,7 @@ Most likely and most costly first.
 | **Search misses a column.** TanStack Table decides whether a column can be searched from its first row, so one blank email could leave out every email. | Say which columns can be searched, and test with a blank first row. The same test covers blanks sorting last. |
 | **Tests change real data.** | Tests always set `ACCOUNTABLE_DB` to a file in `tmp/` or pytest's own folder, and use ports 5183 and 8010. The test set-up stops if the path is inside `data/`. |
 | **The two halves don't stop or start cleanly**, mostly on Windows: a program left running keeps its port. | No automatic backend restart, which adds one more program to leave behind. A port in use gives a clear message. Starting, Ctrl+C and starting again is checked by hand on this Windows machine. |
-| **Another website reaches the local app** through the browser. | Listen only on 127.0.0.1, accept only local host names, and refuse any request whose `Origin` is another site. Accepting only JSON wouldn't be enough, because Undo sends no data. Website links must start with `http://` or `https://`. |
+| **Another website reaches the local app** through the browser. | Listen only on 127.0.0.1, accept only local host names, and refuse any request whose `Origin` is another site. Vite normally hands out any file in the repo, the database included, to any page from the same computer, so it's limited to the frontend's files and to the app itself. Accepting only JSON wouldn't be enough, because Undo sends no data. Website links must start with `http://` or `https://`. |
 | **The look drifts from the mockup.** shadcn/ui adds outlines, and Recharts has its own colors. | Restyle the shared pieces in phases 1 and 3, before they're copied around, then compare again in phase 7. |
 | **Speed tests fail at random** on a busy computer. | Use the middle of five measurements. |
 
@@ -253,7 +253,7 @@ Each test gets its own database file, and a fixed day where dates matter.
 | `test_records.py` | Organizations, contacts, deals and activities can be added, listed, read, changed and deleted. Counts and linked names are right. Each delete keeps and removes what T8 says. Every wrong value gets a 422 with a plain message for its field, and a missing record gets a 404. `https://` is added to websites, and other kinds of address are refused. Leaving a field out of a change keeps it, and sending it empty clears it. |
 | `test_deal_rules.py` | D1 to D3 when a deal is added, edited and moved. A probability set by hand stays until the next change of stage. Won and Lost are always 100% and 0%, with a close date that isn't in the future. Moving out of Won keeps the date and the contact's status. Every change of stage adds one entry, and other edits add none. |
 | `test_moves.py` | A card lands at the top, middle, bottom and past the end of a column, and in an empty one. Moving within a column changes only the order. Positions have no gaps or repeats after moves, adds and deletes. If any part of a save fails, nothing changes. |
-| `test_undo.py` | Undo after Won and Lost restores stage, place, probability, close date and the contact's status, and removes the entry. It's refused if the stage, close date or main contact has changed since, or if it was already undone. A new name or value is kept. A status changed by hand is left alone. |
+| `test_undo.py` | Undo after Won and Lost restores stage, place, probability, close date and the contact's status, and removes the entry. It's refused if the stage, close date or main contact has changed since, or if it was already undone. A new name or value is kept. A status changed by hand is left alone. After several wins with one contact, undone in any order, they stay a customer until the last one. |
 | `test_timelines.py` | Newest first. A contact's timeline includes their deals' entries with the deal's name, and follows the deal when its main contact changes. |
 | `test_figures.py` | Expected revenue is rounded once, with halves up, using `figures_cases.json`. Months run over a year end. The funnel counts skipped stages, deals moved back, deals moved out of Won, deals added straight into Won or Lost, and deals closed just inside and just outside the 12 months. |
 | `test_dashboard.py` | The sample data as of December 18, 2026 gives the mockup's figures. The funnel's Won figure equals the 12 months added up. Follow-ups are soonest first, without the done ones. There are 10 recent entries. A win and a new follow-up both show. An empty database gives zeros. |
@@ -271,7 +271,8 @@ Each test gets its own database file, and a fixed day where dates matter.
 | `table-state.test.ts` | Search, sort, filter and page go into the address and come back the same. An address with nonsense in it gives the normal view. |
 | `api.test.ts` | Field messages, a missing record, a refused Undo and an unreachable backend are told apart. |
 | `record-table.test.tsx` | Search covers every column, even when the first row is blank there. Numbers, dates and stages sort by value, and blanks stay last both ways. Pages of 50. The empty and no-match states. |
-| `deal-form.test.tsx` | Choosing a stage fills in the probability and date, and going back restores them. The probability can't be edited for Won or Lost. The right fields are sent. A failed save keeps what was typed. |
+| `deal-form.test.tsx` | Choosing a stage fills in the probability and date, and going back restores them. The probability can't be edited for Won or Lost. The right fields are sent. A failed save keeps what was typed. If the lists can't be loaded, it says so and still names the linked records. |
+| `delete-dialog.test.tsx` | It says what will happen. If that can't be checked, because the backend has stopped or the record is gone, it says so, and trying again works. |
 | `activity-form.test.tsx` | "Now" is filled in, and the future is refused. Removing the follow-up date clears done. |
 | `timeline.test.tsx` | Stage changes have no edit or delete, and entries from deals are labelled. |
 | `undo-message.test.tsx` | It goes after 10 seconds, and waits while the pointer or the keyboard focus is on it. |
@@ -290,7 +291,8 @@ These run the real app in Chrome, with fresh sample data for each test. Every te
 | `pipeline.spec.ts` | Drag to another column, higher and lower in the same one, below the last card and into an empty column, each still in place after a refresh. The stage and probability also change in the Deals table. Totals change before the save has finished. Two quick moves both stick. A failed save sends the card back with a message. Adding in a column starts at that stage, at the top. Moving with the keyboard. A click opens the deal, and a drag doesn't. |
 | `won-and-lost.spec.ts` | Won sets today's date and makes the contact a customer, and the dashboard shows it. Undo puts it all back, on the dashboard too. Undo after a later change is refused, with the reason. Lost sets the date and leaves the contact alone. |
 | `dashboard.spec.ts` | The figures match the Deals table. Exact figures show on hover and from the keyboard. A new follow-up appears, and goes when it's marked done. Eight show until you ask for them all. Links go to the right record. |
-| `empty-and-errors.spec.ts` | After `npm run clear`, every screen makes sense and the first records can be added. With the backend unreachable, a screen says so, and a form keeps what was typed. |
+| `empty-and-errors.spec.ts` | After `npm run clear`, every screen makes sense and the first records can be added. With the backend unreachable, a screen, a form's lists and the delete message say so and can be tried again, and a form keeps what was typed. |
+| `privacy.spec.ts` | Another website open in the same browser can't read the app, its data or its files. Vite hands out the frontend's files and no others. |
 | `accessibility.spec.ts` | Every screen has enough text contrast, and labels on its controls, checked with `@axe-core/playwright`. A contact can be added and a card moved with the keyboard only, with the focus visible. |
 | `layout.spec.ts` | No sideways scrolling at 1280 and 1440 pixels wide. All six columns fit at 1440. |
 | `speed.spec.ts` | With the large data set, each screen shows its data within 1 second. A card move, search and sort each respond within 0.1 seconds. |
@@ -301,7 +303,7 @@ These run the real app in Chrome, with fresh sample data for each test. Every te
 |---|---|
 | G1, G2 | `navigation` |
 | G3 | `test_restart`, and the refreshes in the record, activity and pipeline tests |
-| G4, G5 | `empty-and-errors`, `deal-form`, `api`, `record-table` |
+| G4, G5 | `empty-and-errors`, `deal-form`, `delete-dialog`, `api`, `record-table` |
 | G6 | `accessibility`, `pipeline` |
 | T1 to T8 | `record-table`, `table-state`, `test_records`, and the three table specs |
 | P1 to P4 | `record-pages`, `activities`, `test_timelines`, `timeline` |
