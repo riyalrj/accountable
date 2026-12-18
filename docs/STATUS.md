@@ -1,8 +1,9 @@
 # Status
 
-- **Plan**: `docs/intent.md` is agreed.
-- **Design**: `docs/spec.md` is written. The product owner has decided the stage probabilities, the Undo button, the changes to `docs/TECH_STACK.md` and the look. The other concerns use the spec's choices unless they say otherwise. Of the three mockups in `docs/mockups/`, the chosen one is number 2, pipeline first. `docs/spec.md` says what it settles.
-- **Build**: all seven phases of `docs/plan.md` are built, and `npm test` passes. What's left is the product owner's own check, the nine steps at the end of the plan. The MVP is done when that's done.
+- **The MVP** is built and on `main`, and `npm test` passes. Its intent and plan are in `docs/changes/mvp/`. What's left is the product owner's own check, the nine steps at the end of the plan. The MVP is done when that's done.
+- **The docs** are ready for future changes. `docs/spec.md` describes the whole product as built, checked against the code, and each change gets its own folder in `docs/changes/`.
+
+The MVP was built in seven phases:
 
 | Phase | State |
 |---|---|

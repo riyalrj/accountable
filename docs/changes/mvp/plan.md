@@ -74,7 +74,7 @@ Unit tests sit beside the file they test, as `*.test.ts` or `*.test.tsx`.
 
 - `docs/STATUS.md` changes at the end of every phase. By the end it says how to install, run, test, reset and clear the app, and how to go back to a copy of the data.
 - `AGENTS.md` isn't touched by the build. The course's Test stage adds `npm test` to it.
-- `README.md`, `docs/intent.md`, `docs/TECH_STACK.md`, `docs/mockups/` and `course/` stay as they are. `.gitignore` gets one line, for `data/`.
+- `README.md`, `docs/changes/mvp/intent.md`, `docs/TECH_STACK.md`, `docs/mockups/` and `course/` stay as they are. `.gitignore` gets one line, for `data/`.
 
 ## Order of work
 
@@ -191,7 +191,7 @@ Covers G6, N1 to N5 and anything left.
 1. Measure speed with `large_data.py` and fix what's slow.
 2. Go through every screen with the keyboard only, at 1280 and 1440 pixels wide, with no records, with the backend stopped, and with the internet off.
 3. Compare the dashboard and the pipeline with the mockup's screenshots side by side, and check the other screens against the same style.
-4. Check every success criterion in `docs/intent.md`, and finish `docs/STATUS.md`.
+4. Check every success criterion in `docs/changes/mvp/intent.md`, and finish `docs/STATUS.md`.
 
 **Done when:** `npm test` passes and the app is ready for the product owner's own check, listed at the end of [Proof](#proof).
 
@@ -322,7 +322,7 @@ These run the real app in Chrome, with fresh sample data for each test. Every te
 
 ### Checked by the product owner
 
-Success criteria 7 and 9 in `docs/intent.md` need a person, and the tests can't stand in for that. Start the app the way `docs/STATUS.md` says, then:
+Success criteria 7 and 9 in `docs/changes/mvp/intent.md` need a person, and the tests can't stand in for that. Start the app the way `docs/STATUS.md` says, then:
 
 1. Land on the dashboard, and compare it and the pipeline with the mockup's screenshots.
 2. Add an organization, a lead and a deal. Find each one by searching, sort the tables, then edit each one.
