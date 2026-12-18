@@ -1,0 +1,29 @@
+{
+  "name": "accountable",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "frontend"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "postinstall": "uv sync",
+    "dev": "concurrently --kill-others --names backend,frontend --prefix-colors blue,green \"uv run python -m backend\" \"npm run dev --workspace frontend\"",
+    "test": "concurrently --max-processes 1 --group --names backend,frontend,e2e \"npm run test:backend\" \"npm run test:frontend\" \"npm run test:e2e\"",
+    "test:backend": "uv run pytest",
+    "test:frontend": "npm test --workspace frontend",
+    "test:e2e": "tsc --project e2e && playwright test --config e2e/playwright.config.ts",
+    "seed": "uv run python -m backend.commands seed",
+    "clear": "uv run python -m backend.commands clear"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "concurrently": "^10.1.0",
+    "typescript": "^7.1.2"
+  }
+}

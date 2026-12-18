@@ -2,5 +2,49 @@
 
 - **Plan**: `docs/intent.md` is agreed.
 - **Design**: `docs/spec.md` is written. The product owner has decided the stage probabilities, the Undo button, the changes to `docs/TECH_STACK.md` and the look. The other concerns use the spec's choices unless they say otherwise. Of the three mockups in `docs/mockups/`, the chosen one is number 2, pipeline first. `docs/spec.md` says what it settles.
-- **Build**: `docs/plan.md` is written, with seven phases, and is waiting for the product owner to review it. No code yet.
-- Next is phase 1 of the plan.
+- **Build**: all seven phases of `docs/plan.md` are built, and `npm test` passes. What's left is the product owner's own check, the nine steps at the end of the plan. The MVP is done when that's done.
+
+| Phase | State |
+|---|---|
+| 1. Something that runs | Done |
+| 2. Data, rules and figures | Done. The sample data as of December 18, 2026 gives exactly the mockup's figures. |
+| 3. Tables, forms and record pages | Done |
+| 4. Activities and timelines | Done |
+| 5. The pipeline | Done |
+| 6. The dashboard | Done |
+| 7. The whole app | Done on Windows. It still needs a run on a Mac and on Linux. |
+
+## Using the app
+
+It needs Node 24, uv and, for the tests, Chrome. Run everything from the repo root.
+
+| To | Run |
+|---|---|
+| Install | `npm install`, which also installs the Python side |
+| Start | `npm run dev`, then open <http://localhost:5173>. Ctrl+C stops it. |
+| Test | `npm test`. It has its own database and ports, so the app can stay open. |
+| Go back to the sample data | `npm run seed` |
+| Empty it | `npm run clear` |
+
+- Your data is in `data/accountable.db`. The first start fills it with the sample data.
+- `seed` and `clear` first save a copy in `data/backups/`, and print where it is. To go back to a copy, stop the app, then copy that file over `data/accountable.db`.
+- If a port is taken, the app says so and stops. `ACCOUNTABLE_FRONTEND_PORT` (5173) and `ACCOUNTABLE_BACKEND_PORT` (8000) change them, and `ACCOUNTABLE_DB` uses another database file.
+
+## What the drag and drop trial found
+
+`@hello-pangea/dnd` is confirmed, so the fallback isn't needed. With 500 cards it handled the mouse and the keyboard, empty columns, the space below the last card and Escape to cancel. A click or Enter opens a card, and a drag doesn't.
+
+The totals took 0.2 to 0.5 seconds to change after a drop. The cause was React's development version, which Vite normally serves. `npm run dev` now serves the production version, and the same drop takes 0.05 to 0.08 seconds. Changes to the code need a browser refresh because of this. To see React's warnings while working on the screens, set `ACCOUNTABLE_REACT=development`. The frontend's unit tests also fail on those warnings.
+
+## What the final checks found
+
+- **Speed**, with 500 organizations, contacts and deals and 3,000 activities: screens show their data in 0.3 to 0.6 seconds, a search or sort takes about 0.05, and the totals change about 0.07 after a drop. `e2e/speed.spec.ts` measures all of it and prints the times. The first page after starting the app is slower, up to 5 seconds, because the browser is fetching the app itself.
+- **No internet**: with every way out blocked, the app starts and every screen works. Nothing asks for another address.
+- **Stopping**: Ctrl+C stops both halves in about 2 seconds, and the next start has every change. In some Windows terminals npm then asks "Terminate batch job (Y/N)?". Either answer is fine.
+- **React's development version** has no warnings in any end-to-end test.
+- From a million dollars, cards on the board show a short figure such as $1.25M, because the whole one doesn't fit at 1280 pixels wide. Columns do the same from ten million. Pointing at it shows the whole figure, and it's in the Deals table.
+
+## Different from the plan
+
+- The backend has two more files than planned: `errors.py` and `records.py`, for what the routes share.
+- The tests use `httpx2`, because Starlette's test client no longer wants `httpx`.

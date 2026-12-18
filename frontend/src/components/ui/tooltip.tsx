@@ -1,0 +1,46 @@
+import { cn } from "cn";
+import { Tooltip as TooltipPrimitive } from "radix-ui";
+import type { ReactNode } from "react";
+
+type FigureProps = {
+  /** What it's a figure of, such as a month or a stage */
+  title: string;
+  value: string;
+};
+
+/** The look of a figure shown on hover, here and in the charts */
+export function FigureCard({ title, value }: FigureProps) {
+  return (
+    <div className="rounded-[8px] bg-ink px-[11px] py-[7px] text-sm whitespace-nowrap text-white ring-2 ring-white">
+      {title}
+      <strong className="num block text-[14px] font-semibold">{value}</strong>
+    </div>
+  );
+}
+
+type WithFigureProps = FigureProps & { className?: string; children: ReactNode };
+
+/** A part of a drawing that gives its exact figure on hover and on keyboard focus. */
+export function WithFigure({ title, value, className, children }: WithFigureProps) {
+  return (
+    <TooltipPrimitive.Provider delayDuration={0}>
+      <TooltipPrimitive.Root>
+        <TooltipPrimitive.Trigger asChild>
+          <div
+            tabIndex={0}
+            role="img"
+            aria-label={`${title}: ${value}`}
+            className={cn("rounded-[6px]", className)}
+          >
+            {children}
+          </div>
+        </TooltipPrimitive.Trigger>
+        <TooltipPrimitive.Portal>
+          <TooltipPrimitive.Content sideOffset={8} className="z-50">
+            <FigureCard title={title} value={value} />
+          </TooltipPrimitive.Content>
+        </TooltipPrimitive.Portal>
+      </TooltipPrimitive.Root>
+    </TooltipPrimitive.Provider>
+  );
+}

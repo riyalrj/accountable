@@ -1,0 +1,112 @@
+import AxeBuilder from "@axe-core/playwright";
+import type { Page } from "@playwright/test";
+
+import { button, expect, heading, message, row, test } from "./app";
+import { card, cards, openBoard, save } from "./board";
+
+/** Text contrast, labels on controls, and the rest of what axe can check */
+async function check(page: Page, screen: string) {
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  const problems = violations.map(({ id, nodes }) => `${id}: ${nodes.map((n) => n.target).join(", ")}`);
+  expect.soft(problems, screen).toEqual([]);
+}
+
+test("every screen has enough contrast, and labels on its controls", async ({ page }) => {
+  for (const address of ["/", "/organizations", "/contacts", "/deals", "/pipeline", "/nothing-here"]) {
+    await page.goto(address);
+    await expect(heading(page)).toBeAttached();
+    if (address !== "/nothing-here") {
+      await expect(page.locator("main").getByText(/\$|@/).first()).toBeVisible();
+    }
+    await check(page, address);
+  }
+});
+
+test("so does every record's page, form and message", async ({ page }) => {
+  for (const [address, name, noun] of [
+    ["/organizations", "Harbor Foods", "organization"],
+    ["/contacts", "Grace Okafor", "contact"],
+    ["/deals", "Till replacement", "deal"],
+  ]) {
+    await page.goto(`${address}?search=${name}`);
+    await button(page, `Add ${noun}`).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await check(page, `add ${noun}`);
+    await page.keyboard.press("Escape");
+
+    await button(page, `Delete ${name}`).click();
+    await expect(page.getByRole("alertdialog")).toBeVisible();
+    await check(page, `delete ${noun}`);
+    await page.keyboard.press("Escape");
+
+    await page.getByRole("link", { name, exact: true }).first().click();
+    await expect(heading(page)).toHaveText(name);
+    await check(page, name);
+  }
+
+  await button(page, "Log activity").click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await check(page, "log activity");
+
+  await openBoard(page);
+  await card(page, "Claims portal").focus();
+  await page.keyboard.press("Space");
+  for (let column = 0; column < 3; column++) await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Space");
+  await expect(message(page, /marked as won/)).toBeVisible();
+  // The message slides in.
+  await page.waitForTimeout(500);
+  await check(page, "marked as won");
+});
+
+/** Presses Tab until something is reached, checking that the focus can be seen on the way. */
+async function tabTo(page: Page, name: RegExp) {
+  for (let presses = 0; presses < 80; presses++) {
+    await page.keyboard.press("Tab");
+    const focus = await page.evaluate(() => {
+      const element = document.activeElement as HTMLElement;
+      const style = getComputedStyle(element);
+      const labels = (element as HTMLInputElement).labels;
+      return {
+        name: (element.ariaLabel ?? labels?.[0]?.textContent ?? element.textContent ?? "").trim(),
+        seen: (style.outlineStyle !== "none" && style.outlineWidth !== "0px") || style.boxShadow !== "none",
+      };
+    });
+    expect(focus.seen, `the focus on "${focus.name}" can be seen`).toBe(true);
+    if (name.test(focus.name)) return;
+  }
+  throw new Error(`Tab never reached ${name}`);
+}
+
+test("a contact can be added with the keyboard only", async ({ page }) => {
+  await page.goto("/");
+  await expect(heading(page)).toBeAttached();
+  await tabTo(page, /^Contacts$/);
+  await page.keyboard.press("Enter");
+  await expect(heading(page)).toHaveText("Contacts");
+  await tabTo(page, /^Add contact$/);
+  await page.keyboard.press("Enter");
+
+  await expect(page.getByLabel("Name")).toBeFocused();
+  await page.keyboard.type("Ines Duarte");
+  await tabTo(page, /^Organization/);
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("Harbor");
+  await expect(page.getByRole("option", { name: "Harbor Foods" })).toBeVisible();
+  await page.keyboard.press("Enter");
+  await tabTo(page, /^Add contact$/);
+  await page.keyboard.press("Enter");
+
+  await expect(message(page, "Ines Duarte added")).toBeVisible();
+  await expect(row(page, "Ines Duarte")).toContainText("Harbor Foods");
+});
+
+test("a card can be moved with the keyboard only", async ({ page }) => {
+  await openBoard(page);
+  const first = (await cards(page, "New").first().textContent())!;
+  await tabTo(page, new RegExp(`^${first}`));
+  await page.keyboard.press("Space");
+  await page.keyboard.press("ArrowRight");
+  await save(page, () => page.keyboard.press("Space"));
+  await expect(cards(page, "Qualified")).toContainText([first]);
+});

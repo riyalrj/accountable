@@ -1,0 +1,124 @@
+@import "tailwindcss";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource/instrument-serif";
+@import "@fontsource-variable/jetbrains-mono";
+
+/* The brand, from .claude/skills/brand/SKILL.md, with the text shades in docs/spec.md.
+   Tailwind's own colors are switched off, so nothing off-brand can slip in. */
+@theme {
+  --color-*: initial;
+  --color-white: #fff;
+  --color-page: #f0f4f5;
+  --color-ink: #073b4c;
+  --color-quiet: #4a6a76;
+  --color-mist: #cdd8db;
+  --color-line: #e2e9eb;
+  --color-green: #06d6a0;
+  --color-green-ink: #04795b;
+  --color-green-wash: #e1f3ee;
+  --color-marigold: #ffc145;
+  --color-coral: #f78c6b;
+  --color-cerulean: #118ab2;
+  --color-cerulean-ink: #0d6e8e;
+  --color-alert: #c2274d;
+  --color-alert-wash: #fbe9ed;
+
+  --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 15px;
+  --text-lg: 17px;
+  --text-xl: 20px;
+  --text-2xl: 25px;
+  --text-3xl: 30px;
+  --text-4xl: 34px;
+
+  --radius-control: 10px;
+  --radius-card: 13px;
+  --radius-panel: 22px;
+
+  --shadow-float: 0 12px 40px rgb(7 59 76 / 0.18);
+
+  --animate-appear: appear 140ms ease-out;
+  --animate-late: late 1ms 400ms backwards;
+  @keyframes late {
+    from {
+      visibility: hidden;
+    }
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+      scale: 0.98;
+    }
+  }
+}
+
+/* A shape marked with a stage or a contact status takes its color. `tint` is the pale version. */
+[data-stage="New"],
+[data-status="customer"] {
+  --c: var(--color-green);
+}
+[data-stage="Qualified"],
+[data-status="qualified"] {
+  --c: var(--color-marigold);
+}
+[data-stage="Proposal"],
+[data-status="lead"] {
+  --c: var(--color-coral);
+}
+[data-stage="Negotiation"] {
+  --c: var(--color-cerulean);
+}
+[data-stage="Won"] {
+  --c: var(--color-ink);
+}
+[data-stage="Lost"] {
+  --c: var(--color-mist);
+}
+[data-stage],
+[data-status] {
+  --tint: color-mix(in srgb, var(--c) 26%, white);
+}
+[data-stage="Won"] {
+  --tint: #d3dcdf;
+}
+[data-stage="Lost"] {
+  --tint: #e1e8ea;
+}
+
+@layer base {
+  body {
+    @apply bg-page font-sans text-base leading-[1.45] text-ink;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply leading-[1.2] font-semibold tracking-[-0.015em];
+  }
+  button:not(:disabled),
+  [role="button"],
+  [role="option"] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-cerulean-ink);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Money, counts, percentages and dates */
+@utility num {
+  font-family: var(--font-mono);
+  letter-spacing: -0.03em;
+  font-variant-ligatures: none;
+}

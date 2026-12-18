@@ -1,0 +1,60 @@
+[
+  {
+    "name": "no deals",
+    "deals": [],
+    "total": { "count": 0, "value": 0, "expected": 0 }
+  },
+  {
+    "name": "one deal",
+    "deals": [{ "value": 46000, "probability": 50 }],
+    "total": { "count": 1, "value": 46000, "expected": 23000 }
+  },
+  {
+    "name": "half a dollar is rounded up",
+    "deals": [{ "value": 1, "probability": 50 }],
+    "total": { "count": 1, "value": 1, "expected": 1 }
+  },
+  {
+    "name": "just under half a dollar is rounded down",
+    "deals": [{ "value": 49, "probability": 1 }],
+    "total": { "count": 1, "value": 49, "expected": 0 }
+  },
+  {
+    "name": "2.5 is rounded up to 3, not to the nearest even number",
+    "deals": [{ "value": 5, "probability": 50 }],
+    "total": { "count": 1, "value": 5, "expected": 3 }
+  },
+  {
+    "name": "rounded once at the end, not deal by deal",
+    "deals": [
+      { "value": 1, "probability": 50 },
+      { "value": 1, "probability": 50 },
+      { "value": 1, "probability": 50 }
+    ],
+    "total": { "count": 3, "value": 3, "expected": 2 }
+  },
+  {
+    "name": "won deals are expected in full",
+    "deals": [
+      { "value": 14000, "probability": 100 },
+      { "value": 32751, "probability": 100 }
+    ],
+    "total": { "count": 2, "value": 46751, "expected": 46751 }
+  },
+  {
+    "name": "lost deals are expected to bring nothing",
+    "deals": [
+      { "value": 19500, "probability": 0 },
+      { "value": 48000, "probability": 0 }
+    ],
+    "total": { "count": 2, "value": 67500, "expected": 0 }
+  },
+  {
+    "name": "the largest values",
+    "deals": [
+      { "value": 999999999, "probability": 99 },
+      { "value": 999999999, "probability": 99 }
+    ],
+    "total": { "count": 2, "value": 1999999998, "expected": 1979999998 }
+  }
+]

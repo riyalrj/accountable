@@ -1,0 +1,69 @@
+import { cn } from "cn";
+import { format } from "date-fns";
+import { NavLink, Outlet, ScrollRestoration } from "react-router";
+import { Toaster } from "sonner";
+
+import { Loaded } from "@/components/states";
+import { useStageList } from "@/lib/queries";
+import { StagesContext } from "@/lib/stages";
+
+const SECTIONS = [
+  { to: "/", name: "Dashboard" },
+  { to: "/organizations", name: "Organizations" },
+  { to: "/contacts", name: "Contacts" },
+  { to: "/deals", name: "Deals" },
+  { to: "/pipeline", name: "Pipeline" },
+];
+
+/** The navigation along the top, with the current page below it. */
+export function Layout() {
+  const stages = useStageList();
+  return (
+    <div className="min-w-[1240px] px-10 pb-10">
+      <header className="flex h-[82px] items-center gap-10">
+        <p className="text-[23px] font-semibold tracking-[-0.025em]">Accountable</p>
+        <nav aria-label="Sections" className="flex gap-1">
+          {SECTIONS.map(({ to, name }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={to === "/"}
+              className={({ isActive }) =>
+                cn(
+                  "rounded-full px-4 py-2 font-medium transition-colors",
+                  isActive ? "bg-ink text-white" : "hover:bg-white",
+                )
+              }
+            >
+              {name}
+            </NavLink>
+          ))}
+        </nav>
+        <p className="num ml-auto text-[14px] text-quiet">
+          {format(new Date(), "EEEE, MMMM d, yyyy")}
+        </p>
+      </header>
+      <main>
+        <Loaded query={stages}>
+          {(list) => (
+            <StagesContext value={list}>
+              <Outlet />
+            </StagesContext>
+          )}
+        </Loaded>
+      </main>
+      <ScrollRestoration />
+      <Toaster
+        position="bottom-center"
+        toastOptions={{
+          unstyled: true,
+          classNames: {
+            toast:
+              "left-1/2 w-max max-w-[640px] -translate-x-1/2 rounded-card bg-ink font-sans text-base font-medium text-white shadow-float",
+            title: "px-5 py-3.5",
+          },
+        }}
+      />
+    </div>
+  );
+}

@@ -1,0 +1,98 @@
+import { test as base, expect, type Page } from "@playwright/test";
+import { execFileSync } from "node:child_process";
+import { rmSync } from "node:fs";
+import path from "node:path";
+
+import { REPO_ROOT, TEST_ENV } from "./settings";
+
+const DATABASE = TEST_ENV.ACCOUNTABLE_DB;
+if (DATABASE.startsWith(path.join(REPO_ROOT, "data"))) {
+  throw new Error("The tests replace everything in their database, so it can't be in data/.");
+}
+
+function runPython(...parts: string[]) {
+  execFileSync("uv", ["run", "python", "-m", ...parts], {
+    cwd: REPO_ROOT,
+    env: { ...process.env, ...TEST_ENV },
+  });
+}
+
+/** Runs the real command, on the tests' database. */
+export const runCommand = (command: "seed" | "clear") => runPython("backend.commands", command);
+
+/** 500 organizations, contacts and deals, and 3,000 activities */
+export const fillWithLargeData = () => runPython("backend.tests.large_data");
+
+type Fixtures = {
+  /** Errors a test causes on purpose. Anything else in the console fails the test. */
+  expectedErrors: RegExp[];
+  sampleData: void;
+};
+
+/**
+ * Every test starts with fresh sample data. It fails on a console error, or on a request that
+ * leaves this computer.
+ */
+export const test = base.extend<Fixtures, { oldCopies: void }>({
+  // Every seed saves a copy of the data before it. Last time's copies aren't needed.
+  oldCopies: [
+    async ({}, use) => {
+      rmSync(path.join(path.dirname(DATABASE), "backups"), { recursive: true, force: true });
+      await use();
+    },
+    { scope: "worker", auto: true },
+  ],
+
+  sampleData: [
+    async ({}, use) => {
+      runCommand("seed");
+      await use();
+    },
+    { auto: true },
+  ],
+
+  expectedErrors: [[], { option: true }],
+
+  page: async ({ page, expectedErrors }, use) => {
+    const problems: string[] = [];
+    page.on("console", (message) => {
+      if (["error", "warning"].includes(message.type())) problems.push(message.text());
+    });
+    page.on("pageerror", (error) => problems.push(String(error)));
+    page.on("request", (request) => {
+      const url = new URL(request.url());
+      if (url.protocol.startsWith("http") && url.hostname !== "localhost") {
+        problems.push(`A request left this computer: ${url}`);
+      }
+    });
+
+    await use(page);
+
+    const unexpected = problems.filter((text) => !expectedErrors.some((e) => e.test(text)));
+    expect(unexpected, "errors in the browser's console").toEqual([]);
+  },
+});
+
+export { expect };
+
+/** The browser logs every answer that isn't a success, and these tests ask for one on purpose. */
+export const FAILED_REQUEST = /Failed to load resource/;
+
+export const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+export const heading = (page: Page) => page.getByRole("heading", { level: 1 });
+
+/** The table's row for a record */
+export const row = (page: Page, name: string) =>
+  page.getByRole("row").filter({ has: page.getByRole("link", { name, exact: true }) });
+
+/** The names in the first column, in order */
+export const names = (page: Page) => page.locator("tbody tr td:first-child");
+
+export const message = (page: Page, text: string | RegExp) =>
+  page.getByRole("region", { name: /Notifications/ }).getByText(text);
+
+/** Chooses from one of a form's lists */
+export async function choose(page: Page, label: string, option: string) {
+  await page.getByRole("combobox", { name: label }).click();
+  await page.getByRole("option", { name: option }).first().click();
+}
