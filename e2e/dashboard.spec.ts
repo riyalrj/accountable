@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
 import { button, expect, heading, message, test } from "./app";
 
@@ -74,6 +74,27 @@ test("exact figures show on hover and from the keyboard", async ({ page }) => {
 
   await page.getByRole("img", { name: /^Proposal: .* expected/ }).hover();
   await expect(page.getByRole("tooltip")).toContainText(/Proposal\$[\d,]+ expected of \$[\d,]+/);
+});
+
+test("a figure shows above what it's about, without covering it", async ({ page }) => {
+  await page.goto("/");
+  const place = async (locator: Locator) => {
+    const { x, y, width, height } = (await locator.boundingBox())!;
+    return { middle: x + width / 2, top: y, bottom: y + height };
+  };
+
+  const third = page.getByRole("application", { name: /^Deals won/ }).locator("path").nth(2);
+  // Measured first, because the chart draws the bar that's pointed at last.
+  const bar = await place(third);
+  await third.hover();
+  const barFigure = await place(page.getByRole("status").filter({ hasText: "won" }));
+  expect(barFigure.bottom).toBeLessThan(bar.top);
+  expect(Math.abs(barFigure.middle - bar.middle)).toBeLessThan(2);
+
+  await page.getByRole("img", { name: /^Proposal: .* expected/ }).hover();
+  const name = page.getByRole("heading", { name: "Proposal", exact: true });
+  const blockFigure = await place(page.getByRole("tooltip").locator("xpath=.."));
+  expect(blockFigure.bottom).toBeLessThanOrEqual((await place(name)).top);
 });
 
 test("eight follow-ups show until you ask for them all", async ({ page }) => {

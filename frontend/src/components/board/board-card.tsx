@@ -48,7 +48,7 @@ const looksTheSame = ({ deal: before }: { deal: Deal }, { deal: after }: { deal:
  */
 const Face = memo(function Face({ deal }: { deal: Deal }) {
   return (
-    <div className="h-[5.75rem] [content-visibility:auto]">
+    <div className="h-[90.2px] [content-visibility:auto]">
       <h3 className="truncate text-base leading-[1.25]">{deal.name}</h3>
       <p className="mt-px min-h-[1.45em] truncate text-sm text-quiet">{deal.organization_name}</p>
       <div className="mt-[11px] flex items-center gap-2">
@@ -58,13 +58,13 @@ const Face = memo(function Face({ deal }: { deal: Deal }) {
           className="h-[38px] w-9 rounded-[8px]"
         />
         <div className="min-w-0 flex-1">
-          <p className="flex items-baseline justify-between gap-1">
+          <p className="flex items-center justify-between gap-1">
             <span className="num font-semibold" title={money(deal.value)}>
               {tightMoney(deal.value)}
             </span>
             <span className="num text-sm">{deal.probability}%</span>
           </p>
-          <p className="min-h-[1.45em] text-sm text-quiet">
+          <p className="flex h-[1.45em] items-center text-sm text-quiet">
             <CloseDate deal={deal} />
           </p>
         </div>

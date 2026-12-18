@@ -30,7 +30,7 @@ export function EntryIcon({ entry }: { entry: Entry }) {
     <span
       aria-hidden
       data-stage={isMove ? entry.to_stage : undefined}
-      className="grid size-[30px] shrink-0 place-items-center rounded-full bg-page data-stage:bg-(--tint)"
+      className="grid size-[30px] shrink-0 place-items-center rounded-full bg-page data-stage:bg-[color-mix(in_srgb,var(--c)_24%,white)]"
     >
       <Icon className="size-[15px]" />
     </span>
@@ -49,7 +49,7 @@ export function RecordOf({ entry }: { entry: Entry }) {
     ? `/deals/${entry.deal_id}`
     : `/contacts/${(entry as Activity).contact_id}`;
   return (
-    <Link to={to} className="block truncate text-[14px] leading-[22px] text-quiet hover:underline">
+    <Link to={to} className="relative top-px block truncate text-[14px] leading-[21.75px] text-quiet hover:underline">
       {isDeal ? entry.deal_name : (entry as Activity).contact_name}
     </Link>
   );

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "test": "tsc --noEmit && vitest run"
+    "test": "tsc --noEmit && vitest run --allowOnly=false"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^5.3.1",

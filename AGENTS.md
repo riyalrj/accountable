@@ -10,3 +10,9 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - `docs/STATUS.md`: what's done so far
 
 Update `docs/STATUS.md` when you finish a piece of work
+
+## Tests
+
+Run `npm test` from the root before you call a piece of work finished. It runs every unit and end-to-end test (backend, frontend, then the whole app in Chrome), takes about 6 minutes and fails if any test fails. It starts the app itself, with its own database and ports. Fix the cause of a failure; don't skip or weaken the test.
+
+To run one suite while you work: `npm run test:backend`, `npm run test:frontend` or `npm run test:e2e`.

@@ -13,9 +13,11 @@ import {
 import {
   CHART_SIZE,
   CHART_TEXT,
+  FIGURE_PLACE,
   type Month,
   monthFigure,
   MonthTick,
+  POINT_RADIUS,
   scaleFor,
 } from "@/components/charts/months";
 import { money, shortMoney } from "@/lib/format";
@@ -26,7 +28,10 @@ const COLOR = "var(--color-green-ink)";
 export function RevenueLine({ months }: { months: Month[] }) {
   const clip = useId();
   const scale = scaleFor(Math.max(...months.map(({ revenue }) => revenue)));
-  const figure = useMemo(() => monthFigure(months, ({ revenue }) => money(revenue)), [months]);
+  const figure = useMemo(
+    () => monthFigure(months, "revenue", ({ revenue }) => money(revenue)),
+    [months],
+  );
   const line = {
     type: "monotone",
     dataKey: "revenue",
@@ -68,17 +73,20 @@ export function RevenueLine({ months }: { months: Month[] }) {
         tickFormatter={shortMoney}
         tick={{ ...CHART_TEXT, fontSize: 12, fill: "var(--color-quiet)" }}
       />
-      <Tooltip content={figure} cursor={{ stroke: "var(--color-mist)" }} isAnimationActive={false} />
+      <Tooltip {...FIGURE_PLACE} content={figure} cursor={false} />
       <MonthsSoFar id={clip} count={months.length} />
       <Area {...line} stroke="none" fill="var(--color-green-wash)" fillOpacity={1} />
       <Line {...line} style={{ clipPath: `url(#${clip}-past)` }} />
       <Line {...line} style={{ clipPath: `url(#${clip}-now)` }} strokeDasharray="2 6" />
-      <Line {...line} stroke="none" dot={<Marks months={months} />} activeDot={ACTIVE_DOT} />
+      <Line
+        {...line}
+        stroke="none"
+        dot={<Marks months={months} />}
+        activeDot={<PointedAt months={months} />}
+      />
     </ComposedChart>
   );
 }
-
-const ACTIVE_DOT = { r: 5, fill: COLOR, stroke: "white", strokeWidth: 2 };
 
 /**
  * Splits the plot at last month. Both lines are the whole curve, each shown on its own side, so they
@@ -101,23 +109,43 @@ function MonthsSoFar({ id, count }: { id: string; count: number }) {
   );
 }
 
-type MarksProps = { cx?: number; cy?: number; index?: number; months: Month[] };
+type MarkProps = { cx?: number; cy?: number; index?: number; months: Month[] };
 
-/** The best month, with its figure, and this month as an open circle */
-function Marks({ cx, cy, index, months }: MarksProps) {
-  const best = months.reduce((b, { revenue }, i) => (revenue > months[b].revenue ? i : b), 0);
+/** A month's point. This month's is open, because it isn't over. */
+function Point({ cx, cy, index, months }: MarkProps) {
   const isNow = index === months.length - 1;
-  if (index !== best && !isNow) return null;
+  return (
+    <circle
+      cx={cx}
+      cy={cy}
+      r={POINT_RADIUS}
+      fill={isNow ? "white" : COLOR}
+      stroke={isNow ? COLOR : "white"}
+      strokeWidth={2}
+    />
+  );
+}
+
+/** The month that's pointed at, with a line down to its name */
+function PointedAt(props: MarkProps) {
+  const plot = usePlotArea();
+  const { cx, cy } = props;
   return (
     <g>
-      <circle
-        cx={cx}
-        cy={cy}
-        r={5}
-        fill={isNow ? "white" : COLOR}
-        stroke={isNow ? COLOR : "white"}
-        strokeWidth={2}
-      />
+      {plot && <line x1={cx} x2={cx} y1={cy} y2={plot.y + plot.height} className="stroke-mist" />}
+      <Point {...props} />
+    </g>
+  );
+}
+
+/** The best month, with its figure, and this month */
+function Marks(props: MarkProps) {
+  const { cx, cy, index, months } = props;
+  const best = months.reduce((b, { revenue }, i) => (revenue > months[b].revenue ? i : b), 0);
+  if (index !== best && index !== months.length - 1) return null;
+  return (
+    <g>
+      <Point {...props} />
       {index === best && (
         <text
           x={cx}

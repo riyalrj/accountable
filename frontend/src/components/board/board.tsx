@@ -85,7 +85,7 @@ export function Board({ deals: saved }: { deals: Deal[] }) {
 function Total({ label, value }: { label: string; value: number }) {
   return (
     <div>
-      <dt className="text-[16px] leading-[1.2] font-medium">{label}</dt>
+      <dt className="text-[16px] leading-[1.2] font-medium tracking-[-0.015em]">{label}</dt>
       <dd className="num text-3xl leading-[1.2] font-semibold tracking-[-0.05em]">{money(value)}</dd>
     </div>
   );

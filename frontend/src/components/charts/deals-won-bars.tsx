@@ -4,6 +4,7 @@ import { Bar, BarChart, LabelList, Tooltip, XAxis, YAxis } from "recharts";
 import {
   CHART_SIZE,
   CHART_TEXT,
+  FIGURE_PLACE,
   type Month,
   monthFigure,
   MonthTick,
@@ -13,7 +14,7 @@ import { plural } from "@/lib/format";
 /** Deals won by month. Every bar has its count on top, so it needs no scale at the side. */
 export function DealsWonBars({ months }: { months: Month[] }) {
   const figure = useMemo(
-    () => monthFigure(months, ({ deals }) => `${plural(deals, "deal")} won`),
+    () => monthFigure(months, "deals", ({ deals }) => `${plural(deals, "deal")} won`),
     [months],
   );
   return (
@@ -34,7 +35,7 @@ export function DealsWonBars({ months }: { months: Month[] }) {
         tick={<MonthTick now={months.at(-1)!.month} />}
       />
       <YAxis hide domain={[0, "dataMax"]} />
-      <Tooltip content={figure} cursor={false} isAnimationActive={false} />
+      <Tooltip {...FIGURE_PLACE} content={figure} cursor={false} />
       <Bar
         dataKey="deals"
         fill="var(--color-ink)"

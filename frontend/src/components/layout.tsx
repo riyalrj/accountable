@@ -20,7 +20,7 @@ export function Layout() {
   const stages = useStageList();
   return (
     <div className="min-w-[1240px] px-10 pb-10">
-      <header className="flex h-[82px] items-center gap-10">
+      <header className="flex h-[81.75px] items-center gap-10">
         <p className="text-[23px] font-semibold tracking-[-0.025em]">Accountable</p>
         <nav aria-label="Sections" className="flex gap-1">
           {SECTIONS.map(({ to, name }) => (
@@ -55,11 +55,12 @@ export function Layout() {
       <ScrollRestoration />
       <Toaster
         position="bottom-center"
+        offset={28}
         toastOptions={{
           unstyled: true,
           classNames: {
             toast:
-              "left-1/2 w-max max-w-[640px] -translate-x-1/2 rounded-card bg-ink font-sans text-base font-medium text-white shadow-float",
+              "left-1/2 w-max max-w-[640px] -translate-x-1/2 rounded-[12px] bg-ink font-sans text-base text-white shadow-float",
             title: "px-5 py-3.5",
           },
         }}

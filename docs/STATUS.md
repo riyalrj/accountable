@@ -22,7 +22,7 @@ It needs Node 24, uv and, for the tests, Chrome. Run everything from the repo ro
 |---|---|
 | Install | `npm install`, which also installs the Python side |
 | Start | `npm run dev`, then open <http://localhost:5173>. Ctrl+C stops it. |
-| Test | `npm test`. It has its own database and ports, so the app can stay open. |
+| Test | `npm test`. It runs every test and fails if any fails, or if a `test.only` was left in. It takes about 6 minutes, and has its own database and ports, so the app can stay open. |
 | Go back to the sample data | `npm run seed` |
 | Empty it | `npm run clear` |
 
@@ -43,6 +43,14 @@ The totals took 0.2 to 0.5 seconds to change after a drop. The cause was React's
 - **Stopping**: Ctrl+C stops both halves in about 2 seconds, and the next start has every change. In some Windows terminals npm then asks "Terminate batch job (Y/N)?". Either answer is fine.
 - **React's development version** has no warnings in any end-to-end test.
 - From a million dollars, cards on the board show a short figure such as $1.25M, because the whole one doesn't fit at 1280 pixels wide. Columns do the same from ten million. Pointing at it shows the whole figure, and it's in the Deals table.
+
+## Compared with the mockup
+
+The dashboard and the board were measured against mockup 2, text by text and shape by shape, and what differed was fixed. At 1440 pixels wide, everything is now within about a pixel. Three differences are on purpose:
+
+- "Show all" in Follow-ups scrolls the list. The mockup makes the page longer and leaves gaps under the charts.
+- Every card on the board is the same height, so the rows line up. In the mockup, a late card is a pixel taller.
+- Figures shown on hover have a thin white edge, so they stand out where they cross a dark bar.
 
 ## Different from the plan
 

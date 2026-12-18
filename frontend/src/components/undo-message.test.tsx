@@ -25,7 +25,7 @@ function show(undo: unknown = deal()) {
       <ol>
         <li tabIndex={0}>
           <UndoMessage stageChangeId={9} undone="Till replacement is back in Proposal" onClose={onClose}>
-            Till replacement marked as won.
+            Deal won.
           </UndoMessage>
         </li>
       </ol>
@@ -48,7 +48,7 @@ test("it goes after 10 seconds", async () => {
 test("it waits while the pointer is on it", async () => {
   show();
   await pass(8);
-  await user.hover(screen.getByText("Till replacement marked as won."));
+  await user.hover(screen.getByText("Deal won."));
   await pass(60);
   expect(onClose).not.toHaveBeenCalled();
   await user.hover(screen.getByRole("button", { name: "Elsewhere" }));

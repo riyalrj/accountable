@@ -63,12 +63,12 @@ export function UndoMessage({ children, stageChangeId, undone, onClose }: UndoMe
   }
 
   return (
-    <div className="-my-0.5 -mr-2 flex items-center gap-4">
+    <div className="-my-0.5 -mr-2 flex items-center gap-[26px]">
       <p ref={text}>{children}</p>
       <Button
         size="small"
         variant="main"
-        className="text-base"
+        className="h-[33.75px] rounded-[8px]! px-3.5 text-base"
         disabled={undoing}
         onClick={() => void undo()}
       >

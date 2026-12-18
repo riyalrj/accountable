@@ -29,6 +29,8 @@ export function PipelineBlocks({ stages }: { stages: Dashboard["stages"] }) {
             <WithFigure
               title={stage}
               value={`${money(expected)} expected of ${money(value)}`}
+              // Clear of the stage's name and value
+              above={68}
               className="relative mt-2.5 h-[250px] overflow-hidden rounded-[14px] bg-(--tint)"
             >
               <div

@@ -34,8 +34,8 @@ export function StatusBadge({ status }: { status: Status }) {
 /** The icon and the word, in the one color kept for what needs attention */
 export function Alert({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <span className={cn("inline-flex items-center gap-1 font-semibold text-alert", className)}>
-      <ClockAlertIcon className="size-[1.15em] shrink-0" />
+    <span className={cn("inline-flex items-baseline gap-1 font-semibold text-alert", className)}>
+      <ClockAlertIcon className="size-[1.15em] shrink-0 self-center" />
       {children}
     </span>
   );
@@ -45,7 +45,7 @@ export function Alert({ className, children }: { className?: string; children: R
 export function CloseDate({ deal }: { deal: Pick<Deal, "stage" | "close_date"> }) {
   if (!deal.close_date) return null;
   return (
-    <span className="inline-flex items-center gap-1.5 align-middle whitespace-nowrap">
+    <span className="inline-flex items-baseline gap-1.5 align-middle whitespace-nowrap">
       {isLate(deal) && <Alert>Late</Alert>}
       <span className="num">{showDay(deal.close_date)}</span>
     </span>

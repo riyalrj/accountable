@@ -74,7 +74,7 @@ function sayWhatChanged({ deal, stage_change_id, new_customer }: Moved, before: 
   if (stage_change_id === null || !["Won", "Lost"].includes(deal.stage)) return;
   const customer = new_customer ? ` ${new_customer} is now a customer.` : "";
   showUndo({
-    children: `${deal.name} marked as ${deal.stage.toLowerCase()}.${customer}`,
+    children: deal.stage === "Won" ? `Deal won.${customer}` : `${deal.name} marked as lost.`,
     stageChangeId: stage_change_id,
     undone: `${deal.name} is back in ${before.stage}`,
   });

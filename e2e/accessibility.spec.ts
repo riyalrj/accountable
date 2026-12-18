@@ -53,10 +53,10 @@ test("so does every record's page, form and message", async ({ page }) => {
   await page.keyboard.press("Space");
   for (let column = 0; column < 3; column++) await page.keyboard.press("ArrowRight");
   await page.keyboard.press("Space");
-  await expect(message(page, /marked as won/)).toBeVisible();
+  await expect(message(page, /^Deal won/)).toBeVisible();
   // The message slides in.
   await page.waitForTimeout(500);
-  await check(page, "marked as won");
+  await check(page, "deal won");
 });
 
 /** Presses Tab until something is reached, checking that the focus can be seen on the way. */

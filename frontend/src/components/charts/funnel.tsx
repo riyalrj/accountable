@@ -15,11 +15,11 @@ export function Funnel({ steps }: { steps: Dashboard["funnel"] }) {
     <ol className="flex">
       {steps.map(({ stage, value }, index) => (
         <li key={stage} data-stage={stage} className="flex-1 last:w-[124px] last:flex-none">
-          <p className="text-[14px] leading-[1.3] font-semibold">{stage}</p>
-          <p className="num mt-0.5 text-[14px] leading-[1.3] font-medium tracking-[-0.04em]">
+          <p className="text-[14px] leading-[18px] font-semibold">{stage}</p>
+          <p className="num mt-[3px] text-[14px] leading-[18px] font-medium tracking-[-0.04em]">
             {money(value)}
           </p>
-          <div className="mt-2.5 flex items-center" style={{ height: HEIGHT }}>
+          <div className="mt-[11px] flex items-center" style={{ height: HEIGHT }}>
             <WithFigure title={stage} value={money(value)} className="w-[124px] shrink-0">
               <div
                 data-testid="step"

@@ -1,7 +1,7 @@
 /** What the two charts by month share. */
 
 import type { ReactNode } from "react";
-import { type TooltipContentProps, usePlotArea } from "recharts";
+import { type TooltipContentProps, usePlotArea, useYAxisScale } from "recharts";
 
 import { FigureCard } from "@/components/ui/tooltip";
 import { monthName } from "@/lib/dates";
@@ -10,6 +10,7 @@ import type { Dashboard } from "@/lib/types";
 export type Month = Dashboard["months"][number];
 
 export const CHART_SIZE = { width: "100%", height: 200 };
+export const POINT_RADIUS = 5;
 export const CHART_TEXT = { fontFamily: "var(--font-mono)", letterSpacing: "-0.02em" };
 
 /** Round steps in whole dollars for the scale beside a chart, from 0 to at least the largest value */
@@ -45,14 +46,30 @@ export function MonthTick({ x, y, payload, now }: MonthTickProps) {
   );
 }
 
-/** The exact figure for the month that's pointed at, or reached with the arrow keys */
-export function monthFigure(months: Month[], show: (month: Month) => string) {
-  return function MonthFigure({ active, label }: TooltipContentProps): ReactNode {
+/** Keeps the library from placing the figure beside the pointer, where it hides other months. */
+export const FIGURE_PLACE = { position: { x: 0, y: 0 }, isAnimationActive: false } as const;
+
+/**
+ * The exact figure for the month that's pointed at, or reached with the arrow keys. It's just above
+ * the month's point or bar.
+ */
+export function monthFigure(
+  months: Month[],
+  drawn: "revenue" | "deals",
+  show: (month: Month) => string,
+) {
+  return function MonthFigure({ active, label, coordinate }: TooltipContentProps): ReactNode {
+    const heightOf = useYAxisScale();
     const month = active && months.find(({ month }) => month === label);
     if (!month) return null;
     const soFar = month === months.at(-1) ? " so far" : "";
+    const top = (heightOf?.(month[drawn]) ?? 0) - (drawn === "revenue" ? POINT_RADIUS : 0);
     return (
-      <div role="status">
+      <div
+        role="status"
+        className="absolute -translate-x-1/2 -translate-y-full"
+        style={{ left: coordinate?.x, top: top - 10 }}
+      >
         <FigureCard title={`${monthName(month.month)}${soFar}`} value={show(month)} />
       </div>
     );

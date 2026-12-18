@@ -15,7 +15,7 @@
     "test": "concurrently --max-processes 1 --group --names backend,frontend,e2e \"npm run test:backend\" \"npm run test:frontend\" \"npm run test:e2e\"",
     "test:backend": "uv run pytest",
     "test:frontend": "npm test --workspace frontend",
-    "test:e2e": "tsc --project e2e && playwright test --config e2e/playwright.config.ts",
+    "test:e2e": "tsc --project e2e && playwright test --config e2e/playwright.config.ts --forbid-only",
     "seed": "uv run python -m backend.commands seed",
     "clear": "uv run python -m backend.commands clear"
   },

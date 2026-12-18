@@ -5,7 +5,7 @@ import { card, cards, column, dragOnto, openBoard, save } from "./board";
 
 // A deal at 25%, whose main contact isn't a customer yet
 const DEAL = "Claims portal";
-const WON = `${DEAL} marked as won. Grace Okafor is now a customer.`;
+const WON = "Deal won. Grace Okafor is now a customer.";
 
 const today = () => new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" });
 

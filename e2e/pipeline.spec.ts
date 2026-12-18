@@ -128,17 +128,19 @@ test.describe("a move that can't be saved", () => {
 
   test("sends the card back, says why and leaves other moves alone", async ({ page }) => {
     await openBoard(page);
+    const bothDropped = Promise.withResolvers<void>();
     let first = true;
     await page.route("**/api/deals/*/move", async (route) => {
       if (!first) return route.continue();
       first = false;
-      await new Promise((done) => setTimeout(done, 1500));
+      await bothDropped.promise;
       await route.fulfill({ status: 502, body: "" });
     });
     await dragOnto(page, "Claims portal", "Fleet tracking");
     await dragOnto(page, "Loyalty app", "Fleet tracking");
     await expect(cards(page, "Negotiation")).toContainText(["Claims portal", "Loyalty app"]);
 
+    bothDropped.resolve();
     await expect(message(page, /Claims portal couldn't be moved. .* can't be reached/)).toBeVisible();
     // Loyalty app was dropped in third place, and that's what was saved.
     const [till, fleet, ...rest] = NEGOTIATION;

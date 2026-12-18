@@ -27,6 +27,8 @@
   --font-serif: "Instrument Serif", Georgia, serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 
+  /* Only sizes. Tailwind's own come with a line height each, which would replace the page's 1.45. */
+  --text-*: initial;
   --text-xs: 12px;
   --text-sm: 13px;
   --text-base: 15px;
