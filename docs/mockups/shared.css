@@ -1,0 +1,89 @@
+/* Brand tokens and the few pieces all three mockups share. Each mockup's own look is in its HTML file. */
+:root {
+  --page: #F0F4F5;
+  --ink: #073B4C;
+  --quiet: #4A6A76;
+  --mist: #CDD8DB;
+  --green: #06D6A0;
+  --green-ink: #04795B;
+  --marigold: #FFC145;
+  --coral: #F78C6B;
+  --cerulean: #118AB2;
+  --cerulean-ink: #0D6E8E;
+  --alert: #C2274D;
+  --sans: "Instrument Sans", system-ui, sans-serif;
+  --serif: "Instrument Serif", Georgia, serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+[data-stage="New"] { --c: var(--green); }
+[data-stage="Qualified"] { --c: var(--marigold); }
+[data-stage="Proposal"] { --c: var(--coral); }
+[data-stage="Negotiation"] { --c: var(--cerulean); }
+[data-stage="Won"] { --c: var(--ink); }
+[data-stage="Lost"] { --c: var(--mist); }
+[data-stage] { --tint: color-mix(in srgb, var(--c) 24%, white); }
+
+* { box-sizing: border-box; margin: 0; }
+
+body { background: var(--page); color: var(--ink); font: 400 15px/1.45 var(--sans); min-width: 1240px; }
+h1, h2, h3 { font-weight: 600; line-height: 1.2; letter-spacing: -0.015em; }
+ul { list-style: none; padding: 0; }
+a { color: inherit; text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--cerulean-ink); outline-offset: 2px; }
+svg { display: block; }
+.icon { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.num { font-family: var(--mono); letter-spacing: -0.03em; font-variant-ligatures: none; }
+.quiet { color: var(--quiet); }
+.late { display: inline-flex; align-items: baseline; gap: 4px; color: var(--alert); font-weight: 600; }
+.panel { background: #fff; border-radius: 18px; }
+
+[data-page] { display: none; }
+body[data-view="dashboard"] [data-page="dashboard"] { display: block; }
+body[data-view="pipeline"] [data-page="pipeline"] { display: flex; }
+
+.late .icon { align-self: center; }
+.card .num { white-space: nowrap; }
+
+/* Follow-ups and recent activity */
+.task, .act { display: flex; align-items: flex-start; gap: 12px; }
+.task > div, .act > div { flex: 1; min-width: 0; }
+.task .what, .act .what { font-weight: 500; }
+.who { color: var(--quiet); font-size: 14px; }
+.when { font-size: 13px; color: var(--quiet); white-space: nowrap; padding-top: 2px; }
+.today .when { color: var(--ink); font-weight: 600; }
+.overdue .when { display: inline-flex; align-items: center; gap: 5px; color: var(--alert); font-weight: 600; }
+.tick { width: 22px; height: 22px; border-radius: 50%; background: var(--page); display: grid; place-items: center; color: transparent; flex: none; box-shadow: inset 0 0 0 1.5px #6A858F; }
+.tick:hover, .tick:focus-visible { background: var(--green); color: var(--ink); box-shadow: none; }
+.act .ico { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--page); font-size: 13px; flex: none; }
+.act .ico[data-stage] { background: var(--tint); }
+.more { font-weight: 600; font-size: 14px; color: var(--green-ink); padding: 6px 0; }
+.more:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Charts */
+.chart text { font: 400 12px var(--mono); letter-spacing: -0.02em; fill: var(--quiet); }
+.chart .label { fill: var(--ink); font-weight: 600; font-size: 13px; }
+.chart .now { fill: var(--ink); font-weight: 600; }
+.chart .grid { stroke: #E2E9EB; stroke-width: 1; }
+.chart .cross { stroke: var(--mist); stroke-width: 1; opacity: 0; }
+.chart .dot { opacity: 0; }
+.chart .dot.on, .chart .point:hover .dot, .chart .point:focus .dot,
+.chart .point:hover .cross, .chart .point:focus .cross { opacity: 1; }
+.chart .point:focus { outline: none; }
+.chart .bar:hover path, .chart .bar:focus path { fill: var(--hover); }
+.chart .bar:focus { outline: none; }
+.tip { position: fixed; z-index: 20; pointer-events: none; background: var(--ink); color: #fff; border-radius: 8px; padding: 7px 11px; font-size: 13px; transform: translate(-50%, calc(-100% - 10px)); white-space: nowrap; }
+.tip b { display: block; font: 600 14px var(--mono); letter-spacing: -0.03em; }
+
+/* Board */
+.cards { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; scrollbar-width: thin; scrollbar-color: transparent transparent; scrollbar-gutter: stable; margin-right: -11px; }
+.cards:hover, .cards:focus-within { scrollbar-color: #A9BBC1 transparent; }
+.card { cursor: grab; flex: none; }
+.card.moving { opacity: 0.45; }
+.add { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; font-size: 15px; flex: none; }
+.toast { position: fixed; z-index: 30; left: 50%; bottom: 28px; transform: translateX(-50%); background: var(--ink); color: #fff; border-radius: 12px; padding: 12px 12px 12px 20px; display: flex; align-items: center; gap: 18px; }
+.toast button { background: var(--green); color: var(--ink); font-weight: 600; border-radius: 8px; padding: 6px 14px; }
+.toast p { padding: 5px 8px 5px 0; }

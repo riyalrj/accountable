@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup 3: today first</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Instrument+Serif&family=JetBrains+Mono:wght@400..700&display=swap">
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* A slim rail, a plain sentence about the day, follow-ups before figures, and circles inside circles. */
+  body { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 32px; padding: 0 36px 0 16px; }
+  .rail { position: sticky; top: 16px; height: calc(100vh - 32px); margin-top: 16px; background: #fff; border-radius: 24px; padding: 24px 6px; }
+  .brand { font-size: 14.5px; font-weight: 700; letter-spacing: -0.03em; text-align: center; margin-bottom: 30px; }
+  #nav { display: grid; gap: 16px; }
+  #nav a { display: grid; justify-items: center; gap: 5px; font-size: 12.5px; font-weight: 500; letter-spacing: -0.01em; border-radius: 14px; }
+  #nav .icon { width: 54px; height: 38px; padding: 8px 0; border-radius: 13px; }
+  #nav a:hover { text-decoration: none; }
+  #nav a:hover .icon { background: var(--page); }
+  #nav a[aria-current] { font-weight: 700; }
+  #nav a[aria-current] .icon { background: var(--green); }
+
+  main { min-width: 0; padding: 34px 0 36px; }
+  .say { font: 400 56px/1.05 var(--serif); letter-spacing: -0.01em; text-wrap: balance; }
+  h2 { font-size: 17px; }
+  .panel { padding: 22px 24px; border-radius: 20px; }
+
+  .figures { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin: 28px 0 30px; }
+  .figures h2 { font-size: 15px; font-weight: 500; }
+  .figures .num { letter-spacing: -0.05em; }
+  .figures .big { font-size: 35px; font-weight: 600; line-height: 1.25; }
+
+  .day { display: grid; grid-template-columns: 436px minmax(0, 1fr); gap: 20px; }
+  .stack { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+  .stack > :last-child { flex: 1; }
+  .group { border-radius: 20px; background: #fff; padding: 18px 22px 20px; }
+  .group.due { background: #FCE7EC; }
+  .group.due .tick { background: #fff; }
+  .group .list { display: grid; gap: 15px; margin-top: 14px; }
+  .group.now .when { display: none; }
+  .more { margin-top: 10px; }
+  .list { margin-top: 18px; }
+
+  .stages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+  .stages > div { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .stages .pit { height: 184px; display: flex; align-items: flex-end; }
+  .ring { border-radius: 50%; background: color-mix(in srgb, var(--c) 28%, white); display: flex; align-items: flex-end; justify-content: center; flex: none; }
+  .ring i { border-radius: 50%; background: var(--c); }
+  .stages h3 { font-size: 15px; margin-top: 12px; }
+  .stages .num { font-weight: 600; font-size: 18px; }
+  .stages p:last-child { font-size: 13px; color: var(--quiet); }
+  .stages p:last-child .num { font-size: 13px; font-weight: 400; }
+
+  .since { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; margin-top: 20px; }
+  .since .news { display: flex; flex-direction: column; }
+  .since .news .list { display: flex; flex-direction: column; justify-content: space-between; gap: 17px; flex: 1; }
+  .steps { display: grid; gap: 16px; margin-top: 18px; }
+  .steps > div { display: grid; grid-template-columns: 90px 1fr 92px; align-items: center; gap: 12px; }
+  .steps i { display: block; height: 34px; border-radius: 4px 7px 7px 4px; background: var(--c); }
+  .steps .num { text-align: right; font-weight: 600; font-size: 14px; }
+  .steps span:first-child { font-weight: 500; }
+
+  section[data-page="pipeline"] { height: calc(100vh - 34px); margin-bottom: -36px; flex-direction: column; }
+  .boardHead { display: flex; align-items: flex-end; gap: 40px; margin-bottom: 20px; }
+  .boardHead .say { font-size: 44px; margin-right: auto; }
+  .boardHead h2 { font-size: 14px; font-weight: 500; }
+  .boardHead .num { font-size: 27px; font-weight: 600; letter-spacing: -0.05em; line-height: 1.25; }
+  #board { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; flex: 1; min-height: 0; }
+  .column { background: #fff; border-radius: 18px 18px 0 0; padding: 12px 10px 0; display: flex; flex-direction: column; min-height: 0; }
+  .column .name { display: flex; align-items: center; gap: 8px; padding-left: 3px; }
+  .column h2 { font-size: 15px; }
+  .column .name > .num { font-size: 13px; }
+  .column .add { margin-left: auto; }
+  .column .add:hover { background: var(--page); }
+  .column .sums { display: flex; justify-content: space-between; align-items: baseline; padding: 7px 4px 11px; font-size: 13px; color: var(--quiet); flex-wrap: wrap; }
+  .column .sums b { font-size: 16px; color: var(--ink); letter-spacing: -0.05em; flex-basis: 100%; }
+  .cards { gap: 6px; padding-bottom: 16px; }
+  .card { background: var(--page); border-radius: 10px; padding: 8px 11px 9px; }
+  .card h3 { font-size: 14px; line-height: 1.3; }
+  .card .org { font-size: 13px; line-height: 1.35; color: var(--quiet); display: flex; justify-content: space-between; gap: 6px; }
+  .card .late { font-size: 12.5px; gap: 3px; align-self: flex-start; }
+  .card .row { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; margin-top: 4px; }
+  .card .row b { font-size: 13.5px; font-weight: 600; }
+</style>
+</head>
+<body>
+<aside><div class="rail">
+  <p class="brand">Accountable</p>
+  <nav id="nav" aria-label="Sections"></nav>
+</div></aside>
+<main>
+  <section data-page="dashboard">
+    <h1 class="say" id="say"></h1>
+    <div class="figures" id="figures"></div>
+    <div class="day">
+      <div class="stack" id="tasks"></div>
+      <div class="stack">
+        <div class="panel"><h2>Revenue won, last 12 months</h2><div id="line"></div></div>
+        <div class="panel"><h2>Open pipeline by stage</h2><p class="quiet">The solid circle is the part we expect to win</p><div class="stages" id="stages"></div></div>
+      </div>
+    </div>
+    <div class="since">
+      <div class="panel news"><h2>Recent activity</h2><ul class="list" id="activity"></ul></div>
+      <div class="stack">
+        <div class="panel"><h2>Deals won, last 12 months</h2><div id="bars"></div></div>
+        <div class="panel"><h2>Value that reached each stage</h2><p class="quiet">Deals open now, or closed in the last 12 months</p><div class="steps" id="funnel"></div></div>
+      </div>
+    </div>
+  </section>
+  <section data-page="pipeline">
+    <div class="boardHead"><h1 class="say" id="sayLate"></h1><div id="total"></div><div id="expected"></div></div>
+    <div id="board"></div>
+  </section>
+</main>
+<script src="shared.js"></script>
+<script>
+  // Circle areas, not widths, match the amounts
+  const ring = (size, part) => `<div class="ring" style="width:${size}px;height:${size}px"><i style="width:${size * Math.sqrt(part)}px;height:${size * Math.sqrt(part)}px"></i></div>`;
+
+  function summary() {
+    const overdue = followUps().filter((f) => f.due < TODAY).length, today = followUps().filter((f) => f.due === TODAY).length;
+    const are = (n) => (n === 1 ? "is" : "are");
+    if (!overdue && !today) return "Nothing is overdue or due today.";
+    const first = overdue ? `${inWords(overdue)} follow-up${overdue === 1 ? "" : "s"} ${are(overdue)} overdue` : "nothing is overdue";
+    return sentence(`${first} and ${today ? inWords(today) : overdue ? "none" : "nothing"} ${are(today || 2)} due today.`);
+  }
+
+  start({
+    navIcons: true,
+    dashboard() {
+      const year = months(), now = year[11], last = year[10], open = openFigures();
+      $("#say").textContent = summary();
+      $("#figures").innerHTML = [
+        ["Revenue won this month", money(now.revenue), `<span class="num">${money(last.revenue)}</span> in ${last.name}`],
+        ["Deals won this month", now.deals, `<span class="num">${last.deals}</span> in ${last.name}`],
+        ["Open pipeline", money(open.value), plural(open.count, "deal")],
+        ["Expected revenue", money(open.expected), "From the open pipeline"],
+      ].map(([name, value, note]) => `<div><h2>${name}</h2><p class="num big">${value}</p><p class="quiet">${note}</p></div>`).join("");
+      const shown = shownFollowUps();
+      const groups = [["Overdue", "due", (f) => f.due < TODAY], ["Today", "now", (f) => f.due === TODAY], ["Coming up", "next", (f) => f.due > TODAY]];
+      $("#tasks").innerHTML = groups.map(([name, kind, test]) => {
+        const rows = shown.filter(test);
+        return rows.length ? `<div class="group ${kind}"><h2>${name}</h2><ul class="list">${rows.map(followUp).join("")}</ul>${kind === "next" ? moreButton() : ""}</div>` : "";
+      }).join("");
+      lineChart($("#line"), { height: 280, wash: "#E1F3EE" });
+      const stages = OPEN.map(stageFigures), max = Math.max(...stages.map((s) => s.value), 1);
+      const widest = Math.min(176, $("#stages").clientWidth / 4 - 12);
+      $("#stages").innerHTML = stages.map((s) => `<div data-stage="${s.stage}" ${tipAttrs(s.stage, `${money(s.expected)} expected of ${money(s.value)}`)}>
+        <div class="pit">${ring(widest * Math.sqrt(s.value / max), s.expected / (s.value || 1))}</div><h3>${s.stage}</h3><p class="num">${money(s.value)}</p><p><span class="num">${money(s.expected)}</span> expected</p></div>`).join("");
+      const steps = funnel();
+      $("#funnel").innerHTML = steps.map((s) => `<div data-stage="${s.stage}" ${tipAttrs(s.stage, money(s.value))}><span>${s.stage}</span><i style="width:${(s.value / (steps[0].value || 1)) * 100}%"></i><span class="num">${money(s.value)}</span></div>`).join("");
+      barChart($("#bars"), { height: 226, color: "#06D6A0", hover: "#04B587" });
+      $("#activity").innerHTML = ACTIVITY.map(activityRow).join("");
+    },
+    pipeline() {
+      const open = openFigures(), late = DEALS.filter(isLate).length;
+      $("#sayLate").textContent = late ? sentence(`${inWords(late)} open deal${late === 1 ? " is past its" : "s are past their"} close date.`) : "Every open deal is on time.";
+      $("#total").innerHTML = `<h2>Open pipeline</h2><p class="num">${money(open.value)}</p>`;
+      $("#expected").innerHTML = `<h2>Expected revenue</h2><p class="num">${money(open.expected)}</p>`;
+    },
+    column: (s, cards) => `<div class="column" data-stage="${s.stage}" data-drop>
+      <div class="name">${ring(26, s.expected / (s.value || 1))}<h2>${s.stage}</h2><span class="num quiet">${s.count}</span>${addButton(s.stage)}</div>
+      <div class="sums"><b class="num">${money(s.value)}</b><span><span class="num">${money(s.expected)}</span> expected</span></div>${cards}</div>`,
+    card: (d) => `<h3>${esc(d.name)}</h3><p class="org">${esc(d.org)}${isLate(d) ? `<span class="late">${icon("late")}Late</span>` : ""}</p>
+      <div class="row"><b class="num">${money(d.value)}</b><span class="num">${d.prob}%</span><span class="num quiet">${shortDate(d.close).split(",")[0]}</span></div>`,
+  });
+</script>
+</body>
+</html>

@@ -9,22 +9,23 @@ What we're building and how it's designed, from `docs/intent.md`. The stack is i
 1. **Usual probability for each stage:** New 10%, Qualified 25%, Proposal 50%, Negotiation 75%, Won 100%, Lost 0% (D1).
 2. **A card dropped on Won or Lost by mistake:** the message after the move has an Undo button that puts everything back (B8).
 3. **Changes to `docs/TECH_STACK.md`:** it now lists `npm run clear`, and allows `PRAGMA foreign_keys=ON` as the one exception to no raw SQL.
+4. **The look:** mockup 2, pipeline first (see [The chosen mockup](#the-chosen-mockup)).
 
 ### Using the spec's choice unless the product owner says otherwise
 
 The rest of the spec already uses the choice given under each one, so a concern only needs a reply if you want something different.
 
-4. **The dashboard's period and the funnel need a definition.** The intent says "month by month" and "how much value reaches each stage", without saying over what time or how to count lost deals.
+5. **The dashboard's period and the funnel need a definition.** The intent says "month by month" and "how much value reaches each stage", without saying over what time or how to count lost deals.
    *Spec uses:* the last 12 months including this one. The funnel counts deals that are open now or closed in those 12 months, each at the furthest stage it got to (see [Figures](#figures)).
-5. **There are six stages and five brand colors, and the fifth, Raspberry, is also the alert color.** A Raspberry stage would look like a warning.
+6. **There are six stages and five brand colors, and the fifth, Raspberry, is also the alert color.** A Raspberry stage would look like a warning.
    *Spec uses:* the brand's first four colors for the open stages, Midnight for Won and Sea Mist for Lost. Raspberry is kept for late deals and overdue follow-ups.
-6. **White text on two brand colors is hard to read when it's small.** The usual minimum contrast for small text is 4.5 to 1. White on Cerulean is 3.96 and white on Raspberry is 3.62. Marigold and Coral are also close enough to mix up in a chart.
+7. **White text on two brand colors is hard to read when it's small.** The usual minimum contrast for small text is 4.5 to 1. White on Cerulean is 3.96 and white on Raspberry is 3.62. Marigold and Coral are also close enough to mix up in a chart.
    *Spec uses:* darker shades of Cerulean and Raspberry wherever there's small text, and a written name beside every stage color.
-7. **The first run takes two commands.** The intent asks for one command to run the app, but a new copy has to be installed first.
+8. **The first run takes two commands.** The intent asks for one command to run the app, but a new copy has to be installed first.
    *Spec uses:* `npm install` once, which also installs the Python packages, then `npm run dev` every time.
-8. **Real data will outlive the first version of the database.** The MVP has no way to change its tables while keeping what's in them.
+9. **Real data will outlive the first version of the database.** The MVP has no way to change its tables while keeping what's in them.
    *Spec uses:* nothing extra now. The first later change that touches the tables adds Alembic, SQLAlchemy's migration tool.
-9. **"Quick" has no number in the intent.**
+10. **"Quick" has no number in the intent.**
    *Spec uses:* a screen shows its data within 1 second, and a card move, search or sort responds within 0.1 seconds, with the amount of data in the intent.
 
 ### Smaller choices where the intent is silent
@@ -236,7 +237,7 @@ Checked on December 18, 2026. Several have had recent major releases, such as Re
 | Pages and addresses | React Router | |
 | Loading and saving data | TanStack Query | Handles showing a card move at once and putting it back if the save fails. |
 | Tables | TanStack Table | Search, sorting and pages happen in the browser, which is fast enough for 500 rows. |
-| Charts | Recharts | Line, bar and funnel charts. |
+| Charts | Recharts | Line and bar charts. The pipeline blocks are plain HTML and the funnel is our own SVG, as in the chosen mockup. |
 | Pipeline board | `@hello-pangea/dnd` | Built for cards in columns, with keyboard moves included. Its last release was February 2025. `dnd-kit` is the fallback, with more to build ourselves. |
 | Styling and controls | Tailwind CSS with shadcn/ui | Dialogs, menus and pickers. Its default outlines need removing to match the brand. |
 | Forms | React Hook Form | |
@@ -250,7 +251,7 @@ Checked on December 18, 2026. Several have had recent major releases, such as Re
 
 The brand skill comes first. This is how it applies here.
 
-- **Page:** `#F0F4F5` background, white rounded panels with no outline. Space and the change of background separate things. No borders along one edge, and no gradients unless a chosen mockup makes a case for one.
+- **Page:** `#F0F4F5` background, white rounded panels with no outline. Space and the change of background separate things. No borders along one edge, and no gradients.
 - **Type:** Instrument Sans for headings and text. JetBrains Mono for money, counts, percentages and dates. Instrument Serif at most once on a screen, for a tagline.
 - **Buttons:** Sea Green with Midnight text for a screen's main action, and a quiet style for the rest. Delete is dark Raspberry with white text.
 - **Stage colors**, the same on the board, badges, pipeline visual and funnel, always with the stage's name beside them:
@@ -275,7 +276,21 @@ The brand skill comes first. This is how it applies here.
 - **Words:** plain and short, no exclamation marks. Money always has its dollar sign. For example: "Deal won. Priya Shah is now a customer."
 - **Movement:** small and quick, and turned off for people whose computer asks for less motion.
 
-**Left to the mockups:** where the navigation goes, the dashboard's layout and which figure leads, how the pipeline visual and funnel are drawn, how dense the cards are, and where the serif accent appears. The product owner's chosen mockup, and why, will be recorded here.
+### The chosen mockup
+
+The product owner chose mockup 2, `docs/mockups/2-pipeline-first.html`, over revenue first (1) and today first (3). It was recommended because it's the most striking of the three, and its blocks show both how much is in play and how likely it is. The known trade-off is that follow-ups sit lower on the dashboard than in mockup 3.
+
+The build should match its two screenshots, `2-pipeline-first-dashboard.png` and `2-pipeline-first-pipeline.png`. The requirements above still come first where a mockup leaves something out. The other screens follow the same style.
+
+- **One idea throughout:** a shape in the stage's color is filled as far as the chance of winning. It's used for the dashboard's blocks, the column headings and every card, always with the figure beside it.
+- **Navigation:** along the top, with the current section in a Midnight pill and today's date on the right.
+- **Dashboard, from the top:**
+  - The open pipeline, which leads, with expected revenue beside it. Below them is a block for each open stage: its width is the stage's value, and the filled part is the expected revenue. A block is at least 150 pixels wide, so a small or empty stage can still be read.
+  - Revenue won and deals won, each above its own chart, with the funnel running left to right below them. Follow-ups are alongside.
+  - Recent activity, in two columns.
+- **Charts:** the deals won bars are Midnight with the count on top. The last stretch of the revenue line is dashed, because this month isn't over.
+- **Board:** each column is tinted with its stage's color and scrolls by itself. Cards are white and medium in density, with a small filled square beside the value, probability and close date.
+- **Serif accent:** the one line that explains how to read the blocks on the dashboard, or the squares on the board.
 
 ## How the success criteria are covered
 

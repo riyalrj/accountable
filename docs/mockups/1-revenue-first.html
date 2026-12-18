@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup 1: revenue first</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Instrument+Serif&family=JetBrains+Mono:wght@400..700&display=swap">
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* A Midnight sidebar, one wide revenue panel, and columns that fill up as deals get likelier. */
+  body { display: grid; grid-template-columns: 208px minmax(0, 1fr); }
+  .side { background: var(--ink); color: var(--mist); }
+  .side > div { position: sticky; top: 0; height: 100vh; padding: 30px 16px 28px; display: flex; flex-direction: column; }
+  .side .brand { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; color: #fff; padding: 0 12px 34px; }
+  #nav { display: grid; gap: 4px; }
+  #nav a { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; font-weight: 500; }
+  #nav a:hover { text-decoration: none; background: #0E4A60; }
+  #nav a[aria-current] { background: var(--green); color: var(--ink); font-weight: 600; }
+  .side :focus-visible { outline-color: #fff; }
+  .tag { font: 400 25px/1.15 var(--serif); margin-top: auto; padding: 0 12px; }
+
+  main { padding: 30px 32px 36px; min-width: 0; }
+  header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 22px; }
+  h1 { font-size: 28px; }
+  h2 { font-size: 17px; }
+  .panel { padding: 26px 28px; }
+  .big { font-size: 34px; font-weight: 600; line-height: 1.15; letter-spacing: -0.05em; }
+
+  .year { display: grid; grid-template-columns: 252px minmax(0, 1fr); column-gap: 20px; row-gap: 26px; padding: 32px 32px 26px; }
+  .year h2 { font-weight: 500; font-size: 16px; }
+  .year .big { margin: 6px 0 4px; }
+  .year .lead { font-size: 54px; font-weight: 700; }
+  .year .compare { font-size: 15px; }
+
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 22px; }
+  .figs { display: flex; gap: 44px; margin-bottom: 22px; }
+  .figs h2 { font-weight: 500; font-size: 15px; }
+
+  .fill { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .fill .tank { height: 176px; display: flex; flex-direction: column; justify-content: flex-end; }
+  .fill .cap { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .fill .all { background: var(--tint); border-radius: 8px 8px 0 0; display: flex; align-items: flex-end; overflow: hidden; }
+  .fill .part { background: var(--c); width: 100%; }
+  .fill h3 { font-size: 14px; margin-top: 10px; }
+  .fill p { font-size: 13px; color: var(--quiet); }
+
+  .funnel { margin-top: 20px; }
+  .funnel svg text { font: 500 14px var(--sans); fill: var(--ink); }
+  .funnel svg .num { font: 600 14px var(--mono); letter-spacing: -0.03em; }
+
+  .pair .panel { display: flex; flex-direction: column; }
+  .list { display: flex; flex-direction: column; justify-content: space-between; gap: 17px; margin-top: 20px; flex: 1; }
+  .more { margin-top: 12px; }
+
+  section[data-page="pipeline"] { height: calc(100vh - 30px); margin-bottom: -36px; flex-direction: column; }
+  .totals { display: flex; gap: 40px; text-align: right; }
+  .totals span { display: block; font-size: 14px; color: var(--quiet); }
+  .totals .num { font-size: 26px; font-weight: 600; letter-spacing: -0.05em; line-height: 1.2; }
+  #board { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; flex: 1; min-height: 0; }
+  .column { display: flex; flex-direction: column; min-height: 0; }
+  .column header { display: block; margin-bottom: 12px; }
+  .column .name { display: flex; align-items: center; gap: 7px; }
+  .column h2 { font-size: 15px; }
+  .column .add { margin-left: auto; }
+  .column .add:hover { background: #fff; }
+  .column .sum { font-size: 19px; font-weight: 600; letter-spacing: -0.05em; margin-top: 2px; }
+  .column .meter { height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--c) 30%, white); margin: 8px 0 7px; overflow: hidden; }
+  .column[data-stage="Lost"] .meter { background: var(--mist); }
+  .column .meter i { display: block; height: 100%; background: var(--c); }
+  .column .expected { font-size: 13px; color: var(--quiet); }
+  .cards { gap: 10px; padding-bottom: 20px; }
+  .card { background: #fff; border-radius: 12px; padding: 13px 14px; }
+  .card h3 { font-size: 15px; line-height: 1.25; }
+  .card .org { font-size: 13px; color: var(--quiet); margin-top: 2px; }
+  .card .row { display: flex; justify-content: space-between; align-items: baseline; }
+  .card .value { font-size: 17px; font-weight: 600; margin-top: 12px; }
+  .card .chance { font-size: 13px; }
+  .card .close { font-size: 13px; color: var(--quiet); margin-top: 3px; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+<aside class="side"><div>
+  <p class="brand">Accountable</p>
+  <nav id="nav" aria-label="Sections"></nav>
+  <p class="tag">Every customer and every deal, in one place.</p>
+</div></aside>
+<main>
+  <section data-page="dashboard">
+    <header><h1>Dashboard</h1><span class="num quiet" id="today"></span></header>
+    <div class="panel year">
+      <div id="revenue"></div><div id="line"></div>
+      <div id="deals"></div><div id="bars"></div>
+    </div>
+    <div class="pair">
+      <div class="panel"><div class="figs" id="open"></div><div class="fill" id="fill"></div></div>
+      <div class="panel"><h2>Value that reached each stage</h2><p class="quiet">Deals open now, or closed in the last 12 months</p><div class="funnel" id="funnel"></div></div>
+    </div>
+    <div class="pair">
+      <div class="panel"><h2>Follow-ups</h2><ul class="list" id="tasks"></ul><div id="more"></div></div>
+      <div class="panel"><h2>Recent activity</h2><ul class="list" id="activity"></ul></div>
+    </div>
+  </section>
+  <section data-page="pipeline">
+    <header><h1>Pipeline</h1><div class="totals" id="totals"></div></header>
+    <div id="board"></div>
+  </section>
+</main>
+<script src="shared.js"></script>
+<script>
+  function drawFunnel(el) {
+    const steps = funnel(), W = el.clientWidth, left = 100, right = 96, row = 36, gap = 16, span = W - left - right, mid = left + span / 2;
+    const half = (v) => Math.max((v / (steps[0].value || 1)) * span / 2, 1);
+    el.innerHTML = `<svg width="${W}" height="${steps.length * (row + gap) - gap}" role="group" aria-label="Sales funnel">${steps.map((s, i) => {
+      const y = i * (row + gap), a = half(s.value), next = steps[i + 1], b = next && half(next.value);
+      return `<g data-stage="${s.stage}" ${tipAttrs(s.stage, money(s.value))}>
+        ${next ? `<path d="M${mid - a},${y + row + 2}H${mid + a}L${mid + b},${y + row + gap - 2}H${mid - b}Z" fill="#E6EDEF"/>` : ""}
+        <rect x="${mid - a}" y="${y}" width="${a * 2}" height="${row}" rx="5" fill="var(--c)"/>
+        <text x="0" y="${y + 23}">${s.stage}</text><text class="num" x="${W}" y="${y + 23}" text-anchor="end">${money(s.value)}</text></g>`;
+    }).join("")}</svg>`;
+  }
+
+  start({
+    navIcons: true,
+    dashboard() {
+      const year = months(), now = year[11], last = year[10], open = openFigures();
+      $("#today").textContent = longDate(TODAY);
+      $("#revenue").innerHTML = `<h2>Revenue won this month</h2><p class="num big lead">${money(now.revenue)}</p><p class="quiet compare"><span class="num">${money(last.revenue)}</span> in ${last.name}</p>`;
+      $("#deals").innerHTML = `<h2>Deals won this month</h2><p class="num big">${now.deals}</p><p class="quiet compare"><span class="num">${last.deals}</span> in ${last.name}</p>`;
+      lineChart($("#line"), { height: 290, wash: "#D3F7ED", width: 3 });
+      barChart($("#bars"), { height: 138, color: "#06D6A0", hover: "#04B587", left: 46 });
+      $("#open").innerHTML = `<div><h2>Open pipeline</h2><p class="num big">${money(open.value)}</p><p class="quiet">${plural(open.count, "deal")}</p></div>
+        <div><h2>Expected revenue</h2><p class="num big">${money(open.expected)}</p><p class="quiet">The solid part of each column</p></div>`;
+      const stages = OPEN.map(stageFigures), max = Math.max(...stages.map((s) => s.value), 1);
+      $("#fill").innerHTML = stages.map((s) => `<div data-stage="${s.stage}" ${tipAttrs(s.stage, `${money(s.expected)} expected of ${money(s.value)}`)}>
+        <div class="tank"><span class="num cap">${money(s.value)}</span><div class="all" style="height:${(s.value / max) * 150}px"><div class="part" style="height:${(s.expected / (s.value || 1)) * 100}%"></div></div></div>
+        <h3>${s.stage}</h3><p><span class="num">${money(s.expected)}</span> expected</p></div>`).join("");
+      drawFunnel($("#funnel"));
+      $("#tasks").innerHTML = shownFollowUps().map(followUp).join("");
+      $("#more").innerHTML = moreButton();
+      $("#activity").innerHTML = ACTIVITY.map(activityRow).join("");
+    },
+    pipeline() {
+      const open = openFigures();
+      $("#totals").innerHTML = `<div><span>Open pipeline</span><b class="num">${money(open.value)}</b></div><div><span>Expected revenue</span><b class="num">${money(open.expected)}</b></div>`;
+    },
+    column: (s, cards) => `<div class="column" data-stage="${s.stage}" data-drop>
+      <header><div class="name"><h2>${s.stage}</h2><span class="num quiet">${s.count}</span>${addButton(s.stage)}</div>
+        <p class="num sum">${money(s.value)}</p><div class="meter"><i style="width:${(s.expected / (s.value || 1)) * 100}%"></i></div>
+        <p class="expected"><span class="num">${money(s.expected)}</span> expected</p></header>${cards}</div>`,
+    card: (d) => `<h3>${esc(d.name)}</h3><p class="org">${esc(d.org)}</p>
+      <div class="row"><span class="num value">${money(d.value)}</span><span class="num chance">${d.prob}%</span></div>
+      <p class="close">${closeDate(d)}</p>`,
+  });
+</script>
+</body>
+</html>
