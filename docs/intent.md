@@ -12,13 +12,18 @@ Accountable is a business management system: a sales CRM that will grow into a f
 
 - **Dashboard**, the landing page: how sales are going at a glance. Deals won and revenue won month by month, the open pipeline and its expected revenue (each deal's value times its probability of close), a sales funnel showing how much value reaches each stage, recent activity, and the follow-ups that are coming up or overdue. It should be visually stunning, with at least a line chart, a bar chart and a visual of the pipeline. Which figures each one shows, and how, is the designer's call.
 - **Organizations**: the companies we do business with. Open one to see its contacts and deals.
-- **Contacts**: the people we deal with, including leads and customers, with a filter by status. Open one to see their organization and a timeline of everything that has happened with them.
-- **Deals**: the potential sales, with each one's stage, value and close date. Open one to see its details and its timeline. A deal still open after its expected close date stands out, in the table and on its pipeline card.
+- **Contacts**: the people we deal with, including leads and customers, with a filter by status. Open one to see their organization and a timeline of everything that has happened with them. The timeline includes the activities and stage changes of the deals where they are the main contact, each labelled with the deal's name.
+- **Deals**: the potential sales, with each one's stage, value and close date. Open one to see its details and its timeline, which has only that deal's own entries. A deal still open after its expected close date stands out, in the table and on its pipeline card.
 - **Pipeline**: the deals as cards on a board, one column per stage. Drag a card to another column to change the deal's stage, or within a column to change its place; a card can be dropped anywhere in a column, and it stays where it was dropped. A new deal can be added straight into a column, at that stage. The board shows the total value and expected revenue of the deals still open, each column shows its own, and the figures change as soon as a card moves.
 
-Every table has a search box, columns you can sort by clicking their headings, a way to add a new record, and edit and delete on each row. That's how we add a new deal, a new lead or a new customer. Deleting asks first, and says what will happen to the records linked to the one being deleted.
+Every table has a search box, columns you can sort by clicking their headings, a way to add a new record, and edit and delete on each row. That's how we add a new deal, a new lead or a new customer. Deleting asks first, and says what will happen to the records linked to the one being deleted:
+
+- Deleting an organization keeps its contacts and deals, with no organization set, so the dashboard's won revenue doesn't change.
+- Deleting a contact or a deal also deletes the activities logged on it.
 
 From any contact or deal you can log an activity (a note, call or email) and give it a follow-up date. A follow-up shows on the dashboard as a task until it's marked done. Activities can be edited and deleted too. When a deal moves to another stage, including Won or Lost, an entry such as "Moved from Proposal to Negotiation" appears in its timeline and in the dashboard's recent activity by itself.
+
+Moving a deal to Won or Lost sets its close date to that day, so a win counts in the month it happened. The date can still be edited afterwards. Moving a deal to Won also changes its main contact's status to customer. The status can be changed back by hand, and moving the deal out of Won leaves it alone.
 
 ### Four kinds of record
 
@@ -30,6 +35,8 @@ From any contact or deal you can log an activity (a note, call or email) and giv
 ### Sample data
 
 Accountable comes with realistic sample data, so every screen looks alive the first time it starts: organizations across several industries, contacts at every status, deals at every stage (including deals won and lost over the past months, deals expected to close in the months ahead and a few running late), and activities with some follow-ups due soon and some overdue.
+
+When the salesperson is ready to use their own data, one documented command clears everything and leaves the app empty. Every screen should still make sense with no records in it.
 
 ### Look and feel
 
@@ -45,19 +52,31 @@ The look follows Accountable's brand guidelines, which take priority over any ge
 - The technology in `docs/TECH_STACK.md`.
 - It runs locally with one documented command that works on Mac, Linux and Windows, and needs no internet connection to use.
 - Every change is kept: it's still there after a browser refresh, and every time the app starts it shows every change made before.
-- One documented command resets the data to the sample data, to start again from scratch.
+- One documented command resets the data to the sample data, to start again from scratch. Another clears all the data, to start with real records. An app that has been cleared stays empty when it restarts.
+- Both commands first save a dated copy of the database and print where it is. They don't stop to ask for confirmation.
+- It stays quick with up to about 500 each of organizations, contacts and deals, and a few thousand activities.
 - Not in the MVP: sign-in, user accounts or several users; a dark mode or a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
 
 ## Success criteria
 
 1. Someone non-technical can start Accountable with the one documented command, open it in a browser and land on the dashboard, with sample data on every screen.
-2. Organizations, contacts (leads, qualified contacts and customers) and deals can each be added, found by searching, sorted, edited and deleted from their tables, and every change is still there after a refresh and after a restart. Deleting asks first. The reset command brings back the sample data.
+2. Organizations, contacts (leads, qualified contacts and customers) and deals can each be added, found by searching, sorted, edited and deleted from their tables, and every change is still there after a refresh and after a restart. Deleting asks first, and an organization's contacts and deals are still there after it's deleted. The reset command brings back the sample data, the clear command leaves the app empty, and each saves a copy of the data first.
 3. Contacts can be filtered by status, and each record's page shows the records it's linked to.
-4. Dragging a deal to another column on the pipeline changes its stage and its probability of close, and the deals list shows both. A card dropped anywhere in a column, including higher or lower in its own column, stays there after a refresh. The board's and the columns' totals and expected revenue change as soon as the card moves. A deal added in a column starts at that stage, and late deals stand out.
-5. An activity or follow-up logged on a contact or deal appears in its timeline, newest first, and so does an entry for each change of stage. Follow-ups show on the dashboard as upcoming or overdue until they're marked done.
+4. Dragging a deal to another column on the pipeline changes its stage and its probability of close, and the deals list shows both. A card dropped anywhere in a column, including higher or lower in its own column, stays there after a refresh. The board's and the columns' totals and expected revenue change as soon as the card moves. A deal added in a column starts at that stage, and late deals stand out. A deal moved to Won or Lost gets that day as its close date, and a won deal's main contact becomes a customer.
+5. An activity or follow-up logged on a contact or deal appears in its timeline, newest first, and so does an entry for each change of stage. A contact's timeline also shows the entries from their deals. Follow-ups show on the dashboard as upcoming or overdue until they're marked done.
 6. The dashboard's figures match the data, and they reflect a deal marked won or a new follow-up.
-7. Every screen is sharp, modern and professional, and follows the brand. The dashboard is visually stunning, with a line chart, a bar chart and a visual of the pipeline.
-8. Before it's called done, someone has used it end to end in a real browser, the way a salesperson would: every section and every action above, each screen checked by eye, with no errors in the browser's console. Passing tests is necessary, but it isn't enough.
+7. Every screen is sharp, modern and professional, and follows the brand. The dashboard is visually stunning, with a line chart, a bar chart and a visual of the pipeline. The product owner judges the look, and approves a mockup of the dashboard and the pipeline before the build starts.
+8. Every screen still feels quick with the amount of data in the constraints.
+9. Before it's called done, the product owner has used it end to end in a real browser, the way a salesperson would: every section and every action above, each screen checked by eye, with no errors in the browser's console. Passing tests is necessary, but it isn't enough.
+
+## Assumptions
+
+These weren't discussed in the interview. Correct any that are wrong.
+
+- Node.js and uv are already installed, and the first install needs the internet. After that, the app works offline, so the brand's fonts are included in the app instead of loaded from Google Fonts.
+- A contact can have no organization, and a deal can have no organization or main contact. Deleting a contact keeps the deals they were the main contact for.
+- Moving a deal out of Won or Lost keeps its close date until someone edits it.
+- The sample data's dates are worked out from the day it's loaded, so deals and follow-ups look current.
 
 ## Open questions
 
