@@ -4,6 +4,7 @@
 - **The docs** are ready for future changes. `docs/spec.md` describes the whole product as built, checked against the code, and each change gets its own folder in `docs/changes/`. The coding standards are in `docs/STANDARDS.md`, and reviews check changes against them.
 - **The checks** are in place. `npm run check` covers formatting, lint, complexity, types, leaked secrets, every test and unit test coverage. What they found is fixed, with no rule turned off. Unit tests cover 96% of the backend and 99% of the frontend, where it was about 65%.
 - **The hooks** are in place. Each commit is formatted and checked, Claude Code has to pass `npm run check:quick` or is sent back once to fix it, and it can't edit `.env`.
+- **CI** is in place. GitHub runs `npm run check` on every push to any branch. The speed tests have limits of 0.1 seconds, so they can fail on a busy computer. Run them again alone before looking for a cause in the code.
 
 The MVP was built in seven phases:
 
@@ -15,7 +16,7 @@ The MVP was built in seven phases:
 | 4. Activities and timelines | Done |
 | 5. The pipeline | Done |
 | 6. The dashboard | Done |
-| 7. The whole app | Done on Windows. It still needs a run on a Mac and on Linux. |
+| 7. The whole app | Done on Windows, and every check passes on Ubuntu 26.04. It still needs a run on a Mac. |
 
 ## Using the app
 
