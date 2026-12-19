@@ -10,7 +10,7 @@ A small business keeps track of its customers and sales in spreadsheets, inboxes
 
 ## The product
 
-Accountable is a sales CRM for one salesperson, who uses it every day on their own computer. It does the everyday essentials of a CRM well, and it's meant to look sharp and be a pleasure to use. It's the first part of what will grow into a wider business management system.
+Accountable is a sales CRM for one salesperson, who uses it every day on their own computer. It does the everyday essentials of a CRM well, and it's meant to look sharp and be a pleasure to use, in a light or a dark mode. It's the first part of what will grow into a wider business management system.
 
 It has five sections:
 
@@ -45,6 +45,8 @@ Each one has a number, which the code and the tests refer to. Keep a number's me
 - **G4** If a save fails, the form stays open with what was typed and says what went wrong, beside the field if it's about one. If the backend can't be reached, the screen says so and what to check, with a button to try again. The same goes for a form's lists and for the delete message.
 - **G5** Every screen makes sense with no records: it says what will appear there and, where it fits, has the button to add the first one.
 - **G6** Everything can be reached and used from the keyboard, with a visible focus. A state such as late or overdue is always written as well as colored.
+- **G7** A button in the navigation, on every screen, switches between light and dark mode. Everything follows it, charts, dialogs and messages included, and the screen stays where it was.
+- **G8** The app opens in light mode until dark is chosen. The choice is remembered in that browser after a refresh and a restart, and loading or clearing the data doesn't change it. The app opens straight in the chosen mode, without showing the other one first.
 
 ### Tables: Organizations, Contacts and Deals
 
@@ -275,33 +277,54 @@ JSON under `/api`.
 | Fonts | Fontsource | The brand's three fonts, installed with the app so they work offline. |
 | Starting both halves | concurrently | |
 
+### Light and dark mode
+
+- Every color is a token in `frontend/src/index.css`, with a light value and a dark one. Components use the token's name and never ask which mode is on, so none has a color of its own.
+- The choice is kept in the browser's local storage. It's about the screen and not the business's records, so it isn't in the database or the API. Another browser therefore starts in light mode, and another tab that's already open changes when it's refreshed. If the browser won't store it, the button still works until the next refresh.
+- The choice is read before the page is first drawn, so a dark screen never flashes white.
+- The browser's own parts, such as scroll bars and the calendar on a date field, follow the mode too.
+
 ### Look and feel
 
-The brand skill comes first. This is how it applies here. It's light mode only.
+The brand skill comes first. This is how it applies here. What's said here holds in both modes, unless it names one.
 
 - **One idea throughout:** a shape in the stage's color is filled as far as the chance of winning. It's used for the dashboard's blocks, the board's column headings and cards, the Deals table, and the record pages, always with the figure beside it.
-- **Page:** `#F0F4F5` background, white rounded panels with no outline. Space and the change of background separate things. No borders along one edge, and no gradients.
+- **Page:** rounded panels with no outline. Space and the change of background separate things. No borders along one edge, and no gradients.
+
+| Surface | Light mode | Dark mode |
+|---|---|---|
+| Page background | `#F0F4F5` | `#04232E` |
+| Panels and cards | White | Black |
+| Dialogs, menus and a card being dragged | White | Midnight `#073B4C` |
+| Messages and the figures shown on charts | Midnight with white text | Midnight with Sea Mist text |
+| What's chosen: the current section, a filter, a type of activity | Midnight with white text | Sea Mist `#CDD8DB` with Midnight text |
+
+- **Things that float:** in light mode a shadow lifts them. A shadow hardly shows in dark mode, so menus, messages, chart figures and a card being dragged have a thin `#4A6A76` edge all the way round. Without it, a menu runs into the form it opens over, and a message fades into the Negotiation column. A dialog needs no edge, because the page behind it is darkened.
 - **Type:** Instrument Sans for headings and text. JetBrains Mono for money, counts, percentages and dates. Instrument Serif at most once on a screen: the one line that explains how to read the blocks on the dashboard, or the squares on the board.
-- **Buttons:** Sea Green with Midnight text for a screen's main action, and a quiet style for the rest. Delete is dark Raspberry with white text.
-- **Stage colors**, the same on the board, badges, pipeline visual and funnel, always with the stage's name beside them. They use the brand's first four colors for the open stages:
+- **Buttons:** Sea Green with Midnight text for a screen's main action, and a quiet style for the rest. Delete is dark Raspberry with white text. Both colors are the same in dark mode.
+- **Stage colors**, the same on the board, badges, pipeline visual and funnel, always with the stage's name beside them. They use the brand's first four colors for the open stages. Won and Lost change in dark mode, because Midnight almost disappears on black:
 
-| New | Qualified | Proposal | Negotiation | Won | Lost |
-|---|---|---|---|---|---|
-| Sea Green `#06D6A0` | Marigold `#FFC145` | Coral `#F78C6B` | Cerulean `#118AB2` | Midnight `#073B4C` | Sea Mist `#CDD8DB` |
+| | New | Qualified | Proposal | Negotiation | Won | Lost |
+|---|---|---|---|---|---|---|
+| Light mode | Sea Green `#06D6A0` | Marigold `#FFC145` | Coral `#F78C6B` | Cerulean `#118AB2` | Midnight `#073B4C` | Sea Mist `#CDD8DB` |
+| Dark mode | Sea Green `#06D6A0` | Marigold `#FFC145` | Coral `#F78C6B` | Cerulean `#118AB2` | Sea Mist `#CDD8DB` | `#4A6A76` |
+| Tint in dark mode | `#02382A` | `#423212` | `#482920` | `#084054` | `#3A484E` | `#1F3038` |
 
+- **Tints** are behind board columns and badges, and fill the part of a block or a card's square that isn't filled. In light mode they're the stage's color mixed with white. In dark mode they're mixed with black, and Cerulean's has less black than the others, because the usual mix comes out the same as the page background.
 - **Contact status colors:** lead Coral, qualified Marigold, customer Sea Green. Qualified matches the stage of the same name.
-- **Late and overdue:** dark Raspberry, with the word and an icon. Nothing else uses Raspberry except delete and error messages, so it always means something needs attention.
-- **Text shades**, all at least 4.5 to 1 on white and on the page background. White on the brand's own Cerulean (3.96 to 1) and Raspberry (3.62 to 1) is too faint for small text, so those have a darker shade:
+- **Late and overdue:** Raspberry in its text shade, with the word and an icon. Nothing else uses Raspberry except delete and error messages, so it always means something needs attention.
+- **Text shades**, all at least 4.5 to 1 on what's behind them: white and the page background in light mode, and black, the page background and Midnight in dark mode. The brand's colors are darkened for text in light mode and lightened in dark mode:
 
-| Use | Color |
-|---|---|
-| Main text | Midnight `#073B4C` |
-| Quieter text | `#4A6A76` |
-| Sea Green as text or a thin line | `#04795B` |
-| Cerulean as text, or behind small white text | `#0D6E8E` |
-| Raspberry as text, or behind small white text | `#C2274D` |
+| Use | Light mode | Dark mode |
+|---|---|---|
+| Main text | Midnight `#073B4C` | Sea Mist `#CDD8DB` |
+| Quieter text | `#4A6A76` | `#9AB0B8` |
+| Sea Green as text or a thin line | `#04795B` | `#51E2BD` |
+| Cerulean as text, or the ring around what has the focus | `#0D6E8E` | `#64B3CD` |
+| Raspberry as text | `#C2274D` | `#F587A1` |
 
-- **Charts:** never more than one vertical scale, with its money shortened but still in dollars, such as `$40K`, and light gridlines. Bars have a small gap between them. A figure shown on hover has a thin white edge, so it stands out where it crosses a dark bar.
+- **Text on a color** is the same in both modes: Midnight on Sea Green, Marigold and Coral, and white on Cerulean and Raspberry. White on the brand's own Cerulean (3.96 to 1) and Raspberry (3.62 to 1) is too faint for small text, so behind that they're `#0D6E8E` and `#C2274D`.
+- **Charts:** never more than one vertical scale, with its money shortened but still in dollars, such as `$40K`, and faint gridlines. Bars have a small gap between them. In light mode, a figure shown on hover has a thin white edge, so it stands out where it crosses a dark bar.
 - **Dates:** "Dec 22", with the year added when it isn't this one.
 - **Words:** plain and short, no exclamation marks. Money always has its dollar sign.
 - **Movement:** small and quick, and turned off for people whose computer asks for less motion.
@@ -310,22 +333,22 @@ The brand skill comes first. This is how it applies here. It's light mode only.
 
 The look started from mockup 2 in `docs/mockups/`, which the product owner chose. This is what was built.
 
-- **Navigation:** along the top, with the current section in a Midnight pill and today's date on the right.
+- **Navigation:** along the top, with the current section in a pill. On the right is today's date, then the button that changes the mode, at the very end. It's an icon, a moon in light mode and a sun in dark mode, and it's named for what it does: "Switch to dark mode" or "Switch to light mode". The name shows on hover.
 - **Dashboard, from the top:**
   - The open pipeline, which leads, with expected revenue beside it. Below them is a block for each open stage: its width is the stage's value, and the filled part is the expected revenue. A block is at least 150 pixels wide, so a small or empty stage can still be read.
   - Revenue won and deals won, each above its own chart, with the funnel running left to right below them. Follow-ups are alongside, and showing them all scrolls that list so the page keeps its height.
   - Recent activity, in two columns.
-- **Charts:** the revenue line is `#04795B`, with the best month's figure written on it. Its last stretch is dashed, because this month isn't over. The deals won bars are Midnight with the count on top, so they need no scale.
+- **Charts:** the revenue line is Sea Green in its text shade, with the best month's figure written on it. Its last stretch is dashed, because this month isn't over. The deals won bars are in Won's color, Midnight in light mode and Sea Mist in dark mode, with the count on top, so they need no scale.
 - **Tables:** the screen's name and count, then the search box and the add button, with the status filter beside the name on Contacts.
 - **Record pages:** details on the left, with a contact's deals below them. On the right is the timeline, or an organization's deals and contacts.
-- **Board:** the page itself doesn't scroll. Each column is tinted with its stage's color and scrolls by itself, with its heading fixed at the top. Cards are white and all the same height, with a small filled square beside the value, probability and close date.
+- **Board:** the page itself doesn't scroll. Each column is tinted with its stage's color and scrolls by itself, with its heading fixed at the top. Cards are all the same height, with a small filled square beside the value, probability and close date.
 - **Large amounts on the board:** a card shows a short figure such as $1.25M from a million dollars, and a column's heading does from ten million, because the whole one doesn't fit. Pointing at it shows the whole figure.
 
 ## What it doesn't do
 
 - Sign-in, user accounts, several people sharing the same data, or a record of who did what.
 - Use from any computer but the one it runs on.
-- Dark mode, or a layout for phones.
+- Following the computer's own dark mode setting, or a layout for phones.
 - AI features.
 - Email, calendar or phone integrations.
 - Currencies other than US dollars.
