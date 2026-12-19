@@ -6,7 +6,7 @@ export const Popover = PopoverPrimitive.Root;
 export const PopoverTrigger = PopoverPrimitive.Trigger;
 
 /** The look shared by every list that opens over the page. */
-export const popupStyle = "z-50 animate-appear rounded-card bg-white p-1.5 shadow-float";
+export const popupStyle = "z-50 animate-appear rounded-card bg-floating p-1.5 shadow-float";
 
 export function PopoverContent({
   className,

@@ -165,7 +165,7 @@ function StatusFilter({ contacts, chosen, onChoose }: StatusFilterProps) {
           data-status={status ?? undefined}
           className={cn(
             "flex items-center gap-2 rounded-full px-3.5 py-2 font-medium transition-colors",
-            status === chosen ? "bg-ink text-white" : "hover:bg-white",
+            status === chosen ? "bg-chosen text-on-chosen" : "hover:bg-panel",
           )}
         >
           {status && <span className="size-2.5 rounded-[3px] bg-(--c)" />}

@@ -23,6 +23,7 @@ import {
 import { money, shortMoney } from "@/lib/format";
 
 const COLOR = "var(--color-green-ink)";
+const BEHIND = "var(--color-panel)";
 
 /** Revenue won by month. The last stretch is dashed because this month isn't over. */
 export function RevenueLine({ months }: { months: Month[] }) {
@@ -121,8 +122,8 @@ function Point({ cx, cy, index, months }: MarkProps) {
       cx={cx}
       cy={cy}
       r={POINT_RADIUS}
-      fill={isNow ? "white" : COLOR}
-      stroke={isNow ? COLOR : "white"}
+      fill={isNow ? BEHIND : COLOR}
+      stroke={isNow ? COLOR : BEHIND}
       strokeWidth={2}
     />
   );
@@ -134,7 +135,7 @@ function PointedAt(props: MarkProps) {
   const { cx, cy } = props;
   return (
     <g>
-      {plot && <line x1={cx} x2={cx} y1={cy} y2={plot.y + plot.height} className="stroke-mist" />}
+      {plot && <line x1={cx} x2={cx} y1={cy} y2={plot.y + plot.height} className="stroke-guide" />}
       <Point {...props} />
     </g>
   );

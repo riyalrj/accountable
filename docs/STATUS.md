@@ -1,6 +1,7 @@
 # Status
 
 - **The MVP** is built and on `main`, and `npm test` passes. Its intent and plan are in `docs/changes/mvp/`. What's left is the product owner's own check, the nine steps at the end of the plan. The MVP is done when that's done.
+- **Dark mode** is built, on the `dark-mode` branch, and `npm run check` passes. Its intent, plan and screenshots are in `docs/changes/dark-mode/`. What's left is the product owner's own check, the seven steps at the end of the plan, then the review and the merge.
 - **The docs** are ready for future changes. `docs/spec.md` describes the whole product as built, checked against the code, and each change gets its own folder in `docs/changes/`. The coding standards are in `docs/STANDARDS.md`, and reviews check changes against them.
 - **The checks** are in place. `npm run check` covers formatting, lint, complexity, types, leaked secrets, every test and unit test coverage. What they found is fixed, with no rule turned off. Unit tests cover 96% of the backend and 99% of the frontend, where it was about 65%.
 - **The hooks** are in place. Each commit is formatted and checked, Claude Code has to pass `npm run check:quick` or is sent back once to fix it, and it can't edit `.env`.
@@ -72,7 +73,15 @@ The dashboard and the board were measured against mockup 2, text by text and sha
 - Every card on the board is the same height, so the rows line up. In the mockup, a late card is a pixel taller.
 - Figures shown on hover have a thin white edge, so they stand out where they cross a dark bar.
 
-## Different from the plan
+## What building dark mode showed
+
+- **Light mode is unchanged.** 82 pictures of it, from before and after, are the same apart from the new button and the date, which moved left to make room. Two of them also differ by one pixel, by one shade, because Chrome smooths the text a little differently once the date has moved.
+- **Colors stay in `frontend/src/index.css`.** ESLint now fails on a color written in a component.
+- **Switching changes everything at once.** At first, buttons and table text faded behind the rest, so the fades stop for that moment.
+- **The lists you can search in a form** now have a name for screen readers. The new accessibility checks found that they didn't.
+- **Still open:** axe, the accessibility checker, also advises that a form's plain list, such as Stage, should be inside one of the page's named areas. It was like this before dark mode, and the tests don't check it.
+
+## Different from the MVP's plan
 
 - The backend has two more files than planned: `errors.py` and `records.py`, for what the routes share.
 - The tests use `httpx2`, because Starlette's test client no longer wants `httpx`.

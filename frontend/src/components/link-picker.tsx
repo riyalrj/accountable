@@ -41,6 +41,7 @@ export function LinkPicker({
 }: LinkPickerProps) {
   const [open, setOpen] = useState(false);
   const none = `No ${noun}`;
+  const title = `Choose the ${noun}`;
   const { id: linkedId, name: linkedName } = linked ?? {};
   const options =
     linkedId && linkedName && !list.some(({ id }) => id === linkedId)
@@ -75,9 +76,9 @@ export function LinkPicker({
         </span>
         <ChevronDownIcon className="size-4 shrink-0 text-quiet" />
       </PopoverTrigger>
-      <PopoverContent className="w-(--radix-popover-trigger-width)">
+      <PopoverContent aria-label={title} className="w-(--radix-popover-trigger-width)">
         <Command
-          label={`Choose the ${noun}`}
+          label={title}
           // Starts on the current choice, so opening the list and pressing Enter changes nothing
           defaultValue={chosen && itemValue(chosen.id, chosen.name, chosen.detail)}
         >

@@ -14,7 +14,7 @@ export function SearchBox({ label, value, onChange }: SearchBoxProps) {
         placeholder="Search"
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="bg-white pl-9 hover:bg-white"
+        className="bg-panel pl-9 hover:bg-panel"
       />
     </div>
   );

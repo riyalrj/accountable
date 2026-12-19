@@ -30,7 +30,7 @@ export function EntryIcon({ entry }: { entry: Entry }) {
     <span
       aria-hidden
       data-stage={isMove ? entry.to_stage : undefined}
-      className="grid size-[30px] shrink-0 place-items-center rounded-full bg-page data-stage:bg-[color-mix(in_srgb,var(--c)_24%,white)]"
+      className="grid size-[30px] shrink-0 place-items-center rounded-full bg-page data-stage:bg-(--icon-tint)"
     >
       <Icon className="size-[15px]" />
     </span>
@@ -84,8 +84,8 @@ export function DoneButton({ activity }: { activity: Activity }) {
       className={cn(
         "grid size-[22px] shrink-0 place-items-center rounded-full transition-colors",
         done
-          ? "bg-green text-ink hover:bg-mist"
-          : "bg-page text-transparent inset-ring-[1.5px] inset-ring-[#6a858f] hover:bg-green hover:text-ink hover:inset-ring-0",
+          ? "bg-green text-midnight hover:bg-hover hover:text-ink"
+          : "bg-page text-transparent inset-ring-[1.5px] inset-ring-circle hover:bg-green hover:text-midnight hover:inset-ring-0",
       )}
     >
       <CheckIcon className="size-4" />

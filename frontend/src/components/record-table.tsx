@@ -129,7 +129,7 @@ export function RecordTable<Row extends { id: number; name: string }>({
   };
 
   return (
-    <div className="rounded-panel bg-white px-4 pt-3 pb-4">
+    <div className="rounded-panel bg-panel px-4 pt-3 pb-4">
       <table className="w-full table-fixed">
         <thead>
           <tr>
@@ -185,7 +185,7 @@ export function RecordTable<Row extends { id: number; name: string }>({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="hover:bg-white"
+                  className="hover:bg-panel"
                   aria-label={`Edit ${row.name}`}
                   title="Edit"
                   onClick={() => onEdit(row)}
@@ -195,7 +195,7 @@ export function RecordTable<Row extends { id: number; name: string }>({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="hover:bg-white hover:text-alert"
+                  className="hover:bg-panel hover:text-alert"
                   aria-label={`Delete ${row.name}`}
                   title="Delete"
                   onClick={() => onDelete(row)}

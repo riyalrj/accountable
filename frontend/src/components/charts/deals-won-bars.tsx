@@ -43,7 +43,7 @@ export function DealsWonBars({ months }: { months: Month[] }) {
       />
       <Bar
         dataKey="deals"
-        fill="var(--color-ink)"
+        fill="var(--color-won)"
         activeBar={{ fill: "var(--color-cerulean-ink)" }}
         radius={[5, 5, 0, 0]}
         isAnimationActive={false}

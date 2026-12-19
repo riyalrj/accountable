@@ -30,7 +30,7 @@ export function Loaded<T>({ query, children }: LoadedProps<T>) {
 function Loading() {
   // It only appears if the wait is long enough to notice.
   return (
-    <p role="status" className="animate-late rounded-panel bg-white p-9 text-quiet">
+    <p role="status" className="animate-late rounded-panel bg-panel p-9 text-quiet">
       Loading
     </p>
   );
@@ -38,7 +38,7 @@ function Loading() {
 
 function LoadingFailed({ query }: { query: UseQueryResult<unknown> }) {
   return (
-    <div role="alert" className="mb-5 flex items-center gap-6 rounded-panel bg-white px-9 py-7">
+    <div role="alert" className="mb-5 flex items-center gap-6 rounded-panel bg-panel px-9 py-7">
       <div className="mr-auto">
         <h2 className="text-lg">This couldn't be loaded</h2>
         <p className="mt-1 max-w-[70ch] text-quiet">{query.error?.message}</p>

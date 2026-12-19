@@ -10,7 +10,7 @@ export function NotFoundPage({
   children = "The address may be mistyped, or the record may have been deleted.",
 }: NotFoundPageProps) {
   return (
-    <div className="grid justify-items-start gap-2 rounded-panel bg-white p-9">
+    <div className="grid justify-items-start gap-2 rounded-panel bg-panel p-9">
       <PageTitle>Not found</PageTitle>
       <h1 className="text-4xl">{title}</h1>
       <p className="text-quiet">{children}</p>

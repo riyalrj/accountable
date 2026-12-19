@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
-import { button, expect, heading, message, row, test } from "./app";
+import { button, expect, heading, message, MODES, openIn, row, test } from "./app";
 import { card, cards, openBoard, save } from "./board";
 
 /** Text contrast, labels on controls, and the rest of what axe can check */
@@ -17,60 +17,86 @@ async function check(page: Page, screen: string) {
   expect.soft(problems, screen).toEqual([]);
 }
 
-test("every screen has enough contrast, and labels on its controls", async ({ page }) => {
-  for (const address of [
-    "/",
-    "/organizations",
-    "/contacts",
-    "/deals",
-    "/pipeline",
-    "/nothing-here",
-  ]) {
-    await page.goto(address);
-    await expect(heading(page)).toBeAttached();
-    if (address !== "/nothing-here") {
-      await expect(page.locator("main").getByText(/\$|@/).first()).toBeVisible();
-    }
-    await check(page, address);
-  }
-});
+for (const mode of MODES) {
+  test.describe(`in ${mode} mode`, () => {
+    test.beforeEach(({ page }) => openIn(page, mode));
 
-test("so does every record's page, form and message", async ({ page }) => {
-  for (const [address, name, noun] of [
-    ["/organizations", "Harbor Foods", "organization"],
-    ["/contacts", "Grace Okafor", "contact"],
-    ["/deals", "Till replacement", "deal"],
-  ]) {
-    await page.goto(`${address}?search=${name}`);
-    await button(page, `Add ${noun}`).click();
-    await expect(page.getByRole("dialog")).toBeVisible();
-    await check(page, `add ${noun}`);
-    await page.keyboard.press("Escape");
+    test("every screen has enough contrast, and labels on its controls", async ({ page }) => {
+      for (const address of [
+        "/",
+        "/organizations",
+        "/contacts",
+        "/contacts?status=lead",
+        "/deals",
+        "/pipeline",
+        "/nothing-here",
+      ]) {
+        await page.goto(address);
+        await expect(heading(page)).toBeAttached();
+        if (address !== "/nothing-here") {
+          await expect(page.locator("main").getByText(/\$|@/).first()).toBeVisible();
+        }
+        await check(page, address);
+      }
+    });
 
-    await button(page, `Delete ${name}`).click();
-    await expect(page.getByRole("alertdialog")).toBeVisible();
-    await check(page, `delete ${noun}`);
-    await page.keyboard.press("Escape");
+    test("so does every record's page, form and message", async ({ page }) => {
+      for (const [address, name, noun] of [
+        ["/organizations", "Harbor Foods", "organization"],
+        ["/contacts", "Grace Okafor", "contact"],
+        ["/deals", "Till replacement", "deal"],
+      ]) {
+        await page.goto(`${address}?search=${name}`);
+        await button(page, `Add ${noun}`).click();
+        await expect(page.getByRole("dialog")).toBeVisible();
+        await check(page, `add ${noun}`);
+        await page.keyboard.press("Escape");
 
-    await page.getByRole("link", { name, exact: true }).first().click();
-    await expect(heading(page)).toHaveText(name);
-    await check(page, name);
-  }
+        await button(page, `Delete ${name}`).click();
+        await expect(page.getByRole("alertdialog")).toBeVisible();
+        await check(page, `delete ${noun}`);
+        await page.keyboard.press("Escape");
 
-  await button(page, "Log activity").click();
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await check(page, "log activity");
+        await page.getByRole("link", { name, exact: true }).first().click();
+        await expect(heading(page)).toHaveText(name);
+        await check(page, name);
+      }
 
-  await openBoard(page);
-  await card(page, "Claims portal").focus();
-  await page.keyboard.press("Space");
-  for (let column = 0; column < 3; column++) await page.keyboard.press("ArrowRight");
-  await page.keyboard.press("Space");
-  await expect(message(page, /^Deal won/)).toBeVisible();
-  // The message slides in.
-  await page.waitForTimeout(500);
-  await check(page, "deal won");
-});
+      await button(page, "Log activity").click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+      await check(page, "log activity");
+    });
+
+    test("so does what opens or changes along the way", async ({ page }) => {
+      const bars = page.getByRole("application", { name: /^Deals won/ });
+      await bars.locator(".recharts-bar-rectangle").last().hover();
+      await expect(page.getByRole("status")).toContainText("won");
+      await check(page, "a chart's figure");
+
+      await page.goto("/deals");
+      await button(page, "Add deal").click();
+      const form = page.getByRole("dialog");
+      await form.getByRole("button", { name: "Add deal" }).click();
+      await expect(form.getByText("Enter the deal's name.")).toBeVisible();
+      await check(page, "a form with errors");
+      await form.getByRole("combobox", { name: "Main contact" }).click();
+      await expect(page.getByRole("option", { name: "Grace Okafor" })).toBeVisible();
+      await check(page, "an open menu");
+
+      await openBoard(page);
+      await card(page, "Claims portal").focus();
+      await page.keyboard.press("Space");
+      await expect(card(page, "Claims portal")).toHaveCSS("position", "fixed");
+      await check(page, "a card that's been picked up");
+      for (let column = 0; column < 3; column++) await page.keyboard.press("ArrowRight");
+      await page.keyboard.press("Space");
+      await expect(message(page, /^Deal won/)).toBeVisible();
+      // The message slides in.
+      await page.waitForTimeout(500);
+      await check(page, "deal won");
+    });
+  });
+}
 
 /** Presses Tab until something is reached, checking that the focus can be seen on the way. */
 async function tabTo(page: Page, name: RegExp) {

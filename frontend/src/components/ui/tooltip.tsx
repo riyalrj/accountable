@@ -11,7 +11,7 @@ type FigureProps = {
 /** The look of a figure shown on hover, here and in the charts */
 export function FigureCard({ title, value }: FigureProps) {
   return (
-    <div className="rounded-[8px] bg-ink px-[11px] py-[7px] text-sm whitespace-nowrap text-white ring-2 ring-white">
+    <div className="rounded-[8px] bg-message px-[11px] py-[7px] text-sm whitespace-nowrap text-on-message ring-2 ring-figure-edge">
       {title}
       <strong className="num block text-[14px] leading-[1.32] font-semibold">{value}</strong>
     </div>

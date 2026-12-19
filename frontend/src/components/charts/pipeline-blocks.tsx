@@ -42,7 +42,7 @@ export function PipelineBlocks({ stages }: { stages: Dashboard["stages"] }) {
                 className={cn(
                   "num absolute left-4 text-xl font-bold tracking-[-0.05em]",
                   // Midnight is too dark to read on Cerulean.
-                  fits && stage === "Negotiation" && "text-white",
+                  fits && (stage === "Negotiation" ? "text-white" : "text-midnight"),
                 )}
                 style={{ bottom: fits ? 5 : `calc(${filled}% + 4px)` }}
               >

@@ -79,6 +79,18 @@ export const FAILED_REQUEST = /Failed to load resource/;
 export const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 export const heading = (page: Page) => page.getByRole("heading", { level: 1 });
 
+export type Mode = "light" | "dark";
+export const MODES: Mode[] = ["light", "dark"];
+
+/** The button that switches to a mode */
+export const switchTo = (page: Page, mode: Mode) => button(page, `Switch to ${mode} mode`);
+
+/** Opens the dashboard in a mode, which then stays for the rest of the test. */
+export async function openIn(page: Page, mode: Mode) {
+  await page.goto("/");
+  if (mode === "dark") await switchTo(page, "dark").click();
+}
+
 /** The table's row for a record */
 export const row = (page: Page, name: string) =>
   page.getByRole("row").filter({ has: page.getByRole("link", { name, exact: true }) });

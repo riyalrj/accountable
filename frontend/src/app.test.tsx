@@ -58,6 +58,7 @@ test("the app waits for the backend to start, then says it can't be reached", as
   expect(screen.getByRole("status")).toHaveTextContent("Loading");
   await act(() => vi.advanceTimersByTimeAsync(4000));
   expect(screen.getByRole("alert")).toHaveTextContent("can't be reached");
+  expect(screen.getByRole("button", { name: "Switch to dark mode" })).toBeVisible();
 
   running = true;
   await user.click(screen.getByRole("button", { name: "Try again" }));

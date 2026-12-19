@@ -5,9 +5,9 @@ import type { ComponentProps } from "react";
 
 export const Dialog = DialogPrimitive.Root;
 
-export const overlayStyle = "fixed inset-0 z-40 animate-appear bg-ink/35";
+export const overlayStyle = "fixed inset-0 z-40 animate-appear bg-overlay";
 export const floatingPanelStyle =
-  "fixed top-1/2 left-1/2 z-50 max-h-[calc(100vh-48px)] w-full -translate-x-1/2 -translate-y-1/2 animate-appear overflow-y-auto rounded-panel bg-white p-7 shadow-float outline-none";
+  "fixed top-1/2 left-1/2 z-50 max-h-[calc(100vh-48px)] w-full -translate-x-1/2 -translate-y-1/2 animate-appear overflow-y-auto rounded-panel bg-floating p-7 shadow-dialog outline-none";
 
 export function DialogContent({
   className,

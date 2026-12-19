@@ -39,7 +39,7 @@ export const BoardColumn = memo(function BoardColumn({
           <div
             ref={innerRef}
             {...droppableProps}
-            className="h-full scroll-pt-[108px] overflow-x-hidden overflow-y-auto bg-inherit [scrollbar-color:transparent_transparent] [scrollbar-width:thin] focus-within:[scrollbar-color:#a9bbc1_transparent] hover:[scrollbar-color:#a9bbc1_transparent]"
+            className="h-full scroll-pt-[108px] overflow-x-hidden overflow-y-auto bg-inherit [scrollbar-color:transparent_transparent] [scrollbar-width:thin] focus-within:[scrollbar-color:var(--color-scrollbar)_transparent] hover:[scrollbar-color:var(--color-scrollbar)_transparent]"
           >
             {/* As wide as the column, so the cards don't move when there's a scroll bar */}
             <div className="w-[100cqw] bg-inherit px-3 pb-3">
@@ -72,7 +72,7 @@ function Heading({ stage, deals, onAdd }: Pick<BoardColumnProps, "stage" | "deal
         <Button
           variant="ghost"
           size="icon"
-          className="ml-auto size-7 text-ink hover:bg-white"
+          className="ml-auto size-7 text-ink hover:bg-panel"
           aria-label={`Add a deal at ${stage}`}
           title={`Add a deal at ${stage}`}
           onClick={() => onAdd(stage)}
@@ -84,7 +84,7 @@ function Heading({ stage, deals, onAdd }: Pick<BoardColumnProps, "stage" | "deal
         <FilledShape
           stage={stage}
           percent={value ? (expected / value) * 100 : 0}
-          className="size-11 shrink-0 rounded-[10px] bg-white data-[stage=Lost]:bg-white @max-[200px]:size-9"
+          className="size-11 shrink-0 rounded-[10px] bg-panel @max-[200px]:size-9"
         />
         <div>
           <p

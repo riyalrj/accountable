@@ -5,6 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Accountable</title>
+    <script>
+      // The choice made with the button in the navigation. It's read before anything is drawn, so a
+      // dark screen never opens white.
+      try {
+        if (localStorage.getItem("accountable-mode") === "dark") {
+          document.documentElement.dataset.mode = "dark";
+        }
+      } catch {
+        // The browser won't let the app keep anything, so it opens in light mode.
+      }
+    </script>
+    <link rel="stylesheet" href="/src/index.css" />
   </head>
   <body>
     <div id="root"></div>

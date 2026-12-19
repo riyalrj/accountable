@@ -27,8 +27,8 @@ export const BoardCard = memo(function BoardCard({ deal, index }: { deal: Deal; 
             ...(isDropAnimating && { transitionDuration: "0.001s" }),
           }}
           className={cn(
-            "mb-[9px] block cursor-grab rounded-card bg-white p-3",
-            isDragging && "shadow-float",
+            "mb-[9px] block cursor-grab rounded-card bg-panel p-3",
+            isDragging && "bg-floating shadow-float",
           )}
         >
           <Face deal={deal} />

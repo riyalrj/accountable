@@ -3,25 +3,59 @@
 @import "@fontsource/instrument-serif";
 @import "@fontsource-variable/jetbrains-mono";
 
-/* The brand, from .claude/skills/brand/SKILL.md, with the text shades in docs/spec.md.
+/* The brand, from .claude/skills/brand/SKILL.md, with the shades in docs/spec.md. light-dark() holds a
+   color's value in light mode and then in dark mode. One with a single value is the same in both.
    Tailwind's own colors are switched off, so nothing off-brand can slip in. */
 @theme {
   --color-*: initial;
+
+  /* The brand's own colors, for stages, statuses and the main button, and the text on them */
   --color-white: #fff;
-  --color-page: #f0f4f5;
-  --color-ink: #073b4c;
-  --color-quiet: #4a6a76;
+  --color-midnight: #073b4c;
   --color-mist: #cdd8db;
-  --color-line: #e2e9eb;
   --color-green: #06d6a0;
-  --color-green-ink: #04795b;
-  --color-green-wash: #e1f3ee;
   --color-marigold: #ffc145;
   --color-coral: #f78c6b;
   --color-cerulean: #118ab2;
-  --color-cerulean-ink: #0d6e8e;
-  --color-alert: #c2274d;
-  --color-alert-wash: #fbe9ed;
+
+  /* Surfaces */
+  --color-page: light-dark(#f0f4f5, #04232e);
+  --color-panel: light-dark(#fff, #000);
+  --color-floating: light-dark(#fff, #073b4c);
+  --color-message: #073b4c;
+  --color-on-message: light-dark(#fff, #cdd8db);
+  --color-chosen: light-dark(#073b4c, #cdd8db);
+  --color-on-chosen: light-dark(#fff, #073b4c);
+  --color-alert-wash: light-dark(#fbe9ed, #42141f);
+  --color-green-wash: light-dark(#e1f3ee, #05281f);
+  --color-overlay: light-dark(rgb(7 59 76 / 0.35), rgb(0 0 0 / 0.6));
+
+  /* Text, and lines that have to be read like text */
+  --color-ink: light-dark(#073b4c, #cdd8db);
+  --color-quiet: light-dark(#4a6a76, #9ab0b8);
+  --color-green-ink: light-dark(#04795b, #51e2bd);
+  --color-cerulean-ink: light-dark(#0d6e8e, #64b3cd);
+  --color-alert: light-dark(#c2274d, #f587a1);
+
+  /* Edges and lines */
+  --color-edge: light-dark(transparent, #4a6a76);
+  --color-figure-edge: light-dark(#fff, #4a6a76);
+  --color-shadow: light-dark(rgb(7 59 76 / 0.18), rgb(0 0 0 / 0.5));
+  --color-line: light-dark(#e2e9eb, #17333d);
+  --color-guide: light-dark(#cdd8db, #0f5068);
+  --color-circle: #6a858f;
+  --color-scrollbar: light-dark(#a9bbc1, #6a858f);
+
+  /* Controls, and what's pointed at */
+  --color-hover: light-dark(#cdd8db, #0f5068);
+  --color-field-hover: light-dark(#e6edef, #063040);
+  --color-green-hover: #05c291;
+  --color-delete: #c2274d;
+  --color-delete-hover: #a81f41;
+
+  /* The two stages that aren't one of the brand's first four colors */
+  --color-won: light-dark(#073b4c, #cdd8db);
+  --color-lost: light-dark(#cdd8db, #4a6a76);
 
   --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
   --font-serif: "Instrument Serif", Georgia, serif;
@@ -42,7 +76,8 @@
   --radius-card: 13px;
   --radius-panel: 22px;
 
-  --shadow-float: 0 12px 40px rgb(7 59 76 / 0.18);
+  --shadow-dialog: 0 12px 40px var(--color-shadow);
+  --shadow-float: 0 0 0 1.5px var(--color-edge), var(--shadow-dialog);
 
   --animate-appear: appear 140ms ease-out;
   --animate-late: late 1ms 400ms backwards;
@@ -59,40 +94,63 @@
   }
 }
 
-/* A shape marked with a stage or a contact status takes its color. `tint` is the pale version. */
+/* A shape marked with a stage or a contact status takes its color, and the pale version of it: for a
+   column, badge or block, for the empty part of a square, and behind an icon in a timeline. */
 [data-stage="New"],
 [data-status="customer"] {
   --c: var(--color-green);
+  --dark-tint: #02382a;
 }
 [data-stage="Qualified"],
 [data-status="qualified"] {
   --c: var(--color-marigold);
+  --dark-tint: #423212;
 }
 [data-stage="Proposal"],
 [data-status="lead"] {
   --c: var(--color-coral);
+  --dark-tint: #482920;
 }
 [data-stage="Negotiation"] {
   --c: var(--color-cerulean);
+  --dark-tint: #084054;
 }
 [data-stage="Won"] {
-  --c: var(--color-ink);
+  --c: var(--color-won);
+  --dark-tint: #3a484e;
 }
 [data-stage="Lost"] {
-  --c: var(--color-mist);
+  --c: var(--color-lost);
+  --dark-tint: #1f3038;
 }
 [data-stage],
 [data-status] {
-  --tint: color-mix(in srgb, var(--c) 26%, white);
+  --tint: light-dark(color-mix(in srgb, var(--c) 26%, white), var(--dark-tint));
+  --square-tint: light-dark(color-mix(in srgb, var(--c) 32%, white), var(--dark-tint));
+  --icon-tint: light-dark(color-mix(in srgb, var(--c) 24%, white), var(--dark-tint));
 }
 [data-stage="Won"] {
-  --tint: #d3dcdf;
+  --tint: light-dark(#d3dcdf, var(--dark-tint));
 }
 [data-stage="Lost"] {
-  --tint: #e1e8ea;
+  --tint: light-dark(#e1e8ea, var(--dark-tint));
+  --square-tint: light-dark(var(--c), var(--dark-tint));
 }
 
 @layer base {
+  /* This chooses between the two values of every color, and the browser's own scroll bars and
+     calendar follow it too. */
+  :root {
+    color-scheme: light;
+  }
+  :root[data-mode="dark"] {
+    color-scheme: dark;
+    /* The browser's own scroll bars have a gray track, which shows as a stripe on Midnight. */
+    scrollbar-color: var(--color-scrollbar) transparent;
+  }
+  :root[data-switching] * {
+    transition: none !important;
+  }
   body {
     @apply bg-page font-sans text-base leading-[1.45] text-ink;
   }

@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import { NavLink, Outlet, ScrollRestoration } from "react-router";
 import { Toaster } from "sonner";
 
+import { ModeButton } from "@/components/mode-button";
 import { Loaded } from "@/components/states";
 import { useStageList } from "@/lib/queries";
 import { StagesContext } from "@/lib/stages";
@@ -32,7 +33,7 @@ export function Layout() {
               className={({ isActive }) =>
                 cn(
                   "rounded-full px-4 py-2 font-medium transition-colors",
-                  isActive ? "bg-ink text-white" : "hover:bg-white",
+                  isActive ? "bg-chosen text-on-chosen" : "hover:bg-panel",
                 )
               }
             >
@@ -40,7 +41,10 @@ export function Layout() {
             </NavLink>
           ))}
         </nav>
-        <TodaysDate />
+        <div className="ml-auto flex items-center gap-3">
+          <TodaysDate />
+          <ModeButton />
+        </div>
       </header>
       <main>
         <Loaded query={stages}>
@@ -59,7 +63,7 @@ export function Layout() {
           unstyled: true,
           classNames: {
             toast:
-              "left-1/2 w-max max-w-[640px] -translate-x-1/2 rounded-[12px] bg-ink font-sans text-base text-white shadow-float",
+              "left-1/2 w-max max-w-[640px] -translate-x-1/2 rounded-[12px] bg-message font-sans text-base text-on-message shadow-float",
             title: "px-5 py-3.5",
           },
         }}
@@ -76,5 +80,5 @@ function everyMinute(check: () => void) {
 /** Checked every minute, so it's right after midnight if the app is left open. */
 function TodaysDate() {
   const date = useSyncExternalStore(everyMinute, () => format(new Date(), "EEEE, MMMM d, yyyy"));
-  return <p className="num ml-auto text-[14px] text-quiet">{date}</p>;
+  return <p className="num text-[14px] text-quiet">{date}</p>;
 }

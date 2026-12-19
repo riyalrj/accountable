@@ -11,10 +11,7 @@ export function FilledShape({ stage, percent, className }: FilledShapeProps) {
     <span
       aria-hidden
       data-stage={stage}
-      className={cn(
-        "relative block shrink-0 overflow-hidden bg-[color-mix(in_srgb,var(--c)_32%,white)] data-[stage=Lost]:bg-(--c)",
-        className,
-      )}
+      className={cn("relative block shrink-0 overflow-hidden bg-(--square-tint)", className)}
     >
       <span
         className="absolute inset-x-0 bottom-0 bg-(--c) transition-[height] duration-200"

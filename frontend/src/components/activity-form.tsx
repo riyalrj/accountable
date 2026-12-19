@@ -100,7 +100,7 @@ function TypeChoice({ register }: { register: () => object }) {
         {Object.entries(ACTIVITY_NAMES).map(([type, name]) => (
           <label
             key={type}
-            className="cursor-pointer rounded-full px-4 py-2 font-medium outline-offset-2 outline-cerulean-ink transition-colors hover:bg-page has-checked:bg-ink has-checked:text-white has-focus-visible:outline-2"
+            className="cursor-pointer rounded-full px-4 py-2 font-medium outline-offset-2 outline-cerulean-ink transition-colors hover:bg-page has-checked:bg-chosen has-checked:text-on-chosen has-focus-visible:outline-2"
           >
             <input type="radio" value={type} className="sr-only" {...register()} />
             {name}

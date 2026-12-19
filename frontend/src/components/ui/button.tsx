@@ -9,12 +9,12 @@ const buttonVariants = cva(
     variants: {
       variant: {
         // Sea Green is for a screen's main action only.
-        main: "bg-green text-ink hover:bg-[#05c291]",
-        quiet: "bg-white text-ink hover:bg-mist",
-        // The quiet style for use on a white panel
-        soft: "bg-page text-ink hover:bg-mist",
+        main: "bg-green text-midnight hover:bg-green-hover",
+        quiet: "bg-panel text-ink hover:bg-hover",
+        // The quiet style for use on a panel
+        soft: "bg-page text-ink hover:bg-hover",
         ghost: "font-medium text-quiet hover:bg-page hover:text-ink",
-        delete: "bg-alert text-white hover:bg-[#a81f41]",
+        delete: "bg-delete text-white hover:bg-delete-hover",
       },
       size: {
         default: "h-10 px-4",
