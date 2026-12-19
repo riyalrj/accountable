@@ -21,6 +21,13 @@ Run `npm run check` from the root before you call a piece of work finished. It c
 Fix the cause of a failure. Don't skip or weaken a test, a rule or the coverage limit. If a rule doesn't suit this project, ask first.
 
 - `npm run check:quick`: the same checks without the end-to-end tests
+- `npm run lint` or `npm run types`: one kind of check, while you work
 - `npm run format`: fixes the formatting
 - `npm test`: every unit and end-to-end test (backend, frontend, then the whole app in Chrome), with unit test coverage of at least 80%. It starts the app itself, with its own database and ports
 - `npm run test:backend`, `npm run test:frontend` or `npm run test:e2e`: one suite, while you work
+
+## Hooks
+
+- **Each commit** formats the staged files, then runs lint, types and gitleaks. Don't skip it with `--no-verify`
+- **When you finish a turn**, `npm run check:quick` runs. A failure comes back to you once, so run it yourself after the fix
+- **Changes to `.env`** are blocked, because it holds the user's own keys. Tell them what to change instead

@@ -3,6 +3,7 @@
 - **The MVP** is built and on `main`, and `npm test` passes. Its intent and plan are in `docs/changes/mvp/`. What's left is the product owner's own check, the nine steps at the end of the plan. The MVP is done when that's done.
 - **The docs** are ready for future changes. `docs/spec.md` describes the whole product as built, checked against the code, and each change gets its own folder in `docs/changes/`. The coding standards are in `docs/STANDARDS.md`, and reviews check changes against them.
 - **The checks** are in place. `npm run check` covers formatting, lint, complexity, types, leaked secrets, every test and unit test coverage. What they found is fixed, with no rule turned off. Unit tests cover 96% of the backend and 99% of the frontend, where it was about 65%.
+- **The hooks** are in place. Each commit is formatted and checked, Claude Code has to pass `npm run check:quick` or is sent back once to fix it, and it can't edit `.env`.
 
 The MVP was built in seven phases:
 
@@ -22,7 +23,7 @@ It needs Node 24 and uv. The tests also need Chrome, and the checks need [gitlea
 
 | To | Run |
 |---|---|
-| Install | `npm install`, which also installs the Python side |
+| Install | `npm install`, which also installs the Python side and the commit hook |
 | Start | `npm run dev`, then open <http://localhost:5173>. Ctrl+C stops it. |
 | Check everything | `npm run check`, which includes the tests. `npm run check:quick` leaves out the end-to-end tests. |
 | Fix the formatting | `npm run format` |

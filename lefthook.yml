@@ -1,0 +1,25 @@
+# Runs on every commit. npm install sets it up.
+# It leaves out the tests to stay quick: npm run check has those.
+
+pre-commit:
+  piped: true # Stop at the first step that fails
+  jobs:
+    - name: prettier
+      run: npx prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+
+    - name: ruff format
+      glob: "backend/*.py" # Includes the folders inside it
+      run: uv run ruff format {staged_files}
+      stage_fixed: true
+
+    - name: checks
+      group:
+        parallel: true
+        jobs:
+          - name: lint
+            run: npm run lint
+          - name: types
+            run: npm run types
+          - name: gitleaks
+            run: gitleaks git --staged --no-banner --redact --verbose

@@ -14,7 +14,9 @@
     "dev": "concurrently --kill-others --names backend,frontend --prefix-colors blue,green \"uv run python -m backend\" \"npm run dev --workspace frontend\"",
     "check": "concurrently --max-processes 1 --group --names static,tests \"npm run check:static\" \"npm run test\"",
     "check:quick": "concurrently --max-processes 1 --group --names static,tests \"npm run check:static\" \"npm run test:unit\"",
-    "check:static": "concurrently --group --names prettier,eslint,ruff-format,ruff,tsc,tsc-e2e,ty,gitleaks-history,gitleaks-files \"prettier --check .\" \"eslint frontend e2e eslint.config.js --max-warnings 0\" \"uv run ruff format --check backend\" \"uv run ruff check backend\" \"tsc --project frontend\" \"tsc --project e2e\" \"uv run ty check backend\" \"gitleaks git --no-banner --redact --verbose\" \"gitleaks dir . --config .gitleaks-files.toml --no-banner --redact --verbose\"",
+    "check:static": "concurrently --group --names prettier,ruff-format,lint,types,gitleaks-history,gitleaks-files \"prettier --check .\" \"uv run ruff format --check backend\" \"npm run lint\" \"npm run types\" \"gitleaks git --no-banner --redact --verbose\" \"gitleaks dir . --config .gitleaks-files.toml --no-banner --redact --verbose\"",
+    "lint": "concurrently --group --names eslint,ruff \"eslint frontend e2e .claude/hooks eslint.config.js --max-warnings 0\" \"uv run ruff check backend\"",
+    "types": "concurrently --group --names tsc,tsc-e2e,ty \"tsc --project frontend\" \"tsc --project e2e\" \"uv run ty check backend\"",
     "format": "prettier --write . && uv run ruff format backend",
     "test": "concurrently --max-processes 1 --group --names backend,frontend,e2e \"npm run test:backend\" \"npm run test:frontend\" \"npm run test:e2e\"",
     "test:unit": "concurrently --max-processes 1 --group --names backend,frontend \"npm run test:backend\" \"npm run test:frontend\"",
@@ -35,6 +37,7 @@
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
+    "lefthook": "^2.3.3",
     "prettier": "^3.10.3",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "typescript-eslint": "^8.76.0"

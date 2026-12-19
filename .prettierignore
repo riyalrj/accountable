@@ -1,6 +1,7 @@
 # Prettier is for the code, not the documents. It also skips everything in .gitignore.
 *.md
-.claude/
+.claude/*
+!.claude/hooks/
 community_contributions/
 course/
 docs/
