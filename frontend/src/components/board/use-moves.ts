@@ -38,8 +38,9 @@ export function useMoves(saved: Deal[]) {
     unsaved.current -= 1;
     if (answer) {
       const { deal } = answer;
-      client.setQueryData<Deal[]>(["deals"], (old) =>
-        old && applyMove(old, move).map((other) => (other.id === deal.id ? deal : other)),
+      client.setQueryData<Deal[]>(
+        ["deals"],
+        (old) => old && applyMove(old, move).map((other) => (other.id === deal.id ? deal : other)),
       );
       sayWhatChanged(answer, card);
     } else {

@@ -23,8 +23,12 @@ function show(undo: unknown = deal()) {
     <>
       <Toaster />
       <ol>
-        <li tabIndex={0}>
-          <UndoMessage stageChangeId={9} undone="Till replacement is back in Proposal" onClose={onClose}>
+        <li>
+          <UndoMessage
+            stageChangeId={9}
+            undone="Till replacement is back in Proposal"
+            onClose={onClose}
+          >
             Deal won.
           </UndoMessage>
         </li>

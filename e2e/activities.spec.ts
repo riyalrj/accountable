@@ -36,9 +36,12 @@ for (const [section, name] of [
     await log(page, "Call", "Asked about the renewal", inDays(0));
     // The newest is first, and everything's still there after a refresh.
     await page.reload();
-    await expect(page.getByRole("listitem").filter({ has: page.locator("time") }).first()).toContainText(
-      "Asked about the renewal",
-    );
+    await expect(
+      page
+        .getByRole("listitem")
+        .filter({ has: page.locator("time") })
+        .first(),
+    ).toContainText("Asked about the renewal");
     const call = entry(page, "Asked about the renewal");
     await expect(call).toContainText("Follow up today");
 

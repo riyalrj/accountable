@@ -1,6 +1,6 @@
 /** A table's search, sort, filter and page, kept in the web address so Back returns to the same view. */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { useLocation, useNavigationType, useSearchParams } from "react-router";
 
 import { STATUS_NAMES } from "@/lib/format";
@@ -48,12 +48,14 @@ export function useTableState(columns: string[], firstSort: Sort | null) {
   const location = useLocation();
   const navigationType = useNavigationType();
   const [state, setState] = useState(() => readTableState(params, columns, firstSort));
+  const [lastKey, setLastKey] = useState(location.key);
 
   // Changes made here replace the address. Any other kind of navigation, such as Back or a click on
   // the section's name, came from somewhere else, so the table follows it.
-  useEffect(() => {
+  if (location.key !== lastKey) {
+    setLastKey(location.key);
     if (navigationType !== "REPLACE") setState(readTableState(params, columns, firstSort));
-  }, [location.key]);
+  }
 
   const change = useCallback(
     (changes: Partial<TableState>) => {

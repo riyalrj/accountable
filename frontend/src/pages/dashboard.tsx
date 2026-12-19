@@ -65,7 +65,9 @@ export function DashboardPage() {
                     <Funnel steps={funnel} />
                   </div>
                 ) : (
-                  <Blank>This shows how much value is left at each stage once there are deals.</Blank>
+                  <Blank>
+                    This shows how much value is left at each stage once there are deals.
+                  </Blank>
                 )}
               </Panel>
               <div className="col-span-3">
@@ -89,7 +91,9 @@ function OpenPipeline({ open_pipeline, expected_revenue, stages }: OpenPipelineP
       <div className="mb-[30px] flex items-end gap-14">
         <div>
           <h2 className="text-[16px] font-medium">Open pipeline, {plural(count, "deal")}</h2>
-          <p className="num text-[62px] leading-[1.1] font-bold tracking-[-0.06em]">{money(value)}</p>
+          <p className="num text-[62px] leading-[1.1] font-bold tracking-[-0.06em]">
+            {money(value)}
+          </p>
         </div>
         <div>
           <h2 className="text-[16px] font-medium">Expected revenue</h2>

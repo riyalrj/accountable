@@ -19,12 +19,14 @@ def last_12_months(today: str) -> list[str]:
 
 
 def won_by_month(deals: list[dict], today: str) -> list[dict]:
-    months = {month: {"month": month, "revenue": 0, "deals": 0} for month in last_12_months(today)}
+    won: dict[str, list[int]] = {month: [] for month in last_12_months(today)}
     for deal in deals:
-        if deal["stage"] == "Won" and (month := months.get(deal["close_date"][:7])):
-            month["revenue"] += deal["value"]
-            month["deals"] += 1
-    return list(months.values())
+        if deal["stage"] == "Won" and (month := deal["close_date"][:7]) in won:
+            won[month].append(deal["value"])
+    return [
+        {"month": month, "revenue": sum(values), "deals": len(values)}
+        for month, values in won.items()
+    ]
 
 
 def funnel(deals: list[dict], stage_changes: list[dict], today: str) -> list[dict]:

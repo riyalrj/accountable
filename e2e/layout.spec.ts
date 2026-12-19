@@ -62,16 +62,22 @@ test("nothing short is cut off at 1280 pixels wide", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   /** What's written in the cells, or the parts, that are too narrow for it */
   const cutOff = (selector: string) =>
-    page.locator(selector).evaluateAll((parts) =>
-      parts.filter((part) => part.scrollWidth > part.clientWidth).map((part) => part.textContent),
-    );
+    page
+      .locator(selector)
+      .evaluateAll((parts) =>
+        parts.filter((part) => part.scrollWidth > part.clientWidth).map((part) => part.textContent),
+      );
 
   await page.goto("/contacts");
   await expect(page.locator("tbody tr")).toHaveCount(45);
-  expect(await cutOff("tbody td:nth-child(5), tbody td:nth-child(6)"), "phone and status").toEqual([]);
+  expect(await cutOff("tbody td:nth-child(5), tbody td:nth-child(6)"), "phone and status").toEqual(
+    [],
+  );
   await page.goto("/deals");
   await expect(page.locator("tbody tr")).toHaveCount(50);
-  expect(await cutOff("tbody td:nth-child(n + 4)"), "stage, value, probability and date").toEqual([]);
+  expect(await cutOff("tbody td:nth-child(n + 4)"), "stage, value, probability and date").toEqual(
+    [],
+  );
 
   // The longest a card has to show
   const added = await page.request.post("/api/deals", {
@@ -80,9 +86,14 @@ test("nothing short is cut off at 1280 pixels wide", async ({ page }) => {
   expect(added.ok()).toBe(true);
   await openBoard(page);
   await expect(card(page, "National rollout")).toContainText("$1.25M100%");
-  expect(await cutOff("main section header p, main section a p:not(.truncate)"), "on the board").toEqual([]);
+  expect(
+    await cutOff("main section header p, main section a p:not(.truncate)"),
+    "on the board",
+  ).toEqual([]);
   const tops = await page
     .locator("main section")
-    .evaluateAll((all) => all.map((one) => Math.round(one.querySelector("a")!.getBoundingClientRect().top)));
+    .evaluateAll((all) =>
+      all.map((one) => Math.round(one.querySelector("a")!.getBoundingClientRect().top)),
+    );
   expect(new Set(tops).size, "the cards start at the same height in every column").toBe(1);
 });

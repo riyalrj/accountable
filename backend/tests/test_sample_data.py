@@ -35,7 +35,7 @@ def load(path) -> dict[str, list[dict]]:
     return tables
 
 
-@pytest.fixture(params=DAYS.values(), ids=DAYS.keys())
+@pytest.fixture(params=DAYS.values(), ids=list(DAYS))
 def data(request, set_clock, db_path):
     set_clock(*request.param)
     return load(db_path)

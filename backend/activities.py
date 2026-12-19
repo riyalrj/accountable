@@ -1,12 +1,12 @@
 """Activities: notes, calls and emails, with an optional follow-up."""
 
 from fastapi import APIRouter
-from sqlalchemy import delete, insert, update
+from sqlalchemy import delete, update
 
 from backend import clock, timelines
 from backend.db import Db
 from backend.errors import wrong
-from backend.records import check_links, find
+from backend.records import add_row, check_links, find
 from backend.schemas import ActivityChanges, NewActivity, RecordId
 from backend.tables import activities
 
@@ -21,7 +21,7 @@ def add_activity(new: NewActivity, db: Db):
             raise wrong({"contact_id": "Choose one contact or one deal."})
         check_links(connection, values)
         values["done"] = values["done"] and values["follow_up_date"] is not None
-        id = connection.execute(insert(activities).values(values)).inserted_primary_key.id
+        id = add_row(connection, activities, values)
         return timelines.of_activity(connection, id)
 
 

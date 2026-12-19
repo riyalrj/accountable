@@ -33,5 +33,7 @@ export function AlertDialogDescription({
   className,
   ...props
 }: ComponentProps<typeof AlertDialogPrimitive.Description>) {
-  return <AlertDialogPrimitive.Description className={cn("mt-2 text-quiet", className)} {...props} />;
+  return (
+    <AlertDialogPrimitive.Description className={cn("mt-2 text-quiet", className)} {...props} />
+  );
 }

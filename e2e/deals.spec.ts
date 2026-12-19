@@ -14,7 +14,8 @@ test("add, edit and delete a deal, with each change still there after a refresh"
   await expect(names(page).first()).toHaveText("Shop signs");
   await page.reload();
   const deal = row(page, "Shop signs");
-  for (const text of ["Harbor Foods", "New", "$12,400", "10%"]) await expect(deal).toContainText(text);
+  for (const text of ["Harbor Foods", "New", "$12,400", "10%"])
+    await expect(deal).toContainText(text);
 
   await button(page, "Edit Shop signs").click();
   await choose(page, "Stage", "Proposal");
@@ -27,7 +28,9 @@ test("add, edit and delete a deal, with each change still there after a refresh"
   await expect(deal).toContainText("65%");
 
   await button(page, "Delete Shop signs").click();
-  await expect(page.getByRole("alertdialog")).toContainText("Its 1 stage change will be deleted too.");
+  await expect(page.getByRole("alertdialog")).toContainText(
+    "Its 1 stage change will be deleted too.",
+  );
   await button(page, "Delete").click();
   await expect(message(page, "Shop signs deleted")).toBeVisible();
   await page.reload();
@@ -84,7 +87,5 @@ test("sorts by value and stage, and going to a deal and Back returns to the same
   const stages = await page.locator("tbody tr td:nth-child(4)").allTextContents();
   const pipeline = ["New", "Qualified", "Proposal", "Negotiation", "Won", "Lost"];
   expect(stages).toHaveLength(50);
-  expect(stages).toEqual(
-    stages.toSorted((a, b) => pipeline.indexOf(a) - pipeline.indexOf(b)),
-  );
+  expect(stages).toEqual(stages.toSorted((a, b) => pipeline.indexOf(a) - pipeline.indexOf(b)));
 });

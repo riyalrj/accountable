@@ -26,7 +26,10 @@ test.describe("with no records", () => {
       await button(page, `Add ${noun}`).click();
       await page.getByLabel("Name").fill(name);
       if (noun === "deal") await page.getByLabel("Value in US dollars").fill("48000");
-      await page.getByRole("dialog").getByRole("button", { name: `Add ${noun}` }).click();
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: `Add ${noun}` })
+        .click();
       await expect(names(page)).toHaveText([name]);
     }
   });
@@ -50,7 +53,9 @@ test.describe("with no records, on the dashboard and the board", () => {
 
     await page.getByRole("link", { name: "Dashboard" }).click();
     await expect(page.getByRole("heading", { name: "Open pipeline, 1 deal" })).toBeVisible();
-    await expect(page.getByRole("img", { name: "New: $4,800 expected of $48,000" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "New: $4,800 expected of $48,000" }),
+    ).toBeVisible();
   });
 });
 

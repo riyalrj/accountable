@@ -52,7 +52,7 @@ test("an address with nonsense in it gives the normal view", () => {
   }
 });
 
-function useInApp(address: string) {
+function openTable(address: string) {
   let router!: ReturnType<typeof createMemoryRouter>;
   const wrapper = ({ children }: { children: ReactNode }) => {
     router ??= createMemoryRouter([{ path: "*", element: children }], {
@@ -72,7 +72,7 @@ function useInApp(address: string) {
 }
 
 test("a new search goes back to the first page, and the page can then be changed", async () => {
-  const table = useInApp("/deals?page=3");
+  const table = openTable("/deals?page=3");
   await table.change({ search: "a" });
   expect(table.address()).toBe("/deals?search=a");
   await table.change({ page: 2 });
@@ -80,7 +80,7 @@ test("a new search goes back to the first page, and the page can then be changed
 });
 
 test("typing doesn't add to the history, so Back leaves the table", async () => {
-  const table = useInApp("/deals");
+  const table = openTable("/deals");
   for (const search of ["h", "ha", "har"]) await table.change({ search });
   expect(table.address()).toBe("/deals?search=har");
   await table.go(-1);
@@ -88,7 +88,7 @@ test("typing doesn't add to the history, so Back leaves the table", async () => 
 });
 
 test("the table follows the address when it changes some other way", async () => {
-  const table = useInApp("/deals?search=harbor");
+  const table = openTable("/deals?search=harbor");
   await table.go("/deals");
   expect(table.state()).toEqual(NORMAL);
 });

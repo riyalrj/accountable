@@ -65,7 +65,10 @@ test("the status filter works with the search, and Back returns to both", async 
   await expect(heading(page)).toHaveText("Dominic Reyes");
   await page.goBack();
   await expect(names(page)).toHaveText(["Dominic Reyes"]);
-  await expect(filter.getByRole("button", { name: "Lead" })).toHaveAttribute("aria-pressed", "true");
+  await expect(filter.getByRole("button", { name: "Lead" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
 
   await page.getByRole("searchbox").fill("zebra");
   await expect(page.getByRole("heading", { name: 'No contact matches "zebra"' })).toBeVisible();

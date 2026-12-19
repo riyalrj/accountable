@@ -92,11 +92,14 @@ test.each([
   ["48000", ["Till 10"]],
   ["Dec 22", ["Till 10"]],
   ["proposal", ["Till 10", "Till 9"]],
-])("searching for %s looks in every column, though the first row has blanks", async (text, found) => {
-  render(<Table rows={ROWS} />);
-  await userEvent.type(screen.getByRole("textbox"), text);
-  expect(names()).toEqual(found);
-});
+])(
+  "searching for %s looks in every column, though the first row has blanks",
+  async (text, found) => {
+    render(<Table rows={ROWS} />);
+    await userEvent.type(screen.getByRole("textbox"), text);
+    expect(names()).toEqual(found);
+  },
+);
 
 test("a blank is never found by searching for null", async () => {
   render(<Table rows={ROWS} />);
@@ -135,7 +138,11 @@ test("dates sort by date, and blanks stay last both ways", async () => {
 });
 
 test("50 rows to a page, and a page that's gone shows the last one", async () => {
-  const rows = Array.from({ length: 120 }, (_, i) => ({ ...ROWS[0], id: i + 1, name: `Deal ${i + 1}` }));
+  const rows = Array.from({ length: 120 }, (_, i) => ({
+    ...ROWS[0],
+    id: i + 1,
+    name: `Deal ${i + 1}`,
+  }));
   render(<Table rows={rows} state={{ page: 9 }} />);
   expect(names()).toHaveLength(20);
   expect(screen.getByText("101 to 120")).toBeVisible();

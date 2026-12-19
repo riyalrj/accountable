@@ -1,21 +1,14 @@
 /** What the component tests share: a pretend backend, and records to fill it with. */
 
 import { QueryClientProvider } from "@tanstack/react-query";
-import { render } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { createMemoryRouter, type RouteObject, RouterProvider } from "react-router";
 import { vi } from "vitest";
 
 import { createQueryClient } from "@/lib/queries";
 import { StagesContext } from "@/lib/stages";
-import type {
-  Activity,
-  Contact,
-  Deal,
-  Organization,
-  Stage,
-  StageChange,
-} from "@/lib/types";
+import type { Activity, Contact, Deal, Organization, Stage, StageChange } from "@/lib/types";
 
 export const STAGES: Stage[] = [
   { name: "New", probability: 10, open: true },
@@ -137,11 +130,25 @@ export function open(address: string, routes: RouteObject[]) {
 
 /** Draws one component, with what the rest of the app gives it: stages, loading and links. */
 export const draw = (content: ReactNode, address = "/") =>
-  open(address, [
-    { path: "*", element: <StagesContext value={STAGES}>{content}</StagesContext> },
-  ]);
+  open(address, [{ path: "*", element: <StagesContext value={STAGES}>{content}</StagesContext> }]);
 
 /** Stops the clock on December 18, 2026, at 9:32 in the morning in New York. */
 export function stopClock(time = "2026-12-18T14:32:00.000Z") {
   vi.useFakeTimers({ toFake: ["Date"], now: new Date(time) });
+}
+
+const textOf = (element: HTMLElement) => element.textContent;
+
+/** What each row of a table says, cell by cell, without its edit and delete buttons. */
+export const tableRows = () =>
+  screen
+    .getAllByRole("row")
+    .slice(1)
+    .map((row) => within(row).getAllByRole("cell").slice(0, -1).map(textOf));
+
+/** What a record's page says for each of its details: { Website: "Not set" } */
+export function recordDetails() {
+  const values = screen.getAllByRole("definition").map(textOf);
+  const labels = screen.getAllByRole("term").map(textOf);
+  return Object.fromEntries(labels.map((label, i) => [label, values[i]]));
 }

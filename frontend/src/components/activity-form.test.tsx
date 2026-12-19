@@ -32,7 +32,7 @@ test("a new activity is a note that happens now, unless that's changed", async (
   const changes = log();
   expect(screen.getByRole("radio", { name: "Note" })).toBeChecked();
   expect(when()).toHaveValue("2026-12-18T09:32");
-  expect(description()).toHaveFocus();
+  await waitFor(() => expect(description()).toHaveFocus());
   await userEvent.type(description(), "Wants a demo");
   await save();
   await waitFor(() => expect(onClose).toHaveBeenCalled());

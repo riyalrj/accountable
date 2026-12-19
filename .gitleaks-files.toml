@@ -1,0 +1,13 @@
+# For the scan of the files in this folder. The scan of the git history doesn't use it, so an .env
+# that gets committed is still found.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Your own keys, which git ignores"
+paths = ['''^\.env$''']
+
+[[allowlists]]
+description = "Installed Python packages. gitleaks skips them itself on Mac and Linux, but not on Windows."
+paths = ['''^\.venv/''']

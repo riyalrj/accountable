@@ -25,20 +25,22 @@ type WithFigureProps = FigureProps & {
   children: ReactNode;
 };
 
-/** A part of a drawing that gives its exact figure on hover and on keyboard focus. */
+/**
+ * A part of a drawing that gives its exact figure on hover and on keyboard focus. It's drawn inside
+ * a button, so it can only hold spans.
+ */
 export function WithFigure({ title, value, above = 10, className, children }: WithFigureProps) {
   return (
     <TooltipPrimitive.Provider delayDuration={0}>
       <TooltipPrimitive.Root>
-        <TooltipPrimitive.Trigger asChild>
-          <div
-            tabIndex={0}
-            role="img"
-            aria-label={`${title}: ${value}`}
-            className={cn("rounded-[6px]", className)}
-          >
-            {children}
-          </div>
+        <TooltipPrimitive.Trigger
+          type="button"
+          aria-label={`${title}: ${value}`}
+          className={cn("block w-full cursor-auto rounded-[6px] text-left", className)}
+          // Otherwise pressing Enter hides the figure.
+          onClick={(event) => event.preventDefault()}
+        >
+          {children}
         </TooltipPrimitive.Trigger>
         <TooltipPrimitive.Portal>
           <TooltipPrimitive.Content sideOffset={above} className="z-50">

@@ -11,11 +11,11 @@ The board, the deal form and the deal's page all come through here, so the rules
 from collections.abc import Mapping
 from typing import NamedTuple
 
-from sqlalchemy import Connection, bindparam, delete, func, insert, or_, select, update
+from sqlalchemy import Connection, bindparam, delete, func, or_, select, update
 
 from backend import clock
 from backend.errors import ApiError, out_of_date, wrong
-from backend.records import find
+from backend.records import add_row, find
 from backend.stages import CLOSED_STAGES, USUAL_PROBABILITY
 from backend.tables import contacts, deals, stage_changes
 
@@ -34,7 +34,7 @@ def add(connection: Connection, values: dict) -> int:
     deal = values | effects_of(stage, values, now)
     deal |= {"stage": stage, "position": TOP, "created_at": now}
     check_close_date(deal, now)
-    id = connection.execute(insert(deals).values(deal)).inserted_primary_key.id
+    id = add_row(connection, deals, deal)
     place(connection, id, stage, TOP)
     if stage == "Won":
         make_customer(connection, deal.get("contact_id"))
@@ -193,10 +193,10 @@ def change_column(
         "changed_at": now,
         "before": before,
     }
-    added = connection.execute(insert(stage_changes).values(entry))
+    stage_change_id = add_row(connection, stage_changes, entry)
     won = deal["stage"] == "Won"
     return Moved(
-        stage_change_id=added.inserted_primary_key.id,
+        stage_change_id=stage_change_id,
         new_customer=make_customer(connection, deal["contact_id"]) if won else None,
     )
 

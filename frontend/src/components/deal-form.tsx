@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, type UseFormReturn, useWatch } from "react-hook-form";
 
 import { Field } from "@/components/field";
 import { FormDialog } from "@/components/form-dialog";
@@ -26,47 +26,47 @@ type DealFormProps = {
   onClose: () => void;
 };
 
-/**
- * Adds a deal, or edits the one it's given. Choosing a stage fills in its usual probability, and
- * today's date for Won or Lost, so they can be seen and changed before saving (D4).
- */
-export function DealForm({ deal, stage: firstStage = "New", onClose }: DealFormProps) {
+/** What's in the form. Numbers are as they were typed, and a date that isn't set is "". */
+type DealValues = {
+  name: string;
+  organization_id: number | null;
+  contact_id: number | null;
+  stage: StageName;
+  value: string;
+  probability: string;
+  close_date: string;
+};
+
+const valuesOf = (deal: Deal): DealValues => ({
+  name: deal.name,
+  organization_id: deal.organization_id,
+  contact_id: deal.contact_id,
+  stage: deal.stage,
+  value: deal.value.toLocaleString("en-US"),
+  probability: String(deal.probability),
+  close_date: deal.close_date ?? "",
+});
+
+const newDealValues = (stage: StageName, probability: number): DealValues => ({
+  name: "",
+  organization_id: null,
+  contact_id: null,
+  stage,
+  value: "",
+  probability: String(probability),
+  close_date: isClosed(stage) ? today() : "",
+});
+
+/** Adds a deal, or edits the one it's given. */
+export function DealForm({ deal, stage = "New", onClose }: DealFormProps) {
   const save = useSave();
-  const { stages, usualProbability } = useStages();
+  const { usualProbability } = useStages();
   const organizations = useOrganizations();
   const contacts = useContacts();
-  const startsAt = deal?.stage ?? firstStage;
   const form = useForm({
-    defaultValues: {
-      name: deal?.name ?? "",
-      organization_id: deal?.organization_id ?? null,
-      contact_id: deal?.contact_id ?? null,
-      stage: startsAt,
-      value: deal ? deal.value.toLocaleString("en-US") : "",
-      probability: String(deal?.probability ?? usualProbability(startsAt)),
-      close_date: deal?.close_date ?? (isClosed(startsAt) ? today() : ""),
-    },
+    defaultValues: deal ? valuesOf(deal) : newDealValues(stage, usualProbability(stage)),
   });
   const { errors } = form.formState;
-  const closed = isClosed(form.watch("stage"));
-
-  // The date to go back to if Won or Lost is chosen and then changed
-  const dateBeforeClosing = useRef(deal?.close_date ?? "");
-
-  function chooseStage(next: StageName) {
-    if (!isClosed(form.getValues("stage"))) {
-      dateBeforeClosing.current = form.getValues("close_date");
-    }
-    form.setValue("stage", next, { shouldDirty: true });
-    if (deal && next === deal.stage) {
-      form.setValue("probability", String(deal.probability));
-      form.setValue("close_date", deal.close_date ?? "");
-    } else {
-      form.setValue("probability", String(usualProbability(next)));
-      form.setValue("close_date", isClosed(next) ? today() : dateBeforeClosing.current);
-    }
-    form.clearErrors(["probability", "close_date"]);
-  }
 
   return (
     <FormDialog
@@ -154,32 +154,39 @@ export function DealForm({ deal, stage: firstStage = "New", onClose }: DealFormP
           />
         )}
       </Field>
+      <StageFields form={form} deal={deal} />
+    </FormDialog>
+  );
+}
+
+type StageFieldsProps = { form: UseFormReturn<DealValues>; deal?: Deal };
+
+/** The stage, and the probability and date that go with it. */
+function StageFields({ form, deal }: StageFieldsProps) {
+  const { errors } = form.formState;
+  const [stage, probability] = useWatch({
+    control: form.control,
+    name: ["stage", "probability"],
+  });
+  const closed = isClosed(stage);
+  const chooseStage = useStageChoice({ form, deal });
+
+  return (
+    <>
       <Field label="Stage" error={errors.stage}>
         {(control) => (
-          <Select
-            value={form.watch("stage")}
-            onValueChange={(next) => chooseStage(next as StageName)}
-          >
+          <Select value={stage} onValueChange={(next) => chooseStage(next as StageName)}>
             <SelectTrigger {...control}>
               <SelectValue />
             </SelectTrigger>
-            <SelectContent>
-              {stages.map(({ name }) => (
-                <SelectItem key={name} value={name}>
-                  <span data-stage={name} className="flex items-center gap-2">
-                    <span className="size-3 rounded-[3px] bg-(--c)" />
-                    {name}
-                  </span>
-                </SelectItem>
-              ))}
-            </SelectContent>
+            <StageOptions />
           </Select>
         )}
       </Field>
       <Field
         label="Chance of winning, %"
         error={errors.probability}
-        hint={closed ? `Always ${form.watch("probability")}% for ${form.watch("stage")}` : undefined}
+        hint={closed ? `Always ${probability}% for ${stage}` : undefined}
       >
         {(control) => (
           <Input
@@ -204,6 +211,48 @@ export function DealForm({ deal, stage: firstStage = "New", onClose }: DealFormP
           />
         )}
       </Field>
-    </FormDialog>
+    </>
+  );
+}
+
+/**
+ * Choosing a stage fills in its usual probability, and today's date for Won or Lost, so they can be
+ * seen and changed before saving (D4).
+ */
+function useStageChoice({ form, deal }: StageFieldsProps) {
+  const { usualProbability } = useStages();
+  // The date to go back to if Won or Lost is chosen and then changed
+  const dateBeforeClosing = useRef(deal?.close_date ?? "");
+
+  return (next: StageName) => {
+    if (!isClosed(form.getValues("stage"))) {
+      dateBeforeClosing.current = form.getValues("close_date");
+    }
+    form.setValue("stage", next, { shouldDirty: true });
+    if (deal && next === deal.stage) {
+      form.setValue("probability", String(deal.probability));
+      form.setValue("close_date", deal.close_date ?? "");
+    } else {
+      form.setValue("probability", String(usualProbability(next)));
+      form.setValue("close_date", isClosed(next) ? today() : dateBeforeClosing.current);
+    }
+    form.clearErrors(["probability", "close_date"]);
+  };
+}
+
+/** Each stage, with its color */
+function StageOptions() {
+  const { stages } = useStages();
+  return (
+    <SelectContent>
+      {stages.map(({ name }) => (
+        <SelectItem key={name} value={name}>
+          <span data-stage={name} className="flex items-center gap-2">
+            <span className="size-3 rounded-[3px] bg-(--c)" />
+            {name}
+          </span>
+        </SelectItem>
+      ))}
+    </SelectContent>
   );
 }

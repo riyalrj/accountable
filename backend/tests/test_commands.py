@@ -23,7 +23,8 @@ def run(monkeypatch, db_path, capsys):
 
 
 def copy_named_in(printed: str) -> Path:
-    return Path(re.search(r"A copy of your data is in (.+)", printed)[1])
+    (path,) = re.findall(r"A copy of your data is in (.+)", printed)
+    return Path(path)
 
 
 def names_in(path: Path) -> list[str]:

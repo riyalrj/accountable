@@ -36,6 +36,7 @@ export function ActivityForm({ on, activity, onClose }: ActivityFormProps) {
       title={activity ? "Edit activity" : "Log an activity"}
       action={activity ? "Save changes" : "Log activity"}
       form={form}
+      firstFocus="description"
       onClose={onClose}
       save={async ({ happened_at, follow_up_date, ...typed }) => {
         const values = {
@@ -60,7 +61,6 @@ export function ActivityForm({ on, activity, onClose }: ActivityFormProps) {
         {(control) => (
           <Textarea
             {...control}
-            autoFocus
             {...form.register("description", { validate: required("Say what happened.") })}
           />
         )}

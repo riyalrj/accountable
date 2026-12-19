@@ -40,7 +40,9 @@ export const BoardCard = memo(function BoardCard({ deal, index }: { deal: Deal; 
 
 /** A move changes the place of most cards in a column, and the place isn't shown on them. */
 const looksTheSame = ({ deal: before }: { deal: Deal }, { deal: after }: { deal: Deal }) =>
-  (Object.keys(after) as (keyof Deal)[]).every((key) => key === "position" || before[key] === after[key]);
+  (Object.keys(after) as (keyof Deal)[]).every(
+    (key) => key === "position" || before[key] === after[key],
+  );
 
 /**
  * What's on a card. The browser skips the contents of cards that are out of sight, which makes a

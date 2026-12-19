@@ -1,4 +1,4 @@
-import { useId, useMemo } from "react";
+import { useId } from "react";
 import {
   Area,
   CartesianGrid,
@@ -15,7 +15,7 @@ import {
   CHART_TEXT,
   FIGURE_PLACE,
   type Month,
-  monthFigure,
+  MonthFigure,
   MonthTick,
   POINT_RADIUS,
   scaleFor,
@@ -28,10 +28,6 @@ const COLOR = "var(--color-green-ink)";
 export function RevenueLine({ months }: { months: Month[] }) {
   const clip = useId();
   const scale = scaleFor(Math.max(...months.map(({ revenue }) => revenue)));
-  const figure = useMemo(
-    () => monthFigure(months, "revenue", ({ revenue }) => money(revenue)),
-    [months],
-  );
   const line = {
     type: "monotone",
     dataKey: "revenue",
@@ -73,7 +69,13 @@ export function RevenueLine({ months }: { months: Month[] }) {
         tickFormatter={shortMoney}
         tick={{ ...CHART_TEXT, fontSize: 12, fill: "var(--color-quiet)" }}
       />
-      <Tooltip {...FIGURE_PLACE} content={figure} cursor={false} />
+      <Tooltip
+        {...FIGURE_PLACE}
+        content={
+          <MonthFigure months={months} drawn="revenue" show={({ revenue }) => money(revenue)} />
+        }
+        cursor={false}
+      />
       <MonthsSoFar id={clip} count={months.length} />
       <Area {...line} stroke="none" fill="var(--color-green-wash)" fillOpacity={1} />
       <Line {...line} style={{ clipPath: `url(#${clip}-past)` }} />

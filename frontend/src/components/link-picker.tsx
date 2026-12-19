@@ -1,7 +1,13 @@
 import { CheckIcon, ChevronDownIcon } from "lucide-react";
 import { useState } from "react";
 
-import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import {
+  Command,
+  CommandEmpty,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
 import { controlStyle } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
@@ -46,11 +52,7 @@ export function LinkPicker({
     setOpen(false);
   };
   const item = (id: number | null, name: string, detail?: string | null) => (
-    <CommandItem
-      key={id ?? "none"}
-      value={itemValue(id, name, detail)}
-      onSelect={() => choose(id)}
-    >
+    <CommandItem key={id ?? "none"} value={itemValue(id, name, detail)} onSelect={() => choose(id)}>
       <span className="min-w-0 truncate">
         {name}
         {detail && <span className="ml-2 text-sm text-quiet">{detail}</span>}

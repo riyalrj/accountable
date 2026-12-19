@@ -14,7 +14,9 @@ export function PageHeading({ title, count, children }: PageHeadingProps) {
       <PageTitle>{title}</PageTitle>
       <h1 className="min-w-0 text-4xl break-words">{title}</h1>
       {count !== undefined && (
-        <span className="num self-end pb-1 text-xl text-quiet">{count.toLocaleString("en-US")}</span>
+        <span className="num self-end pb-1 text-xl text-quiet">
+          {count.toLocaleString("en-US")}
+        </span>
       )}
       {children}
     </div>

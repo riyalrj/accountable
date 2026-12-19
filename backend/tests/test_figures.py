@@ -1,6 +1,7 @@
 """The dashboard's sums, on deals made up for the purpose."""
 
 import json
+from itertools import pairwise
 from pathlib import Path
 
 import pytest
@@ -52,8 +53,7 @@ def reached(path: list[str], close_date: str | None = "2026-12-01") -> list[str]
     """The funnel's stages a deal counts at, after being at each stage in `path`."""
     deal = {"id": 1, "stage": path[-1], "value": 100, "close_date": close_date}
     changes = [
-        {"deal_id": 1, "from_stage": before, "to_stage": after}
-        for before, after in zip(path, path[1:])
+        {"deal_id": 1, "from_stage": before, "to_stage": after} for before, after in pairwise(path)
     ]
     return [step["stage"] for step in funnel([deal], changes, TODAY) if step["value"] == 100]
 

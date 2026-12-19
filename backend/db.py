@@ -1,7 +1,7 @@
 """The connection to the database, and what happens the first time the app starts."""
 
 import threading
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Annotated
@@ -26,7 +26,7 @@ class Database:
         return self._engine.connect()
 
     @contextmanager
-    def write(self) -> Iterator[Connection]:
+    def write(self) -> Generator[Connection]:
         """Everything done with this connection is saved together, or not at all.
 
         Only one at a time, so two quick moves can't mix up the order of the cards.

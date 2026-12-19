@@ -21,9 +21,9 @@ export function Funnel({ steps }: { steps: Dashboard["funnel"] }) {
           </p>
           <div className="mt-[11px] flex items-center" style={{ height: HEIGHT }}>
             <WithFigure title={stage} value={money(value)} className="w-[124px] shrink-0">
-              <div
+              <span
                 data-testid="step"
-                className="rounded-[6px] bg-(--c)"
+                className="block rounded-[6px] bg-(--c)"
                 style={{ height: halves[index] * 2 }}
               />
             </WithFigure>

@@ -1,11 +1,11 @@
 """Organizations: the companies we do business with."""
 
 from fastapi import APIRouter
-from sqlalchemy import Connection, Select, delete, func, insert, select, update
+from sqlalchemy import Connection, Select, delete, func, select, update
 
 from backend import clock, contacts, deals, tables
 from backend.db import Db
-from backend.records import all_rows, find, one_row
+from backend.records import add_row, all_rows, find, one_row
 from backend.schemas import NewOrganization, OrganizationChanges, RecordId
 from backend.stages import OPEN_STAGES
 from backend.tables import organizations
@@ -45,8 +45,7 @@ def list_organizations(db: Db):
 def add_organization(new: NewOrganization, db: Db):
     with db.write() as connection:
         values = new.model_dump() | {"created_at": clock.stamp(clock.now())}
-        id = connection.execute(insert(organizations).values(values)).inserted_primary_key.id
-        return get_one(connection, id)
+        return get_one(connection, add_row(connection, organizations, values))
 
 
 @router.get("/{id}")

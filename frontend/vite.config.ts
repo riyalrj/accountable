@@ -42,5 +42,11 @@ export default defineConfig({
     unstubGlobals: true,
     // Somewhere the clocks change, so the date tests mean the same on every computer
     env: { TZ: "America/New_York" },
+    coverage: {
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["src/test-*"],
+      reporter: ["text"],
+      thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },
+    },
   },
 });

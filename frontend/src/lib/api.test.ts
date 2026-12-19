@@ -4,7 +4,10 @@ import { ApiError, isMissing, request, Unreachable } from "@/lib/api";
 import { answer } from "@/test-utils";
 
 const backendSays = (response: () => Response | Promise<Response>) =>
-  vi.stubGlobal("fetch", vi.fn(async () => response()));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => response()),
+  );
 
 const failure = () => request("GET", "deals/1").catch((error: unknown) => error);
 

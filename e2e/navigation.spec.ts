@@ -11,7 +11,10 @@ const SECTIONS = [
 test("the app opens on the dashboard, and every section is one click away", async ({ page }) => {
   await page.goto("/");
   const sections = page.getByRole("navigation", { name: "Sections" });
-  await expect(sections.getByRole("link", { name: "Dashboard" })).toHaveAttribute("aria-current", "page");
+  await expect(sections.getByRole("link", { name: "Dashboard" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
 
   for (const [name, address] of SECTIONS) {
     await sections.getByRole("link", { name }).click();

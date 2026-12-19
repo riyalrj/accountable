@@ -1,6 +1,6 @@
-"""Reading and checking records, the same way for every kind."""
+"""Reading, adding and checking records, the same way for every kind."""
 
-from sqlalchemy import Connection, Select, Table, select
+from sqlalchemy import Connection, Select, Table, insert, select
 
 from backend.errors import missing, wrong
 from backend.tables import contacts, deals, organizations
@@ -22,6 +22,12 @@ def one_row(connection: Connection, query: Select, kind: str) -> dict:
 def find(connection: Connection, table: Table, id: int) -> dict:
     kind = "activity" if table.name == "activities" else table.name.removesuffix("s")
     return one_row(connection, select(table).where(table.c.id == id), kind)
+
+
+def add_row(connection: Connection, table: Table, values: dict) -> int:
+    """Returns the new row's id."""
+    added = insert(table).values(values).returning(table.c.id)
+    return connection.execute(added).scalar_one()
 
 
 def check_links(connection: Connection, values: dict) -> None:

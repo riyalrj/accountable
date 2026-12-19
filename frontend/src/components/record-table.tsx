@@ -51,12 +51,16 @@ const byValue: SortFn<typeof features, { id: number }> = (a, b, column) => {
 /** Looks for a word in one cell. It remembers what each cell says, because formatting every date and
  * amount again for each letter typed would be slow. */
 function searchIn<Row extends object>(columns: Column<Row>[]) {
-  const cells = new Map(columns.map((column) => [column.id, { column, said: new WeakMap<Row, string>() }]));
+  const cells = new Map(
+    columns.map((column) => [column.id, { column, said: new WeakMap<Row, string>() }]),
+  );
   return (row: { original: Row }, id: string, word: string) => {
     const { column, said } = cells.get(id)!;
     let text = said.get(row.original);
     if (text === undefined) {
-      text = (column.text?.(row.original) ?? String(column.value(row.original) ?? "")).toLowerCase();
+      text = (
+        column.text?.(row.original) ?? String(column.value(row.original) ?? "")
+      ).toLowerCase();
       said.set(row.original, text);
     }
     return text.includes(word);
@@ -131,10 +135,18 @@ export function RecordTable<Row extends { id: number; name: string }>({
           <tr>
             {columns.map(({ id, title, width, alignRight }) => {
               const direction =
-                state.sort?.column !== id ? undefined : state.sort.descending ? "descending" : "ascending";
+                state.sort?.column !== id
+                  ? undefined
+                  : state.sort.descending
+                    ? "descending"
+                    : "ascending";
               const Arrow = direction === "descending" ? ArrowDownIcon : ArrowUpIcon;
               return (
-                <th key={id} aria-sort={direction} className={cn("p-0 text-left font-normal", width)}>
+                <th
+                  key={id}
+                  aria-sort={direction}
+                  className={cn("p-0 text-left font-normal", width)}
+                >
                   <button
                     type="button"
                     onClick={() => sortBy(id)}
@@ -198,7 +210,9 @@ export function RecordTable<Row extends { id: number; name: string }>({
       {found === 0 && (
         <div className="grid justify-items-center gap-1 px-3 py-14 text-center">
           <h2 className="text-lg">
-            {state.search ? `No ${noun} matches "${state.search.trim()}"` : `No ${noun} has this status`}
+            {state.search
+              ? `No ${noun} matches "${state.search.trim()}"`
+              : `No ${noun} has this status`}
           </h2>
           <p className="text-quiet">
             {state.search
@@ -223,10 +237,20 @@ export function RecordTable<Row extends { id: number; name: string }>({
             of {plural(found, noun)}
           </p>
           <nav aria-label="Pages" className="flex gap-2">
-            <Button variant="soft" size="small" disabled={page === 1} onClick={() => onChange({ page: page - 1 })}>
+            <Button
+              variant="soft"
+              size="small"
+              disabled={page === 1}
+              onClick={() => onChange({ page: page - 1 })}
+            >
               Previous
             </Button>
-            <Button variant="soft" size="small" disabled={page === lastPage} onClick={() => onChange({ page: page + 1 })}>
+            <Button
+              variant="soft"
+              size="small"
+              disabled={page === lastPage}
+              onClick={() => onChange({ page: page + 1 })}
+            >
               Next
             </Button>
           </nav>

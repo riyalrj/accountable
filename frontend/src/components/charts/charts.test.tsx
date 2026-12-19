@@ -70,11 +70,15 @@ test("the exact figure shows on hover and from the keyboard", async () => {
   const user = userEvent.setup();
   render(<PipelineBlocks stages={BLOCKS} />);
   await user.tab();
-  expect(screen.getByRole("img", { name: "New: $10,000 expected of $100,000" })).toHaveFocus();
+  expect(screen.getByRole("button", { name: "New: $10,000 expected of $100,000" })).toHaveFocus();
   expect(await screen.findByRole("tooltip")).toHaveTextContent("$10,000 expected of $100,000");
+  await user.keyboard("{Enter}");
+  expect(screen.getByRole("tooltip")).toBeInTheDocument();
 
-  await user.hover(screen.getByRole("img", { name: /^Proposal/ }));
-  expect(await screen.findByText("$200,000 expected of $400,000", { selector: "strong" })).toBeVisible();
+  await user.hover(screen.getByRole("button", { name: /^Proposal/ }));
+  expect(
+    await screen.findByText("$200,000 expected of $400,000", { selector: "strong" }),
+  ).toBeVisible();
 });
 
 test.each([

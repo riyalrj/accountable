@@ -30,7 +30,9 @@ export function FollowUps({ followUps, className }: { followUps: Activity[]; cla
           // With a full list, the rows spread out to the height of the charts beside them. With every
           // follow-up showing, the list scrolls at that height.
           hasMore && "grow justify-between",
-          hasMore && showAll && "-mr-3 h-0 justify-start overflow-y-auto pr-3 [scrollbar-width:thin]",
+          hasMore &&
+            showAll &&
+            "-mr-3 h-0 justify-start overflow-y-auto pr-3 [scrollbar-width:thin]",
         )}
       >
         {shown.map((activity) => (

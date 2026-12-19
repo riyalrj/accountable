@@ -218,6 +218,21 @@ class TestWrongValues:
         assert set(response.json()["fields"]) == {"name", "value"}
         assert has(api.read(f"deals/{deal['id']}"), DEAL)
 
+    @pytest.mark.parametrize(
+        ("kind", "values", "required"),
+        [
+            ("organizations", ORGANIZATION, ["name"]),
+            ("contacts", CONTACT, ["name", "status"]),
+            ("deals", DEAL, ["name", "stage", "value", "probability"]),
+        ],
+    )
+    def test_an_edit_cannot_empty_a_required_field(self, api, kind, values, required):
+        record = api.add(kind, **values)
+        response = api.patch(f"/api/{kind}/{record['id']}", json=dict.fromkeys(required))
+        assert response.status_code == 422
+        assert set(response.json()["fields"]) == set(required)
+        assert api.read(kind) == [record]
+
     def test_a_link_to_a_deleted_record_is_refused(self, api):
         harbor = api.add("organizations", **ORGANIZATION)
         api.delete(f"/api/organizations/{harbor['id']}")
@@ -300,7 +315,10 @@ def test_a_done_follow_up_given_a_new_date_is_to_do_again(api):
     contact = api.add("contacts", **CONTACT)
     added = api.add("activities", **ACTIVITY, done=True, contact_id=contact["id"])
     address = f"activities/{added['id']}"
-    same_date = {"description": "Asked for two quotes", "follow_up_date": ACTIVITY["follow_up_date"]}
+    same_date = {
+        "description": "Asked for two quotes",
+        "follow_up_date": ACTIVITY["follow_up_date"],
+    }
     assert api.change(address, **same_date)["done"] is True
     assert api.read("dashboard")["follow_ups"] == []
 

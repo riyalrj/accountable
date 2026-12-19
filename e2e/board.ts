@@ -5,10 +5,14 @@ import { expect } from "./app";
 export const column = (page: Page, stage: string) =>
   page.getByRole("region", { name: stage, exact: true });
 export const card = (page: Page, name: string) =>
-  page.getByRole("main").getByRole("link").filter({ has: page.getByRole("heading", { name, exact: true }) });
+  page
+    .getByRole("main")
+    .getByRole("link")
+    .filter({ has: page.getByRole("heading", { name, exact: true }) });
 
 /** The names on a column's cards, from the top */
-export const cards = (page: Page, stage: string) => column(page, stage).getByRole("heading", { level: 3 });
+export const cards = (page: Page, stage: string) =>
+  column(page, stage).getByRole("heading", { level: 3 });
 
 export async function openBoard(page: Page) {
   await page.goto("/pipeline");

@@ -7,12 +7,21 @@ import { card, cards, openBoard, save } from "./board";
 /** Text contrast, labels on controls, and the rest of what axe can check */
 async function check(page: Page, screen: string) {
   const { violations } = await new AxeBuilder({ page }).analyze();
-  const problems = violations.map(({ id, nodes }) => `${id}: ${nodes.map((n) => n.target).join(", ")}`);
+  const problems = violations.map(
+    ({ id, nodes }) => `${id}: ${nodes.map((n) => n.target).join(", ")}`,
+  );
   expect.soft(problems, screen).toEqual([]);
 }
 
 test("every screen has enough contrast, and labels on its controls", async ({ page }) => {
-  for (const address of ["/", "/organizations", "/contacts", "/deals", "/pipeline", "/nothing-here"]) {
+  for (const address of [
+    "/",
+    "/organizations",
+    "/contacts",
+    "/deals",
+    "/pipeline",
+    "/nothing-here",
+  ]) {
     await page.goto(address);
     await expect(heading(page)).toBeAttached();
     if (address !== "/nothing-here") {
@@ -69,7 +78,9 @@ async function tabTo(page: Page, name: RegExp) {
       const labels = (element as HTMLInputElement).labels;
       return {
         name: (element.ariaLabel ?? labels?.[0]?.textContent ?? element.textContent ?? "").trim(),
-        seen: (style.outlineStyle !== "none" && style.outlineWidth !== "0px") || style.boxShadow !== "none",
+        seen:
+          (style.outlineStyle !== "none" && style.outlineWidth !== "0px") ||
+          style.boxShadow !== "none",
       };
     });
     expect(focus.seen, `the focus on "${focus.name}" can be seen`).toBe(true);

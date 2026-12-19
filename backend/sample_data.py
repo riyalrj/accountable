@@ -13,6 +13,7 @@ from sqlalchemy import Connection, insert
 
 from backend import clock
 from backend.figures import last_12_months
+from backend.records import add_row
 from backend.stages import OPEN_STAGES
 from backend.tables import activities, contacts, deals, organizations, stage_changes
 
@@ -397,7 +398,7 @@ def activity(
 
 
 def add(connection: Connection, table, **values) -> int:
-    return connection.execute(insert(table).values(values)).inserted_primary_key.id
+    return add_row(connection, table, values)
 
 
 def add_organizations(connection: Connection, calendar: Calendar) -> dict[str, int]:

@@ -2,6 +2,7 @@
 
 - **The MVP** is built and on `main`, and `npm test` passes. Its intent and plan are in `docs/changes/mvp/`. What's left is the product owner's own check, the nine steps at the end of the plan. The MVP is done when that's done.
 - **The docs** are ready for future changes. `docs/spec.md` describes the whole product as built, checked against the code, and each change gets its own folder in `docs/changes/`. The coding standards are in `docs/STANDARDS.md`, and reviews check changes against them.
+- **The checks** are in place. `npm run check` covers formatting, lint, complexity, types, leaked secrets, every test and unit test coverage. What they found is fixed, with no rule turned off. Unit tests cover 96% of the backend and 99% of the frontend, where it was about 65%.
 
 The MVP was built in seven phases:
 
@@ -17,13 +18,15 @@ The MVP was built in seven phases:
 
 ## Using the app
 
-It needs Node 24, uv and, for the tests, Chrome. Run everything from the repo root.
+It needs Node 24 and uv. The tests also need Chrome, and the checks need [gitleaks](https://github.com/gitleaks/gitleaks): `winget install -e --id Gitleaks.Gitleaks` on Windows or `brew install gitleaks` on a Mac. Run everything from the repo root.
 
 | To | Run |
 |---|---|
 | Install | `npm install`, which also installs the Python side |
 | Start | `npm run dev`, then open <http://localhost:5173>. Ctrl+C stops it. |
-| Test | `npm test`. It runs every test and fails if any fails, or if a `test.only` was left in. It takes about 6 minutes, and has its own database and ports, so the app can stay open. |
+| Check everything | `npm run check`, which includes the tests. `npm run check:quick` leaves out the end-to-end tests. |
+| Fix the formatting | `npm run format` |
+| Test | `npm test`. It runs every test and fails if any fails, if a `test.only` was left in, or if the unit tests cover less than 80%. It has its own database and ports, so the app can stay open. |
 | Go back to the sample data | `npm run seed` |
 | Empty it | `npm run clear` |
 

@@ -22,6 +22,10 @@ SHORT_TEXT = 200
 LONG_TEXT = 5_000
 MAX_ID = 2**63 - 1
 
+# What a required field holds until it's filled in. The checks refuse both.
+NO_TEXT = ""
+NO_NUMBER = -1
+
 
 def refuse(message: str) -> PydanticCustomError:
     return PydanticCustomError("wrong_value", "{message}", {"message": message})
@@ -147,7 +151,8 @@ Website = Annotated[str | None, BeforeValidator(check_website), text(SHORT_TEXT)
 Email = Annotated[str | None, BeforeValidator(check_email), text(SHORT_TEXT)]
 Link = Annotated[int | None, BeforeValidator(check_link)]
 OptionalDate = Annotated[str | None, BeforeValidator(check_date)]
-HappenedAt = Annotated[str, BeforeValidator(check_happened_at)]
+# With no time given, it happened now.
+HappenedAt = Annotated[str | None, BeforeValidator(check_happened_at)]
 Status = Annotated[str, choice(CONTACT_STATUSES, "Choose lead, qualified or customer.")]
 Stage = Annotated[str, choice(STAGES, "Choose a stage.")]
 ActivityType = Annotated[str, choice(ACTIVITY_TYPES, "Choose note, call or email.")]
@@ -173,7 +178,7 @@ class Changes(BaseModel):
 
 
 class OrganizationChanges(Changes):
-    name: OrganizationName = None
+    name: OrganizationName = NO_TEXT
     website: Website = None
     industry: OptionalText = None
     notes: Notes = None
@@ -184,7 +189,7 @@ class NewOrganization(OrganizationChanges):
 
 
 class ContactChanges(Changes):
-    name: ContactName = None
+    name: ContactName = NO_TEXT
     email: Email = None
     phone: OptionalText = None
     job_title: OptionalText = None
@@ -197,11 +202,11 @@ class NewContact(ContactChanges):
 
 
 class DealChanges(Changes):
-    name: DealName = None
+    name: DealName = NO_TEXT
     organization_id: Link = None
     contact_id: Link = None
     stage: Stage = "New"
-    value: Value = None
+    value: Value = NO_NUMBER
     probability: Probability = 0
     close_date: OptionalDate = None
 
@@ -213,13 +218,13 @@ class NewDeal(DealChanges):
 class Move(BaseModel):
     model_config = ConfigDict(extra="forbid", validate_default=True)
 
-    stage: Stage = None
-    position: Position = None
+    stage: Stage = NO_TEXT
+    position: Position = NO_NUMBER
 
 
 class ActivityChanges(Changes):
-    type: ActivityType = None
-    description: Description = None
+    type: ActivityType = NO_TEXT
+    description: Description = NO_TEXT
     happened_at: HappenedAt = None
     follow_up_date: OptionalDate = None
     done: bool = False

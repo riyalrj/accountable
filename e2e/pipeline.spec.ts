@@ -51,7 +51,10 @@ test("a card stays exactly where it's dropped, also after a refresh", async ({ p
     await check(() => dragOnto(page, payroll, fleet), [payroll, fleet, clinic, support, till]);
   });
   await test.step("in the empty space below the last card", async () => {
-    await check(() => dragToEnd(page, fleet, "Negotiation"), [payroll, clinic, support, till, fleet]);
+    await check(
+      () => dragToEnd(page, fleet, "Negotiation"),
+      [payroll, clinic, support, till, fleet],
+    );
   });
   await test.step("in the middle of another column", async () => {
     await check(() => dragOnto(page, tour, till), [payroll, clinic, support, tour, till, fleet]);
@@ -141,7 +144,9 @@ test.describe("a move that can't be saved", () => {
     await expect(cards(page, "Negotiation")).toContainText(["Claims portal", "Loyalty app"]);
 
     bothDropped.resolve();
-    await expect(message(page, /Claims portal couldn't be moved. .* can't be reached/)).toBeVisible();
+    await expect(
+      message(page, /Claims portal couldn't be moved. .* can't be reached/),
+    ).toBeVisible();
     // Loyalty app was dropped in third place, and that's what was saved.
     const [till, fleet, ...rest] = NEGOTIATION;
     const order = [till, fleet, "Loyalty app", ...rest];

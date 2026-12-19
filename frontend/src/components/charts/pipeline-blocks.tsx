@@ -33,12 +33,12 @@ export function PipelineBlocks({ stages }: { stages: Dashboard["stages"] }) {
               above={68}
               className="relative mt-2.5 h-[250px] overflow-hidden rounded-[14px] bg-(--tint)"
             >
-              <div
+              <span
                 data-testid="filled"
                 className="absolute inset-x-0 bottom-0 bg-(--c)"
                 style={{ height: `${filled}%` }}
               />
-              <p
+              <span
                 className={cn(
                   "num absolute left-4 text-xl font-bold tracking-[-0.05em]",
                   // Midnight is too dark to read on Cerulean.
@@ -47,7 +47,7 @@ export function PipelineBlocks({ stages }: { stages: Dashboard["stages"] }) {
                 style={{ bottom: fits ? 5 : `calc(${filled}% + 4px)` }}
               >
                 {money(expected)}
-              </p>
+              </span>
             </WithFigure>
           </div>
         );

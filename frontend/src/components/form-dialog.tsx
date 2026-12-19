@@ -19,6 +19,8 @@ type FormDialogProps<Values extends FieldValues> = {
   save: (values: Values) => Promise<string>;
   /** The lists its fields choose from, by name: { organizations } */
   lists?: Lists;
+  /** The field that gets the focus when it opens, if that isn't the first one */
+  firstFocus?: Path<Values>;
   onClose: () => void;
   children: ReactNode;
 };
@@ -33,6 +35,7 @@ export function FormDialog<Values extends FieldValues>({
   action,
   save,
   lists = {},
+  firstFocus,
   onClose,
   children,
 }: FormDialogProps<Values>) {
@@ -61,6 +64,11 @@ export function FormDialog<Values extends FieldValues>({
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent
+        onOpenAutoFocus={(event) => {
+          if (!firstFocus) return;
+          event.preventDefault();
+          form.setFocus(firstFocus);
+        }}
         // A click beside the form shouldn't throw away what's been typed.
         onInteractOutside={(event) => isDirty && event.preventDefault()}
       >

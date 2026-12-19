@@ -14,8 +14,13 @@ Only read the folder for the change you're working on, which is the one named af
 
 Update `docs/STATUS.md` when you finish a piece of work
 
-## Tests
+## Checks
 
-Run `npm test` from the root before you call a piece of work finished. It runs every unit and end-to-end test (backend, frontend, then the whole app in Chrome), takes about 6 minutes and fails if any test fails. It starts the app itself, with its own database and ports. Fix the cause of a failure; don't skip or weaken the test.
+Run `npm run check` from the root before you call a piece of work finished. It checks the formatting, lint, complexity, types and leaked secrets, then runs `npm test`, and fails if any of them fails. It takes about 8 minutes.
 
-To run one suite while you work: `npm run test:backend`, `npm run test:frontend` or `npm run test:e2e`.
+Fix the cause of a failure. Don't skip or weaken a test, a rule or the coverage limit. If a rule doesn't suit this project, ask first.
+
+- `npm run check:quick`: the same checks without the end-to-end tests
+- `npm run format`: fixes the formatting
+- `npm test`: every unit and end-to-end test (backend, frontend, then the whole app in Chrome), with unit test coverage of at least 80%. It starts the app itself, with its own database and ports
+- `npm run test:backend`, `npm run test:frontend` or `npm run test:e2e`: one suite, while you work

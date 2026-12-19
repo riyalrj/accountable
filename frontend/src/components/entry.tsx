@@ -45,11 +45,12 @@ export const entryText = (entry: Entry) =>
 /** The contact or deal an entry was logged on, linked to its page */
 export function RecordOf({ entry }: { entry: Entry }) {
   const isDeal = entry.deal_id !== null;
-  const to = isDeal
-    ? `/deals/${entry.deal_id}`
-    : `/contacts/${(entry as Activity).contact_id}`;
+  const to = isDeal ? `/deals/${entry.deal_id}` : `/contacts/${(entry as Activity).contact_id}`;
   return (
-    <Link to={to} className="relative top-px block truncate text-[14px] leading-[21.75px] text-quiet hover:underline">
+    <Link
+      to={to}
+      className="relative top-px block truncate text-[14px] leading-[21.75px] text-quiet hover:underline"
+    >
       {isDeal ? entry.deal_name : (entry as Activity).contact_name}
     </Link>
   );

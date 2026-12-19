@@ -1,11 +1,11 @@
 """Contacts: the people we deal with. A lead is a contact with the lead status."""
 
 from fastapi import APIRouter
-from sqlalchemy import Connection, Select, delete, func, insert, select, update
+from sqlalchemy import Connection, Select, delete, func, select, update
 
 from backend import clock, deals, tables, timelines
 from backend.db import Db
-from backend.records import all_rows, check_links, find, one_row
+from backend.records import add_row, all_rows, check_links, find, one_row
 from backend.schemas import ContactChanges, NewContact, RecordId
 from backend.tables import activities, contacts, organizations
 
@@ -35,8 +35,7 @@ def add_contact(new: NewContact, db: Db):
     with db.write() as connection:
         values = new.model_dump() | {"created_at": clock.stamp(clock.now())}
         check_links(connection, values)
-        id = connection.execute(insert(contacts).values(values)).inserted_primary_key.id
-        return get_one(connection, id)
+        return get_one(connection, add_row(connection, contacts, values))
 
 
 @router.get("/{id}")

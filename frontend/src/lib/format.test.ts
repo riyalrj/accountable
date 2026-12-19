@@ -19,14 +19,9 @@ test("money is shortened for the scale of a chart", () => {
 });
 
 test("money is shortened where there's no room for millions", () => {
-  expect([0, 48_000, 999_999, 1_000_000, 1_250_000, 999_999_999].map((n) => tightMoney(n))).toEqual([
-    "$0",
-    "$48,000",
-    "$999,999",
-    "$1M",
-    "$1.25M",
-    "$1B",
-  ]);
+  expect([0, 48_000, 999_999, 1_000_000, 1_250_000, 999_999_999].map((n) => tightMoney(n))).toEqual(
+    ["$0", "$48,000", "$999,999", "$1M", "$1.25M", "$1B"],
+  );
   expect(tightMoney(9_286_325, 10_000_000)).toBe("$9,286,325");
   expect(tightMoney(13_286_325, 10_000_000)).toBe("$13.29M");
 });
@@ -39,9 +34,7 @@ test("one deal, two deals", () => {
 });
 
 test("an amount can be typed with or without its sign and commas", () => {
-  expect(["48000", "48,000", "$48,000", " 48 000 "].map(parseNumber)).toEqual(
-    Array(4).fill(48000),
-  );
+  expect(["48000", "48,000", "$48,000", " 48 000 "].map(parseNumber)).toEqual(Array(4).fill(48000));
 });
 
 test("anything that isn't a whole number is passed on as it was typed", () => {

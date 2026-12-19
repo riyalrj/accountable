@@ -4,8 +4,9 @@ contacts and deals, and 3,000 activities. Run it with `uv run python -m backend.
 
 import sys
 from datetime import timedelta
+from itertools import pairwise
 
-from sqlalchemy import Connection, delete, insert
+from sqlalchemy import Connection, insert
 
 from backend import clock
 from backend.commands import replace_everything
@@ -96,7 +97,7 @@ def load(connection: Connection) -> None:
                 "to_stage": after,
                 "changed_at": clock.stamp(now - timedelta(days=i + len(path) - step)),
             }
-            for step, (before, after) in enumerate(zip(path, path[1:]))
+            for step, (before, after) in enumerate(pairwise(path))
         ]
     connection.execute(insert(deals), added)
     connection.execute(insert(stage_changes), moved)

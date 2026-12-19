@@ -5,15 +5,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ContactForm } from "@/components/contact-form";
 import { DealForm } from "@/components/deal-form";
 import type { Deal } from "@/lib/types";
-import {
-  answer,
-  contact,
-  deal,
-  draw,
-  organization,
-  pretendBackend,
-  stopClock,
-} from "@/test-utils";
+import { answer, contact, deal, draw, organization, pretendBackend, stopClock } from "@/test-utils";
 
 const onClose = vi.fn();
 beforeEach(() => stopClock());

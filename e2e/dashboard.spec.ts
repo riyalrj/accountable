@@ -50,7 +50,7 @@ test("the figures match the Deals table", async ({ page }) => {
   for (const stage of ["New", "Qualified", "Proposal", "Negotiation"]) {
     const deals = open.filter((deal) => deal.stage === stage);
     await expect(
-      page.getByRole("img", {
+      page.getByRole("button", {
         name: `${stage}: ${money(expected(deals))} expected of ${money(value(deals))}`,
       }),
     ).toBeVisible();
@@ -72,7 +72,7 @@ test("exact figures show on hover and from the keyboard", async ({ page }) => {
   await page.mouse.move(box.x + box.width - 20, box.y + box.height / 2);
   await expect(figure.filter({ hasText: "so far" })).toContainText(/so far\$[\d,]+$/);
 
-  await page.getByRole("img", { name: /^Proposal: .* expected/ }).hover();
+  await page.getByRole("button", { name: /^Proposal: .* expected/ }).hover();
   await expect(page.getByRole("tooltip")).toContainText(/Proposal\$[\d,]+ expected of \$[\d,]+/);
 });
 
@@ -83,7 +83,10 @@ test("a figure shows above what it's about, without covering it", async ({ page 
     return { middle: x + width / 2, top: y, bottom: y + height };
   };
 
-  const third = page.getByRole("application", { name: /^Deals won/ }).locator("path").nth(2);
+  const third = page
+    .getByRole("application", { name: /^Deals won/ })
+    .locator("path")
+    .nth(2);
   // Measured first, because the chart draws the bar that's pointed at last.
   const bar = await place(third);
   await third.hover();
@@ -91,7 +94,7 @@ test("a figure shows above what it's about, without covering it", async ({ page 
   expect(barFigure.bottom).toBeLessThan(bar.top);
   expect(Math.abs(barFigure.middle - bar.middle)).toBeLessThan(2);
 
-  await page.getByRole("img", { name: /^Proposal: .* expected/ }).hover();
+  await page.getByRole("button", { name: /^Proposal: .* expected/ }).hover();
   const name = page.getByRole("heading", { name: "Proposal", exact: true });
   const blockFigure = await place(page.getByRole("tooltip").locator("xpath=.."));
   expect(blockFigure.bottom).toBeLessThanOrEqual((await place(name)).top);

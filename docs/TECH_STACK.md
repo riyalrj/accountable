@@ -12,7 +12,9 @@ For now it runs locally. Later, Supabase will provide sign-in and the database, 
 Commands are npm scripts in a `package.json` at the repo root, with `frontend/` as an npm workspace, so they work the same on Mac, Linux and Windows:
 
 - `npm run dev` starts the backend and the frontend together
-- `npm test` runs all the tests and fails if any test fails
+- `npm run check` runs every check and all the tests, and fails if any of them fails. `npm run check:quick` leaves out the end-to-end tests
+- `npm run format` fixes the formatting
+- `npm test` runs all the tests and fails if any test fails, or if the unit tests cover less than 80% of the frontend or the backend
 - `npm run seed` resets the database to the sample data
 - `npm run clear` deletes all the data and leaves the app empty
 
@@ -25,3 +27,15 @@ Testing will cover:
 3. End-to-end tests of the whole app in a browser, in `e2e/`, using Playwright Test (`@playwright/test`) with the installed Google Chrome. They start the app themselves, so `npm test` needs nothing else running.
 
 The tests use a database of their own, so running them never changes your data.
+
+The other checks are:
+
+1. Formatting: Prettier for the TypeScript, ruff for the Python, both with lines of up to 100 characters
+2. Lint: ESLint with its recommended rules and those for TypeScript, React Hooks and accessibility, and ruff. Both allow a complexity of at most 15 for each function
+3. Types: `tsc` for the TypeScript and ty for the Python
+4. Secrets: gitleaks, over the whole git history and the files in the folder. In the folder it skips your own `.env` and the installed packages
+
+Two entries in `package.json` are there until other packages catch up:
+
+- `typescript` is version 6, which only ESLint uses, because `typescript-eslint` doesn't work with 7 yet. `@typescript/native` is version 7, and that's the one `tsc` runs.
+- The `overrides` entry lets the accessibility rules run on ESLint 10. They work on it, but their package doesn't say so yet.

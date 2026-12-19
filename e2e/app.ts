@@ -23,54 +23,52 @@ export const runCommand = (command: "seed" | "clear") => runPython("backend.comm
 /** 500 organizations, contacts and deals, and 3,000 activities */
 export const fillWithLargeData = () => runPython("backend.tests.large_data");
 
+/** Every seed saves a copy of the data before it. The tests don't need the last one's. */
+function startWithSampleData() {
+  rmSync(path.join(path.dirname(DATABASE), "backups"), { recursive: true, force: true });
+  runCommand("seed");
+}
+
+/** Keeps a list of the page's console errors, and of its requests that leave this computer. */
+function watchForProblems(page: Page): string[] {
+  const problems: string[] = [];
+  page.on("console", (message) => {
+    if (["error", "warning"].includes(message.type())) problems.push(message.text());
+  });
+  page.on("pageerror", (error) => problems.push(String(error)));
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (url.protocol.startsWith("http") && url.hostname !== "localhost") {
+      problems.push(`A request left this computer: ${url}`);
+    }
+  });
+  return problems;
+}
+
 type Fixtures = {
   /** Errors a test causes on purpose. Anything else in the console fails the test. */
   expectedErrors: RegExp[];
-  sampleData: void;
+  everyTest: void;
 };
 
 /**
  * Every test starts with fresh sample data. It fails on a console error, or on a request that
  * leaves this computer.
  */
-export const test = base.extend<Fixtures, { oldCopies: void }>({
-  // Every seed saves a copy of the data before it. Last time's copies aren't needed.
-  oldCopies: [
-    async ({}, use) => {
-      rmSync(path.join(path.dirname(DATABASE), "backups"), { recursive: true, force: true });
-      await use();
-    },
-    { scope: "worker", auto: true },
-  ],
+export const test = base.extend<Fixtures>({
+  expectedErrors: [[], { option: true }],
 
-  sampleData: [
-    async ({}, use) => {
-      runCommand("seed");
+  // Automatic, because that puts it before a file's beforeEach, and some of those replace the data.
+  everyTest: [
+    async ({ page, expectedErrors }, use) => {
+      startWithSampleData();
+      const problems = watchForProblems(page);
       await use();
+      const unexpected = problems.filter((text) => !expectedErrors.some((e) => e.test(text)));
+      expect(unexpected, "errors in the browser's console").toEqual([]);
     },
     { auto: true },
   ],
-
-  expectedErrors: [[], { option: true }],
-
-  page: async ({ page, expectedErrors }, use) => {
-    const problems: string[] = [];
-    page.on("console", (message) => {
-      if (["error", "warning"].includes(message.type())) problems.push(message.text());
-    });
-    page.on("pageerror", (error) => problems.push(String(error)));
-    page.on("request", (request) => {
-      const url = new URL(request.url());
-      if (url.protocol.startsWith("http") && url.hostname !== "localhost") {
-        problems.push(`A request left this computer: ${url}`);
-      }
-    });
-
-    await use(page);
-
-    const unexpected = problems.filter((text) => !expectedErrors.some((e) => e.test(text)));
-    expect(unexpected, "errors in the browser's console").toEqual([]);
-  },
 });
 
 export { expect };

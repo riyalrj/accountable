@@ -54,9 +54,7 @@ export function Timeline({ of, id }: TimelineProps) {
         }
       </Loaded>
       {open?.action === "add" && <ActivityForm on={on} onClose={close} />}
-      {open?.action === "edit" && (
-        <ActivityForm on={on} activity={open.record} onClose={close} />
-      )}
+      {open?.action === "edit" && <ActivityForm on={on} activity={open.record} onClose={close} />}
       {open?.action === "delete" && <DeleteActivity activity={open.record} onClose={close} />}
     </Panel>
   );
