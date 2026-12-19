@@ -6,6 +6,10 @@ import { card, cards, openBoard, save } from "./board";
 
 /** Text contrast, labels on controls, and the rest of what axe can check */
 async function check(page: Page, screen: string) {
+  // Text has less contrast while a dialog is fading in.
+  await page.waitForFunction(() =>
+    document.getAnimations().every(({ playState }) => playState !== "running"),
+  );
   const { violations } = await new AxeBuilder({ page }).analyze();
   const problems = violations.map(
     ({ id, nodes }) => `${id}: ${nodes.map((n) => n.target).join(", ")}`,
