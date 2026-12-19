@@ -14,6 +14,8 @@ Only read the folder for the change you're working on, which is the one named af
 
 Update `docs/STATUS.md` when you finish a piece of work
 
+At Deploy, follow `docs/IMPROVE.md` after the review fixes and before the merge
+
 ## Checks
 
 Run `npm run check` from the root before you call a piece of work finished. It checks the formatting, lint, complexity, types and leaked secrets, then runs `npm test`, and fails if any of them fails. It takes about 8 minutes.
