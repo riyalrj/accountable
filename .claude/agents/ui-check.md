@@ -22,7 +22,7 @@ The app holds the owner's real records, so don't change those either. Don't save
 
 If you don't have the browser tools, stop and say that the Playwright MCP server isn't connected yet. `/mcp` shows its state.
 
-1. Read `docs/spec.md`. You already have the brand skill. "Look and feel" in the spec says how the brand applies to this app, with the exact colors for each mode, so follow the spec where it's more exact. If the two disagree, put it in your report.
+1. Read `docs/spec.md`, then `docs/specs/look-and-feel.md`, `docs/specs/app.md` and the files in `docs/specs/` for the pages you're checking. You already have the brand skill. `look-and-feel.md` says how the brand applies to this app, with the exact colors for each mode, so follow the spec where it's more exact. If the two disagree, put it in your report.
 2. Open <http://localhost:5173>, unless you're given another address. If it doesn't load, stop and say that the app has to be started with `npm run dev`.
 3. Set the window to 1440 by 900, and note which mode the app is in.
 

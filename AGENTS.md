@@ -4,13 +4,16 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Where to find things
 
-- `docs/spec.md`: read this first. It describes the whole product as it stands today
+- `docs/spec.md`: read this first. It's a short summary of the whole product as it stands today, with an index of the area files
+- `docs/specs/`: the detail, with one file for each area of the product. Read only the ones the current change touches
 - `docs/TECH_STACK.md`: the stack
 - `docs/STANDARDS.md`: the coding standards. Follow them whenever you write or change code
 - `docs/STATUS.md`: what's done so far
 - `docs/changes/<branch name>/`: a folder for each change, named after its branch, with its `intent.md` and `plan.md`
 
 Only read the folder for the change you're working on, which is the one named after the current branch. The others are the history of earlier changes.
+
+When a change affects what `docs/spec.md` or an area file says, update that file in the same change
 
 Update `docs/STATUS.md` when you finish a piece of work, and only say what you've checked
 

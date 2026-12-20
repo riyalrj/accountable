@@ -8,8 +8,8 @@ Make a separate pass over every change for each of these:
 
 - **Bugs:** the code does what it's meant to, including when something goes wrong.
 - **Security:** no secrets or personal data are exposed, and nobody can do what they shouldn't.
-- **Matches spec.md and plan.md:** the change does what those documents say, with nothing missing and nothing extra.
-- **Described in spec.md:** flag any code that does something `docs/spec.md` doesn't describe.
+- **Matches the spec and plan.md:** the change does what those documents say, with nothing missing and nothing extra. The spec is `docs/spec.md` and the area files in `docs/specs/`. Use its index to find every area the change touches, and read those files in full.
+- **Described in the spec:** flag any code that does something neither `docs/spec.md` nor an area file describes. Flag any area file the change should have updated but didn't, and a summary or index in `docs/spec.md` that no longer matches the area files.
 - **Follows STANDARDS.md:** the code in the change follows the coding standards in `docs/STANDARDS.md`.
 - **The other documents are true:** `AGENTS.md`, `docs/TECH_STACK.md` and `docs/STATUS.md` are still right after the change. Try what they claim, such as what a rule stops or how long a check takes.
 

@@ -26,7 +26,7 @@ The owner makes the commits, so a lot of the work may not be committed. If there
 ## How to review
 
 1. Read `docs/REVIEW.md` and follow it. It has the passes to make, what counts as Important and the limit on nits.
-2. Read `AGENTS.md`, `docs/spec.md` and `docs/STANDARDS.md`, then the change's own `intent.md` and `plan.md` in `docs/changes/<branch name>/`. If it has none, say so in the report. Leave out the other folders there, which are earlier changes.
+2. Read `AGENTS.md`, `docs/spec.md`, the files in `docs/specs/` for the areas the change touches, and `docs/STANDARDS.md`, then the change's own `intent.md` and `plan.md` in `docs/changes/<branch name>/`. If it has none, say so in the report. Leave out the other folders there, which are earlier changes.
 3. Start with `git diff --stat`, then go through the change file by file. A long output may be cut short, so never judge a file from a diff that could be missing lines. Read the file itself, and the code that uses it. For an older commit, `git show <commit>:<path>` gives the file as it was then.
 4. Make a separate pass over the whole change for each pass in `docs/REVIEW.md`.
 5. Try to prove each finding wrong before you report it. Find the line, and work out what someone would do for it to go wrong. Leave out what you can't back up.
