@@ -42,7 +42,7 @@ Hooks run the checks without being asked:
 2. When Claude Code finishes a turn, `.claude/hooks/check-on-stop.mjs` runs `npm run check:quick`. It sends a failure back once, then lets Claude stop. If a check is still running in the background, it waits for the turn after that one finishes, because two at once fail each other
 3. Before Claude Code edits a file or runs a command, `.claude/hooks/block-env-edits.mjs` blocks changes to `.env`. It can't see inside a script that changes `.env` itself
 
-On each push to any branch, GitHub runs `.github/workflows/ci.yml`. It looks for leaked secrets first, then runs `npm run check` on Linux, with Node 26, the latest uv and the Chrome that GitHub provides. It needs no secrets. If an end-to-end test fails, Playwright's report is at the bottom of the run's page.
+On each push to any branch, GitHub runs `.github/workflows/ci.yml`. It looks for leaked secrets first, then runs `npm run check:quick` on Linux, with Node 26 and the latest uv. It needs no secrets. It leaves out the end-to-end tests, which took most of each run. They only run on your own computer, so run `npm run check` there before each merge.
 
 Two entries in `package.json` are there until other packages catch up:
 

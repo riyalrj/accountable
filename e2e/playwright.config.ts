@@ -9,8 +9,7 @@ export default defineConfig({
   // One test at a time, because they share the app and its database.
   workers: 1,
   timeout: 60_000,
-  // GitHub keeps the report when a run fails. See .github/workflows/ci.yml
-  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
+  reporter: "list",
   use: {
     baseURL: address,
     channel: "chrome",

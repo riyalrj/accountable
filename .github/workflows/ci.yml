@@ -1,4 +1,5 @@
-# Runs every check on each push. It needs no secrets.
+# Runs every check but the end-to-end tests on each push. It needs no secrets.
+# npm run check has those tests, so run it on your own computer before a merge.
 
 name: CI
 
@@ -42,12 +43,4 @@ jobs:
       # Installs the Python side too
       - run: npm ci
 
-      - run: npm run check
-
-      - name: Upload the Playwright report
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: playwright-report
-          path: playwright-report/
-          if-no-files-found: ignore # It failed before the end-to-end tests
+      - run: npm run check:quick
