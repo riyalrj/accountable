@@ -1,12 +1,13 @@
 # Status
 
 - **The MVP** is built and on `main`, and `npm test` passes. Its intent and plan are in `docs/changes/mvp/`. What's left is the product owner's own check, the nine steps at the end of the plan. The MVP is done when that's done.
-- **Dark mode** is built, on the `dark-mode` branch, and `npm run check` passes. Its intent, plan and screenshots are in `docs/changes/dark-mode/`. It's been reviewed, what the review found is fixed, and `docs/IMPROVE.md` has been followed. What's left is the product owner's own check, the seven steps at the end of the plan, and the merge.
+- **Dark mode** is built and on `main`, and `npm run check` passes. Its intent, plan and screenshots are in `docs/changes/dark-mode/`. It's been reviewed, what the review found is fixed, and `docs/IMPROVE.md` has been followed. What's left is the product owner's own check, the seven steps at the end of the plan.
 - **The docs** are ready for future changes. `docs/spec.md` describes the whole product as built, checked against the code, and each change gets its own folder in `docs/changes/`. The coding standards are in `docs/STANDARDS.md`, and reviews check changes against them.
 - **The checks** are in place. `npm run check` covers formatting, lint, complexity, types, leaked secrets, every test and unit test coverage. What they found is fixed, with no rule turned off. Unit tests cover 96% of the backend and 99% of the frontend, where it was about 65%.
 - **The hooks** are in place. Each commit is formatted and checked, Claude Code has to pass `npm run check:quick` or is sent back once to fix it, and it can't edit `.env`.
 - **CI** is in place. GitHub runs `npm run check` on every push to any branch. The speed tests can fail on a busy computer, and then say how to run them again by themselves.
 - **The improvement step** is in place. `docs/IMPROVE.md` says how to improve the checks and instructions at Deploy, before each change merges, and lists the mistakes to watch for. Dark mode was the first change to use it.
+- **The subagents** are in place, on the `subagents` branch: reviewer and ui-check. The reviewer has reviewed one commit, but had to be sent back to read documents it had skipped. ui-check has looked at the dashboard and the pipeline in light and dark mode. Neither has done a whole branch or a full round of the pages yet. In a trial, each one's hook refused what it should.
 
 The MVP was built in seven phases:
 

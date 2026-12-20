@@ -33,6 +33,13 @@ Before you trust a new test or lint rule, break what it checks in a few differen
 
 To look at the running app or measure something, write a temporary test in `e2e/`, run only that file, then delete it. It starts and stops the app itself, with fresh sample data in its own database. Find records by name, because their ids change each time.
 
+## Subagents
+
+They're in `.claude/agents/` and run on Sonnet. Neither one can change code: they have no editing tools, and a hook limits what each can run or save.
+
+- **reviewer** reviews a branch or a commit with `docs/REVIEW.md`. It can't run the app or the checks, so it lists what it couldn't try
+- **ui-check** looks at the running app in the browser and compares it with the brand skill and `docs/spec.md`. Start the app first, and name the pages unless you want them all. Its screenshots are in `.playwright-mcp/`
+
 ## Hooks
 
 - **Each commit** formats the staged files, then runs lint, types and gitleaks. Don't skip it with `--no-verify`
