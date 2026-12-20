@@ -18,7 +18,7 @@ At Deploy, follow `docs/IMPROVE.md` after the review fixes and before the merge
 
 ## Checks
 
-Run `npm run check` from the root before you call a piece of work finished. It checks the formatting, lint, complexity, types and leaked secrets, then runs `npm test`, and fails if any of them fails. It takes about 8 minutes.
+Run `npm run check` from the root before you call a piece of work finished. It checks the formatting, lint, complexity, types and leaked secrets, then runs `npm test`, and fails if any of them fails. It takes 10 to 15 minutes.
 
 Fix the cause of a failure. Don't skip or weaken a test, a rule or the coverage limit. If a rule doesn't suit this project, ask first.
 

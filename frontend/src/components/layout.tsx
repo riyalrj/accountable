@@ -62,8 +62,9 @@ export function Layout() {
         toastOptions={{
           unstyled: true,
           classNames: {
+            // The ones with ! replace Sonner's own focus style, which can't be seen in dark mode.
             toast:
-              "left-1/2 w-max max-w-[640px] -translate-x-1/2 rounded-[12px] bg-message font-sans text-base text-on-message shadow-float",
+              "left-1/2 w-max max-w-[640px] -translate-x-1/2 rounded-[12px] bg-message font-sans text-base text-on-message shadow-float! focus-visible:outline-2! focus-visible:outline-cerulean-ink!",
             title: "px-5 py-3.5",
           },
         }}

@@ -28,6 +28,7 @@ const COLORS = {
     chosen: ["#073b4c", "#ffffff"],
     won: "#073b4c",
     wonColumn: "#d3dcdf",
+    focus: "#0d6e8e",
   },
   dark: {
     page: "#04232e",
@@ -37,6 +38,7 @@ const COLORS = {
     chosen: ["#cdd8db", "#073b4c"],
     won: "#cdd8db",
     wonColumn: "#3a484e",
+    focus: "#64b3cd",
   },
 } as const;
 
@@ -267,9 +269,9 @@ for (const mode of MODES) {
     for (let columns = 0; columns < 3; columns++) await page.keyboard.press("ArrowRight");
     await page.keyboard.press("Space");
     await expect(message(page, /^Deal won/)).toBeVisible();
-    await hasColors(
-      page.getByRole("region", { name: /Notifications/ }).getByRole("listitem"),
-      colors.message,
-    );
+    const won = page.getByRole("region", { name: /Notifications/ }).getByRole("listitem");
+    await hasColors(won, colors.message);
+    await won.focus();
+    await expect(won).toHaveCSS("outline-color", rgb(colors.focus));
   });
 }

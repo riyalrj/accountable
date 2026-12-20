@@ -17,6 +17,25 @@ async function check(page: Page, screen: string) {
   expect.soft(problems, screen).toEqual([]);
 }
 
+/** Presses Tab until something is reached, checking that the focus can be seen on the way. */
+async function tabTo(page: Page, name: RegExp) {
+  for (let presses = 0; presses < 80; presses++) {
+    await page.keyboard.press("Tab");
+    const focus = await page.evaluate(() => {
+      const element = document.activeElement as HTMLElement;
+      const style = getComputedStyle(element);
+      const labels = (element as HTMLInputElement).labels;
+      return {
+        name: (element.ariaLabel ?? labels?.[0]?.textContent ?? element.textContent ?? "").trim(),
+        seen: style.outlineStyle !== "none" && style.outlineWidth !== "0px",
+      };
+    });
+    expect(focus.seen, `the focus on "${focus.name}" can be seen`).toBe(true);
+    if (name.test(focus.name)) return;
+  }
+  throw new Error(`Tab never reached ${name}`);
+}
+
 for (const mode of MODES) {
   test.describe(`in ${mode} mode`, () => {
     test.beforeEach(({ page }) => openIn(page, mode));
@@ -95,59 +114,50 @@ for (const mode of MODES) {
       await page.waitForTimeout(500);
       await check(page, "deal won");
     });
+
+    test("a contact can be added with the keyboard only", async ({ page }) => {
+      await page.goto("/");
+      await expect(heading(page)).toBeAttached();
+      await tabTo(page, /^Contacts$/);
+      await page.keyboard.press("Enter");
+      await expect(heading(page)).toHaveText("Contacts");
+      await tabTo(page, /^Add contact$/);
+      await page.keyboard.press("Enter");
+
+      await expect(page.getByLabel("Name")).toBeFocused();
+      await page.keyboard.type("Ines Duarte");
+      await tabTo(page, /^Organization/);
+      await page.keyboard.press("Enter");
+      await page.keyboard.type("Harbor");
+      await expect(page.getByRole("option", { name: "Harbor Foods" })).toBeVisible();
+      await page.keyboard.press("Enter");
+      await tabTo(page, /^Add contact$/);
+      await page.keyboard.press("Enter");
+
+      await expect(message(page, "Ines Duarte added")).toBeVisible();
+      await expect(row(page, "Ines Duarte")).toContainText("Harbor Foods");
+    });
+
+    test("a card can be moved with the keyboard only", async ({ page }) => {
+      await openBoard(page);
+      const first = (await cards(page, "New").first().textContent())!;
+      await tabTo(page, new RegExp(`^${first}`));
+      await page.keyboard.press("Space");
+      await page.keyboard.press("ArrowRight");
+      await save(page, () => page.keyboard.press("Space"));
+      await expect(cards(page, "Qualified")).toContainText([first]);
+    });
+
+    test("a win can be undone with the keyboard only", async ({ page }) => {
+      await openBoard(page);
+      await tabTo(page, /^Claims portal/);
+      await page.keyboard.press("Space");
+      for (let column = 0; column < 3; column++) await page.keyboard.press("ArrowRight");
+      await save(page, () => page.keyboard.press("Space"));
+      await expect(message(page, /^Deal won/)).toBeVisible();
+      await tabTo(page, /^Undo$/);
+      await page.keyboard.press("Enter");
+      await expect(message(page, "Claims portal is back in Qualified")).toBeVisible();
+    });
   });
 }
-
-/** Presses Tab until something is reached, checking that the focus can be seen on the way. */
-async function tabTo(page: Page, name: RegExp) {
-  for (let presses = 0; presses < 80; presses++) {
-    await page.keyboard.press("Tab");
-    const focus = await page.evaluate(() => {
-      const element = document.activeElement as HTMLElement;
-      const style = getComputedStyle(element);
-      const labels = (element as HTMLInputElement).labels;
-      return {
-        name: (element.ariaLabel ?? labels?.[0]?.textContent ?? element.textContent ?? "").trim(),
-        seen:
-          (style.outlineStyle !== "none" && style.outlineWidth !== "0px") ||
-          style.boxShadow !== "none",
-      };
-    });
-    expect(focus.seen, `the focus on "${focus.name}" can be seen`).toBe(true);
-    if (name.test(focus.name)) return;
-  }
-  throw new Error(`Tab never reached ${name}`);
-}
-
-test("a contact can be added with the keyboard only", async ({ page }) => {
-  await page.goto("/");
-  await expect(heading(page)).toBeAttached();
-  await tabTo(page, /^Contacts$/);
-  await page.keyboard.press("Enter");
-  await expect(heading(page)).toHaveText("Contacts");
-  await tabTo(page, /^Add contact$/);
-  await page.keyboard.press("Enter");
-
-  await expect(page.getByLabel("Name")).toBeFocused();
-  await page.keyboard.type("Ines Duarte");
-  await tabTo(page, /^Organization/);
-  await page.keyboard.press("Enter");
-  await page.keyboard.type("Harbor");
-  await expect(page.getByRole("option", { name: "Harbor Foods" })).toBeVisible();
-  await page.keyboard.press("Enter");
-  await tabTo(page, /^Add contact$/);
-  await page.keyboard.press("Enter");
-
-  await expect(message(page, "Ines Duarte added")).toBeVisible();
-  await expect(row(page, "Ines Duarte")).toContainText("Harbor Foods");
-});
-
-test("a card can be moved with the keyboard only", async ({ page }) => {
-  await openBoard(page);
-  const first = (await cards(page, "New").first().textContent())!;
-  await tabTo(page, new RegExp(`^${first}`));
-  await page.keyboard.press("Space");
-  await page.keyboard.press("ArrowRight");
-  await save(page, () => page.keyboard.press("Space"));
-  await expect(cards(page, "Qualified")).toContainText([first]);
-});
