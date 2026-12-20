@@ -1,12 +1,12 @@
 # Status
 
 - **The MVP** is built and on `main`, and `npm test` passes. Its intent and plan are in `docs/changes/mvp/`. What's left is the product owner's own check, the nine steps at the end of the plan. The MVP is done when that's done.
-- **Dark mode** is built, on the `dark-mode` branch, and `npm run check` passes. Its intent, plan and screenshots are in `docs/changes/dark-mode/`. It's been reviewed, and what the review found is fixed. What's left is the product owner's own check, the seven steps at the end of the plan, then `docs/IMPROVE.md` and the merge.
+- **Dark mode** is built, on the `dark-mode` branch, and `npm run check` passes. Its intent, plan and screenshots are in `docs/changes/dark-mode/`. It's been reviewed, what the review found is fixed, and `docs/IMPROVE.md` has been followed. What's left is the product owner's own check, the seven steps at the end of the plan, and the merge.
 - **The docs** are ready for future changes. `docs/spec.md` describes the whole product as built, checked against the code, and each change gets its own folder in `docs/changes/`. The coding standards are in `docs/STANDARDS.md`, and reviews check changes against them.
 - **The checks** are in place. `npm run check` covers formatting, lint, complexity, types, leaked secrets, every test and unit test coverage. What they found is fixed, with no rule turned off. Unit tests cover 96% of the backend and 99% of the frontend, where it was about 65%.
 - **The hooks** are in place. Each commit is formatted and checked, Claude Code has to pass `npm run check:quick` or is sent back once to fix it, and it can't edit `.env`.
-- **CI** is in place. GitHub runs `npm run check` on every push to any branch. The speed tests have limits of 0.1 seconds, so they can fail on a busy computer. Run them again alone before looking for a cause in the code.
-- **The improvement step** is in place. `docs/IMPROVE.md` says how to improve the checks and instructions at Deploy, before each change merges. It hasn't been used yet.
+- **CI** is in place. GitHub runs `npm run check` on every push to any branch. The speed tests can fail on a busy computer, and then say how to run them again by themselves.
+- **The improvement step** is in place. `docs/IMPROVE.md` says how to improve the checks and instructions at Deploy, before each change merges, and lists the mistakes to watch for. Dark mode was the first change to use it.
 
 The MVP was built in seven phases:
 
@@ -44,7 +44,7 @@ It needs Node 24 and uv. The tests also need Chrome, and the checks need [gitlea
 
 The totals took 0.2 to 0.5 seconds to change after a drop. The cause was React's development version, which Vite normally serves. `npm run dev` now serves the production version, and the same drop takes 0.05 to 0.08 seconds. Changes to the code need a browser refresh because of this. To see React's warnings while working on the screens, set `ACCOUNTABLE_REACT=development`. The frontend's unit tests also fail on those warnings.
 
-## What the final checks found
+## What the MVP's final checks found
 
 - **Speed**, with 500 organizations, contacts and deals and 3,000 activities: screens show their data in 0.3 to 0.6 seconds, a search or sort takes about 0.05, and the totals change about 0.07 after a drop. `e2e/speed.spec.ts` measures all of it and prints the times. The first page after starting the app is slower, up to 5 seconds, because the browser is fetching the app itself.
 - **No internet**: with every way out blocked, the app starts and every screen works. Nothing asks for another address.
@@ -52,9 +52,9 @@ The totals took 0.2 to 0.5 seconds to change after a drop. The cause was React's
 - **React's development version** has no warnings in any end-to-end test.
 - From a million dollars, cards on the board show a short figure such as $1.25M, because the whole one doesn't fit at 1280 pixels wide. Columns do the same from ten million. Pointing at it shows the whole figure, and it's in the Deals table.
 
-## What the review found
+## What the MVP's review found
 
-The branch was reviewed with `docs/REVIEW.md`, and everything it found is fixed. All but the last have their own tests:
+The MVP was reviewed with `docs/REVIEW.md`, and everything it found is fixed. All but the last have their own tests:
 
 - Another page on the same computer could download the whole database through Vite.
 - The delete dialog got stuck, with no message, if it couldn't check the linked records. A form's lists failed silently too.

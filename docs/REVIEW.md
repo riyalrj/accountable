@@ -11,10 +11,13 @@ Make a separate pass over every change for each of these:
 - **Matches spec.md and plan.md:** the change does what those documents say, with nothing missing and nothing extra.
 - **Described in spec.md:** flag any code that does something `docs/spec.md` doesn't describe.
 - **Follows STANDARDS.md:** the code in the change follows the coding standards in `docs/STANDARDS.md`.
+- **The other documents are true:** `AGENTS.md`, `docs/TECH_STACK.md` and `docs/STATUS.md` are still right after the change. Try what they claim, such as what a rule stops or how long a check takes.
 
 ## Important
 
 An Important finding must be fixed before the change merges. A finding is Important if the change breaks behavior that should work, leaks data or breaks a rule in AGENTS.md.
+
+For each one, say why the checks didn't catch it, so that the fix covers that too.
 
 ## Nits
 

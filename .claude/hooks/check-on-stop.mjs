@@ -4,7 +4,13 @@ import { resolve } from "node:path";
 import { json } from "node:stream/consumers";
 
 const root = resolve(import.meta.dirname, "../..");
-const { stop_hook_active: alreadySentBack } = await json(process.stdin);
+const { stop_hook_active: alreadySentBack, background_tasks: running = [] } = await json(
+  process.stdin,
+);
+
+// Two checks at once fail each other. This runs again when the other one finishes, because Claude
+// Code starts a new turn for its result.
+const isChecking = running.some(({ command = "" }) => /\bnpm (run )?(check|test)\b/.test(command));
 
 // Each line starts with the names of its checks, such as "[static] [lint] [eslint] ". The ones that
 // passed are left out, so that the error is easy to find.
@@ -20,7 +26,7 @@ function failuresIn(output) {
 }
 
 // Only once a turn, so a failure that can't be fixed doesn't loop forever.
-if (!alreadySentBack) {
+if (!alreadySentBack && !isChecking) {
   const check = spawnSync("npm run check:quick", { cwd: root, shell: true, encoding: "utf8" });
   if (check.status !== 0) {
     console.error(

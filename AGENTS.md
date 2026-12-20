@@ -12,7 +12,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 Only read the folder for the change you're working on, which is the one named after the current branch. The others are the history of earlier changes.
 
-Update `docs/STATUS.md` when you finish a piece of work
+Update `docs/STATUS.md` when you finish a piece of work, and only say what you've checked
 
 At Deploy, follow `docs/IMPROVE.md` after the review fixes and before the merge
 
@@ -22,14 +22,19 @@ Run `npm run check` from the root before you call a piece of work finished. It c
 
 Fix the cause of a failure. Don't skip or weaken a test, a rule or the coverage limit. If a rule doesn't suit this project, ask first.
 
+Before you trust a new test or lint rule, break what it checks in a few different ways and see it fail each time. If it's about how something looks, it has to cover light and dark mode.
+
 - `npm run check:quick`: the same checks without the end-to-end tests
 - `npm run lint` or `npm run types`: one kind of check, while you work
 - `npm run format`: fixes the formatting
 - `npm test`: every unit and end-to-end test (backend, frontend, then the whole app in Chrome), with unit test coverage of at least 80%. It starts the app itself, with its own database and ports
 - `npm run test:backend`, `npm run test:frontend` or `npm run test:e2e`: one suite, while you work
+- `npm run test:e2e -- mode`: one file of end-to-end tests, here `mode.spec.ts`
+
+To look at the running app or measure something, write a temporary test in `e2e/`, run only that file, then delete it. It starts and stops the app itself, with fresh sample data in its own database. Find records by name, because their ids change each time.
 
 ## Hooks
 
 - **Each commit** formats the staged files, then runs lint, types and gitleaks. Don't skip it with `--no-verify`
-- **When you finish a turn**, `npm run check:quick` runs. A failure comes back to you once, so run it yourself after the fix
+- **When you finish a turn**, `npm run check:quick` runs, unless a check is still running in the background. A failure comes back to you once, so run it yourself after the fix
 - **Changes to `.env`** are blocked, because it holds the user's own keys. Tell them what to change instead

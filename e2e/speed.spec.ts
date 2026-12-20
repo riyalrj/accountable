@@ -9,6 +9,9 @@ test.beforeEach(() => fillWithLargeData());
 
 const TIMES = 5;
 
+const IF_SLOW =
+  "First run it again by itself, because a busy computer is slow too: npm run test:e2e -- speed";
+
 /** The middle of five measurements, so one slow moment on a busy computer doesn't count */
 async function usual(name: string, measure: (time: number) => Promise<number>) {
   const taken: number[] = [];
@@ -70,7 +73,7 @@ test("every screen shows its data within 1 second", async ({ page }) => {
       await shown().waitFor({ state: "attached" });
       return performance.now() - start;
     });
-    expect.soft(time, address).toBeLessThan(1000);
+    expect.soft(time, `${address}. ${IF_SLOW}`).toBeLessThan(1000);
   }
 });
 
@@ -87,13 +90,13 @@ test("a search and a sort respond within 0.1 seconds", async ({ page }) => {
         return taken;
       }),
     );
-    expect.soft(letters, `${address} search`).toBeLessThan(100);
+    expect.soft(letters, `${address} search. ${IF_SLOW}`).toBeLessThan(100);
 
     const heading = page.getByRole("columnheader", { name: "Name" }).getByRole("button");
     const sort = await usual(`${address}, a sort`, () =>
       response(page, "click", "tbody", () => heading.click()),
     );
-    expect.soft(sort, `${address} sort`).toBeLessThan(100);
+    expect.soft(sort, `${address} sort. ${IF_SLOW}`).toBeLessThan(100);
   }
 });
 
@@ -115,6 +118,6 @@ test("the totals change within 0.1 seconds of dropping a card", async ({ page })
     await page.waitForTimeout(300);
     return taken;
   });
-  expect(move).toBeLessThan(100);
+  expect(move, `A card move. ${IF_SLOW}`).toBeLessThan(100);
   await expect(message(page, /couldn't|can't/)).toHaveCount(0);
 });

@@ -19,7 +19,7 @@ Commands are npm scripts in a `package.json` at the repo root, with `frontend/` 
 - `npm run seed` resets the database to the sample data
 - `npm run clear` deletes all the data and leaves the app empty
 
-`docs/STATUS.md` says how to run the app. `README.md` is the course's own guide, so leave it as it is.
+`docs/STATUS.md` says how to run the app. `README.md` is the course's own guide, so leave it as it is. `.gitattributes` gives every file the same line endings on Mac, Linux and Windows.
 
 Testing will cover:
 
@@ -39,7 +39,7 @@ The other checks are:
 Hooks run the checks without being asked:
 
 1. On each commit, lefthook formats the staged files, then runs lint, types and gitleaks. `lefthook.yml` sets this up and `npm install` installs it. It leaves out the tests, so it takes about 10 seconds
-2. When Claude Code finishes a turn, `.claude/hooks/check-on-stop.mjs` runs `npm run check:quick`. It sends a failure back once, then lets Claude stop
+2. When Claude Code finishes a turn, `.claude/hooks/check-on-stop.mjs` runs `npm run check:quick`. It sends a failure back once, then lets Claude stop. If a check is still running in the background, it waits for the turn after that one finishes, because two at once fail each other
 3. Before Claude Code edits a file or runs a command, `.claude/hooks/block-env-edits.mjs` blocks changes to `.env`. It can't see inside a script that changes `.env` itself
 
 On each push to any branch, GitHub runs `.github/workflows/ci.yml`. It looks for leaked secrets first, then runs `npm run check` on Linux, with Node 26, the latest uv and the Chrome that GitHub provides. It needs no secrets. If an end-to-end test fails, Playwright's report is at the bottom of the run's page.
