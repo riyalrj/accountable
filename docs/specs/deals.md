@@ -6,7 +6,7 @@ The rules for a deal's stage, and the figures worked out from deals. The Deals t
 
 ### Deals and stages
 
-These rules hold wherever the change is made: the board, the table, or the deal's page.
+These rules hold wherever the change is made: the board, the table, or the deal's page. "Today" is the date in the team's time zone, the same day for everyone, as [architecture.md](architecture.md#data) explains.
 
 - **D1** When a deal's stage changes, its probability becomes the new stage's usual one. A probability set by hand stays until the next change of stage. Won and Lost are always 100% and 0%.
 
@@ -25,7 +25,7 @@ Every screen uses these definitions.
 
 - **Open deal:** one at New, Qualified, Proposal or Negotiation.
 - **Expected revenue:** value times probability, added up over the deals, then rounded to the nearest dollar with halves rounded up. It's rounded once, at the end. The dashboard's figure and the one at the top of the board cover open deals only. A Won column's expected revenue equals its total, and a Lost column's is $0.
-- **Revenue won and deals won in a month:** won deals whose close date is in that month. The 12 months include this one, which is part-way through.
+- **Revenue won and deals won in a month:** won deals whose close date is in that month. The 12 months include this one, which is part-way through. This month is the one it is in the team's time zone.
 - **Funnel:** deals that are open now, or were won or lost in the last 12 months, at today's value.
   - A deal counts at every stage up to the furthest open stage it has been in, even if it skipped some or has moved back since.
   - A won deal counts at every stage including Won. A deal moved back out of Won doesn't count at Won.
@@ -38,9 +38,10 @@ Every screen uses these definitions.
 
 | Table | Fields |
 |---|---|
-| `deals` | id, name, organization_id, contact_id, stage, value, probability, close_date, position, created_at |
+| `deals` | id, name, organization_id, contact_id, stage, value, probability, close_date, position, created_at, created_by, updated_at, updated_by |
 
 - **Value** is a whole number of US dollars from 0 to 999,999,999, with no cents. **Probability** is a whole number from 0 to 100.
+- **Who added and last changed it** are links to `people`, in [sign-in.md](sign-in.md#data).
 
 ## API
 

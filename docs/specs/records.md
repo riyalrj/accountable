@@ -1,6 +1,6 @@
 # Organizations, contacts and deals
 
-What each record needs, and the tables, forms and record pages. The rules for a deal's stage, probability and close date are in [deals.md](deals.md), and timelines are in [activities.md](activities.md).
+What each record needs, and the tables, forms and record pages. The rules for a deal's stage, probability and close date are in [deals.md](deals.md), timelines are in [activities.md](activities.md), and finding a record from any screen is in [search.md](search.md).
 
 ## What each record needs
 
@@ -37,13 +37,14 @@ What each record needs, and the tables, forms and record pages. The rules for a 
 - **P1** An organization's page shows its details and open value, its contacts and its deals.
 - **P2** A contact's page shows their details, a link to their organization, the deals they are the main contact for, and their timeline.
 - **P3** A deal's page shows its details and expected revenue, links to its organization and main contact, and its timeline.
+- **P5** All three pages say who added the record and when, such as "Added by Alex Rivera, Dec 2". If it's been changed since, they also say who last changed it and when. What counts as a change is in [sign-in.md](sign-in.md#who-added-and-changed-what).
 
 The lists of linked records are plain lists of links, without search or sorting. A detail that's blank says "Not set". Websites open in a new tab, and a contact's email and phone number are links.
 
 ## Layout
 
 - **Tables:** the screen's name and count, then the search box and the add button, with the status filter beside the name on Contacts.
-- **Record pages:** details on the left, with a contact's deals below them. On the right is the timeline, or an organization's deals and contacts.
+- **Record pages:** details on the left, ending with who added and last changed the record in quieter text. A contact's deals are below them. On the right is the timeline, or an organization's deals and contacts.
 
 ## Data
 
@@ -51,10 +52,11 @@ The `deals` table is in [deals.md](deals.md#data). What every table shares is in
 
 | Table | Fields |
 |---|---|
-| `organizations` | id, name, website, industry, notes, created_at |
-| `contacts` | id, name, email, phone, job_title, organization_id, status, created_at |
+| `organizations` | id, name, website, industry, notes, created_at, created_by, updated_at, updated_by |
+| `contacts` | id, name, email, phone, job_title, organization_id, status, created_at, created_by, updated_at, updated_by |
 
 - **Links:** the database enforces T8. Organization and main contact links are emptied when the record they point to is deleted. Activities and stage changes are deleted with the contact or deal they belong to.
+- **Who added and last changed it** are links to `people`, in [sign-in.md](sign-in.md#data).
 - **Industry** is free text, with suggestions from the industries already used.
 - **Website** gets `https://` added if it's missing, and only web addresses are accepted. **Email** has to look like an email address.
 
@@ -65,4 +67,4 @@ These are under `/api`. The errors, and what else every request shares, are in [
 | Request | What it does |
 |---|---|
 | `GET`, `POST` `/organizations`, `/contacts`, `/deals` | List all, or add one. The deals list serves both the table and the board. |
-| `GET`, `PATCH`, `DELETE` `/organizations/{id}`, `/contacts/{id}`, `/deals/{id}` | One record with its linked records, and the counts the delete message needs. `PATCH` takes only the fields that changed. |
+| `GET`, `PATCH`, `DELETE` `/organizations/{id}`, `/contacts/{id}`, `/deals/{id}` | One record with its linked records, the names of who added and last changed it, and the counts the delete message needs. `PATCH` takes only the fields that changed. |
