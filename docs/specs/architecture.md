@@ -26,7 +26,7 @@ Five environment variables change how it runs on this computer. The tests use th
 | `ACCOUNTABLE_FRONTEND_PORT` | 5173 | The port you open for the local app |
 | `ACCOUNTABLE_BACKEND_PORT` | 8000 | FastAPI's port, which is the one you open with `npm start` |
 | `ACCOUNTABLE_REACT` | Not set | `development` runs React's development version, for its warnings |
-| `ACCOUNTABLE_TIME_ZONE` | The team's, from `backend/settings.py` | The time zone that decides what day it is |
+| `ACCOUNTABLE_TIME_ZONE` | `Asia/Kolkata`, from `backend/settings.py` | The time zone that decides what day it is |
 
 ## Privacy
 

@@ -35,7 +35,7 @@ It keeps four kinds of record:
 
 Each one also keeps who added it and who last changed it.
 
-It runs in two ways. The **shared app** is the one the team uses: it runs on Render, keeps its records in Postgres on Supabase, and people sign in with an email and a password. The **local app**, started with `npm run dev`, is for trying things out and for the tests: it runs on one computer with its own SQLite file and made-up teammates, and never touches Supabase. One time zone, the team's, decides what day it is for everyone.
+It runs in two ways. The **shared app** is the one the team uses: it runs on Render, keeps its records in Postgres on Supabase, and people sign in with an email and a password. The **local app**, started with `npm run dev`, is for trying things out and for the tests: it runs on one computer with its own SQLite file and made-up teammates, and never touches Supabase. One time zone, the team's, `Asia/Kolkata`, decides what day it is for everyone.
 
 ## The areas
 

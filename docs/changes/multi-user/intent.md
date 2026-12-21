@@ -16,7 +16,7 @@ A small team shares one Accountable on the web. Everyone signs in and works on t
 - The first time someone signs in, a small form asks for their name. Accountable keeps it in its own table of people, and uses it for their initials and for who added a record.
 - The settings live in .env as DATABASE_URL, SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY.
 - npm run dev, npm run seed and npm run clear stay on the local SQLite file and never use those settings. npm run dev signs in as a made-up teammate. A new command, such as npm start, runs the built app against Supabase the way Render does.
-- The team has one time zone, held in a setting. It decides what day it is for everyone, on the screens and in the backend: what's late or overdue, the close date of a win or loss, and the month a win falls in.
+- The team has one time zone, `Asia/Kolkata`, held in a setting. It decides what day it is for everyone, on the screens and in the backend: what's late or overdue, the close date of a win or loss, and the month a win falls in.
 - Each organization, contact, deal and activity records who added it and who last changed it.
 - The end-to-end tests and ui-check sign in without anyone's real password and never touch Supabase. CI needs no secrets.
 - Search ignores case and works the same on SQLite and Postgres.
@@ -47,4 +47,4 @@ A small team shares one Accountable on the web. Everyone signs in and works on t
 
 ## Still to settle
 
-- Which time zone the team uses. It's needed before the first deploy.
+- Which region the Supabase project is in. Render's has to be the nearest one, it's needed before the first deploy, and it can't be changed later.

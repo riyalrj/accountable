@@ -26,7 +26,7 @@ The two ways to run Accountable, their settings, how the tables are kept up to d
 | `DATABASE_URL` | The database's address and password, from Supabase's session pooler | `.env` for `npm start`, and entered in Render |
 | `SUPABASE_URL` | The Supabase project's address | The same |
 | `SUPABASE_PUBLISHABLE_KEY` | The key the browser signs in with | The same |
-| `ACCOUNTABLE_TIME_ZONE` | The team's time zone, such as `America/New_York` | `backend/settings.py`, so every way of running the app agrees. The tests set it to other time zones. |
+| `ACCOUNTABLE_TIME_ZONE` | The team's time zone, `Asia/Kolkata` | `backend/settings.py`, so every way of running the app agrees. The tests set it to other time zones. |
 
 - `DATABASE_URL` never leaves the backend, and isn't printed or logged.
 - What the team's time zone decides is in [architecture.md](architecture.md#data). The settings that change files and ports on this computer are in [architecture.md](architecture.md#how-it-fits-together).
