@@ -6,7 +6,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { routes } from "@/app";
 import { applyMove } from "@/lib/board";
 import type { Deal, Moved, StageName } from "@/lib/types";
-import { answer, deal, open, pretendBackend, STAGES, stopClock } from "@/test-utils";
+import { ADDED, answer, deal, open, pretendBackend, STAGES, stopClock } from "@/test-utils";
 
 beforeEach(() => {
   stopClock();
@@ -94,7 +94,7 @@ async function openBoard(before: (id: number) => unknown = () => undefined) {
   const changes = pretendBackend({
     "GET stages": STAGES,
     "GET deals": loads,
-    "GET deals/1": { ...DEALS[0], activity_count: 0, stage_change_count: 0 },
+    "GET deals/1": { ...DEALS[0], ...ADDED, activity_count: 0, stage_change_count: 0 },
     "GET deals/1/timeline": [],
     ...Object.fromEntries(
       DEALS.map(({ id }) => [

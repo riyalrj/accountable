@@ -42,14 +42,22 @@ export const entryText = (entry: Entry) =>
     ? entry.description
     : `Moved from ${entry.from_stage} to ${entry.to_stage}`;
 
+export const byWords = (entry: Entry) => (entry.kind === "activity" ? "Added by" : "Moved by");
+
+/** "Added by Alex Rivera", or "Moved by Jordan Lee" for a change of stage (A5) */
+export const entryBy = (entry: Entry) => `${byWords(entry)} ${entry.by}`;
+
 /** The contact or deal an entry was logged on, linked to its page */
-export function RecordOf({ entry }: { entry: Entry }) {
+export function RecordOf({ entry, className }: { entry: Entry; className?: string }) {
   const isDeal = entry.deal_id !== null;
   const to = isDeal ? `/deals/${entry.deal_id}` : `/contacts/${(entry as Activity).contact_id}`;
   return (
     <Link
       to={to}
-      className="relative top-px block truncate text-[14px] leading-[21.75px] text-quiet hover:underline"
+      className={cn(
+        "relative top-px block truncate text-[14px] leading-[21.75px] text-quiet hover:underline",
+        className,
+      )}
     >
       {isDeal ? entry.deal_name : (entry as Activity).contact_name}
     </Link>

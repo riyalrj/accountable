@@ -1,4 +1,4 @@
-import { expect, test } from "./app";
+import { AS_ALEX, expect, test } from "./app";
 import { card, column, openBoard } from "./board";
 
 const SCREENS = ["/", "/organizations", "/contacts", "/deals", "/pipeline"];
@@ -82,6 +82,7 @@ test("nothing short is cut off at 1280 pixels wide", async ({ page }) => {
   // The longest a card has to show
   const added = await page.request.post("/api/deals", {
     data: { name: "National rollout", value: 1_250_000, stage: "Won" },
+    headers: AS_ALEX,
   });
   expect(added.ok()).toBe(true);
   await openBoard(page);
@@ -96,4 +97,19 @@ test("nothing short is cut off at 1280 pixels wide", async ({ page }) => {
       all.map((one) => Math.round(one.querySelector("a")!.getBoundingClientRect().top)),
     );
   expect(new Set(tops).size, "the cards start at the same height in every column").toBe(1);
+});
+
+test("the top bar's search takes the room that's left, up to 280 pixels", async ({ page }) => {
+  const box = page.getByRole("combobox", { name: "Search organizations, contacts and deals" });
+  const widths: Record<number, number> = {};
+  for (const width of [1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    widths[width] = (await box.boundingBox())!.width;
+    const date = page.locator("header p.num");
+    expect(await date.evaluate((p) => p.scrollWidth <= p.clientWidth), "the date").toBe(true);
+  }
+  expect(widths[1280], "at 1280").toBeGreaterThan(150);
+  expect(widths[1280], "at 1280").toBeLessThan(280);
+  expect(widths[1440], "at 1440").toBe(280);
 });

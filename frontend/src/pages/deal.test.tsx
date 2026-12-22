@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { cleanup, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { toast } from "sonner";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
@@ -7,6 +7,7 @@ import { routes } from "@/app";
 import type { DealPage, Entry } from "@/lib/types";
 import {
   activity,
+  ADDED,
   deal,
   open,
   pretendBackend,
@@ -25,6 +26,7 @@ afterEach(() => vi.useRealTimers());
 
 const dealPage = (values: Partial<DealPage> = {}): DealPage => ({
   ...deal(values),
+  ...ADDED,
   activity_count: 0,
   stage_change_count: 0,
   ...values,
@@ -157,4 +159,19 @@ test("deleting a deal from its page goes to the table", async () => {
   expect(address()).toBe("/deals");
   expect(await screen.findByText("Till replacement deleted")).toBeInTheDocument();
   expect(changes).toMatchObject([{ method: "DELETE", address: "deals/1" }]);
+});
+
+test("the page says who added it and when, and who last changed it only once someone has (P5)", async () => {
+  openPage(LINKED);
+  expect(await screen.findByText("Added by Alex Rivera, Dec 1")).toBeVisible();
+  expect(screen.queryByText(/Last changed/)).not.toBeInTheDocument();
+  cleanup();
+
+  openPage({
+    ...LINKED,
+    updated_at: "2026-12-10T16:00:00.000Z",
+    updated_by_name: "Jordan Lee",
+  });
+  expect(await screen.findByText("Added by Alex Rivera, Dec 1")).toBeVisible();
+  expect(screen.getByText("Last changed by Jordan Lee, Dec 10")).toBeVisible();
 });

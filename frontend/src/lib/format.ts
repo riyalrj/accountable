@@ -32,6 +32,13 @@ export const tightMoney = (value: number, from = 1_000_000) =>
 export const shortMoney = (value: number) => shortDollars.format(value);
 
 /** "1 deal", "2 deals" */
+/** "PS" for Priya Shah: the first letters of the first and last words, in capitals */
+export function initials(name: string) {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  const first = (word?: string) => (word ? Array.from(word)[0] : "");
+  return (first(words[0]) + (words.length > 1 ? first(words.at(-1)) : "")).toUpperCase();
+}
+
 export const plural = (count: number, one: string, many = `${one}s`) =>
   `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
 

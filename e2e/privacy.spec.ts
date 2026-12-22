@@ -22,7 +22,13 @@ test.describe("another website open in the same browser", () => {
     await new Promise<void>((ready) => site.listen(0, "localhost", ready));
     try {
       await page.goto(`http://localhost:${(site.address() as AddressInfo).port}`);
-      for (const address of ["/", "/src/main.tsx", "/api/deals", onDisk(TEST_ENV.ACCOUNTABLE_DB)]) {
+      for (const address of [
+        "/",
+        "/src/main.tsx",
+        "/api/deals",
+        "/app-settings",
+        onDisk(TEST_ENV.ACCOUNTABLE_DB),
+      ]) {
         const read = await page.evaluate(
           (url) =>
             fetch(url).then(

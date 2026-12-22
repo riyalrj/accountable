@@ -7,6 +7,16 @@ export type Kind = "organizations" | "contacts" | "deals";
 
 export type Stage = { name: StageName; probability: number; open: boolean };
 
+export type Me = { name: string | null };
+
+/** Who added a record and when, and who last changed it and when */
+export type Who = {
+  created_at: string;
+  created_by_name: string;
+  updated_at: string;
+  updated_by_name: string;
+};
+
 export type Organization = {
   id: number;
   name: string;
@@ -47,9 +57,9 @@ export type Deal = {
   created_at: string;
 };
 
-export type OrganizationPage = Organization & { contacts: Contact[]; deals: Deal[] };
-export type ContactPage = Contact & { deals: Deal[]; activity_count: number };
-export type DealPage = Deal & { activity_count: number; stage_change_count: number };
+export type OrganizationPage = Organization & Who & { contacts: Contact[]; deals: Deal[] };
+export type ContactPage = Contact & Who & { deals: Deal[]; activity_count: number };
+export type DealPage = Deal & Who & { activity_count: number; stage_change_count: number };
 
 export type Activity = {
   kind: "activity";
@@ -63,6 +73,8 @@ export type Activity = {
   contact_name: string | null;
   deal_id: number | null;
   deal_name: string | null;
+  /** Who added it */
+  by: string;
 };
 
 export type StageChange = {
@@ -73,6 +85,8 @@ export type StageChange = {
   at: string;
   deal_id: number;
   deal_name: string;
+  /** Who made the move */
+  by: string;
 };
 
 export type Entry = Activity | StageChange;

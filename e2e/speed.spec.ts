@@ -121,3 +121,17 @@ test("the totals change within 0.1 seconds of dropping a card", async ({ page })
   expect(move, `A card move. ${IF_SLOW}`).toBeLessThan(100);
   await expect(message(page, /couldn't|can't/)).toHaveCount(0);
 });
+
+test("the top bar's search shows its results within 0.5 seconds of the last letter", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const box = page.getByRole("combobox", { name: "Search organizations, contacts and deals" });
+  // Each letter finds 10 of the 99 organizations found before it.
+  const taken = await usual("a letter in the top bar's search", async (time) => {
+    await box.fill("Company 0");
+    await expect(page.getByRole("group", { name: "Organizations, 5 of 99" })).toBeVisible();
+    return response(page, "keydown", "[role=listbox]", () => box.press("34789"[time]));
+  });
+  expect(taken, `The top bar's search. ${IF_SLOW}`).toBeLessThan(500);
+});

@@ -1,40 +1,7 @@
-import AxeBuilder from "@axe-core/playwright";
-import type { Page } from "@playwright/test";
-
 import { button, expect, heading, message, MODES, openIn, row, test } from "./app";
+import { check, tabTo } from "./axe";
 import { card, cards, openBoard, save } from "./board";
-
-/** Text contrast, labels on controls, and the rest of what axe can check */
-async function check(page: Page, screen: string) {
-  // Text has less contrast while a dialog is fading in.
-  await page.waitForFunction(() =>
-    document.getAnimations().every(({ playState }) => playState !== "running"),
-  );
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  const problems = violations.map(
-    ({ id, nodes }) => `${id}: ${nodes.map((n) => n.target).join(", ")}`,
-  );
-  expect.soft(problems, screen).toEqual([]);
-}
-
-/** Presses Tab until something is reached, checking that the focus can be seen on the way. */
-async function tabTo(page: Page, name: RegExp) {
-  for (let presses = 0; presses < 80; presses++) {
-    await page.keyboard.press("Tab");
-    const focus = await page.evaluate(() => {
-      const element = document.activeElement as HTMLElement;
-      const style = getComputedStyle(element);
-      const labels = (element as HTMLInputElement).labels;
-      return {
-        name: (element.ariaLabel ?? labels?.[0]?.textContent ?? element.textContent ?? "").trim(),
-        seen: style.outlineStyle !== "none" && style.outlineWidth !== "0px",
-      };
-    });
-    expect(focus.seen, `the focus on "${focus.name}" can be seen`).toBe(true);
-    if (name.test(focus.name)) return;
-  }
-  throw new Error(`Tab never reached ${name}`);
-}
+import { PRETEND_PORT } from "./settings";
 
 for (const mode of MODES) {
   test.describe(`in ${mode} mode`, () => {
@@ -113,6 +80,29 @@ for (const mode of MODES) {
       // The message slides in.
       await page.waitForTimeout(500);
       await check(page, "deal won");
+    });
+
+    test("so do the sign-in screens and the name screen", async ({ page }) => {
+      await page.evaluate(() => localStorage.removeItem("accountable-teammate"));
+      await page.reload();
+      await expect(page.getByRole("heading", { name: "Choose a teammate" })).toBeVisible();
+      await check(page, "choose a teammate");
+
+      await page.evaluate(() => localStorage.setItem("accountable-teammate", "made-up-new"));
+      await page.reload();
+      await button(page, "Continue").click();
+      await expect(page.getByText("Enter your name.")).toBeVisible();
+      await check(page, "your name, with what's wrong");
+
+      // The shared app, which keeps its own choice of mode
+      await page.addInitScript((dark) => {
+        if (dark) localStorage.setItem("accountable-mode", "dark");
+      }, mode === "dark");
+      await page.goto(`http://localhost:${PRETEND_PORT}/`);
+      await button(page, "Sign in").click();
+      await expect(page.getByText("Enter your email and password.")).toBeVisible();
+      if (mode === "dark") await expect(page.locator("html")).toHaveAttribute("data-mode", "dark");
+      await check(page, "sign in, with what's wrong");
     });
 
     test("a contact can be added with the keyboard only", async ({ page }) => {

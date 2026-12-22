@@ -1,5 +1,6 @@
 import { useNavigate, useParams } from "react-router";
 
+import { AddedBy } from "@/components/added-by";
 import { DeleteRecord } from "@/components/delete-dialog";
 import { Detail, Details, linkStyle, RecordButtons } from "@/components/details";
 import { OrganizationForm } from "@/components/organization-form";
@@ -55,6 +56,7 @@ export function OrganizationPage() {
                   )}
                 </Detail>
               </Details>
+              <AddedBy record={organization} />
             </Panel>
             <div className="grid min-w-0 gap-[22px]">
               <LinkedDeals

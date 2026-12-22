@@ -3,9 +3,20 @@
 from fastapi import APIRouter
 from sqlalchemy import Connection, Select, delete, func, select, update
 
-from backend import clock, deals, tables, timelines
+from backend import deals, names, tables, timelines
 from backend.db import Db
-from backend.records import add_row, all_rows, check_links, find, one_row
+from backend.people import Me
+from backend.records import (
+    add_row,
+    added_by,
+    all_rows,
+    changed_by,
+    check_links,
+    find,
+    one_row,
+    what_changed,
+    with_names,
+)
 from backend.schemas import ContactChanges, NewContact, RecordId
 from backend.tables import activities, contacts, organizations
 
@@ -13,10 +24,12 @@ router = APIRouter(prefix="/contacts")
 
 
 def query() -> Select:
-    return (
-        select(contacts, organizations.c.name.label("organization_name"))
-        .outerjoin(organizations, contacts.c.organization_id == organizations.c.id)
-        .order_by(func.lower(contacts.c.name), contacts.c.id)
+    """Contacts with their organization's name. `names.in_order` puts them in order."""
+    return with_names(
+        select(contacts, organizations.c.name.label("organization_name")).outerjoin(
+            organizations, contacts.c.organization_id == organizations.c.id
+        ),
+        contacts,
     )
 
 
@@ -27,13 +40,13 @@ def get_one(connection: Connection, id: int) -> dict:
 @router.get("")
 def list_contacts(db: Db):
     with db.read() as connection:
-        return all_rows(connection, query())
+        return names.in_order(all_rows(connection, query()))
 
 
 @router.post("", status_code=201)
-def add_contact(new: NewContact, db: Db):
+def add_contact(new: NewContact, db: Db, me: Me):
     with db.write() as connection:
-        values = new.model_dump() | {"created_at": clock.stamp(clock.now())}
+        values = new.model_dump() | added_by(me)
         check_links(connection, values)
         return get_one(connection, add_row(connection, contacts, values))
 
@@ -57,12 +70,14 @@ def read_contact_timeline(id: RecordId, db: Db):
 
 
 @router.patch("/{id}")
-def change_contact(id: RecordId, changes: ContactChanges, db: Db):
+def change_contact(id: RecordId, changes: ContactChanges, db: Db, me: Me):
     with db.write() as connection:
-        find(connection, contacts, id)
-        if values := changes.given():
-            check_links(connection, values)
-            connection.execute(update(contacts).where(contacts.c.id == id).values(values))
+        contact = find(connection, contacts, id)
+        values = changes.given()
+        check_links(connection, values)
+        if values := what_changed(contact, values):
+            changed = update(contacts).where(contacts.c.id == id)
+            connection.execute(changed.values(values | changed_by(me)))
         return get_one(connection, id)
 
 

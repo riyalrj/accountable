@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { toast } from "sonner";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
@@ -7,6 +7,7 @@ import { routes } from "@/app";
 import type { ContactPage } from "@/lib/types";
 import {
   activity,
+  ADDED,
   answer,
   contact,
   deal,
@@ -34,10 +35,11 @@ const GRACE: ContactPage = {
     phone: "555-0142",
     status: "customer",
   }),
+  ...ADDED,
   deals: [deal({ close_date: "2026-12-10" })],
   activity_count: 1,
 };
-const BARE: ContactPage = { ...contact({ email: null }), deals: [], activity_count: 0 };
+const BARE: ContactPage = { ...contact({ email: null }), ...ADDED, deals: [], activity_count: 0 };
 
 const FOLLOW_UP = activity({
   description: "Send the menu",
@@ -177,4 +179,19 @@ test("if a follow-up can't be marked done, a message says why and it can be trie
   expect(screen.getByText("Follow up on Dec 22")).toBeVisible();
   await userEvent.click(circle);
   await waitFor(() => expect(changes).toHaveLength(2));
+});
+
+test("the page says who added it and when, and who last changed it only once someone has (P5)", async () => {
+  openPage(GRACE);
+  expect(await screen.findByText("Added by Alex Rivera, Dec 1")).toBeVisible();
+  expect(screen.queryByText(/Last changed/)).not.toBeInTheDocument();
+  cleanup();
+
+  openPage({
+    ...GRACE,
+    updated_at: "2026-12-10T16:00:00.000Z",
+    updated_by_name: "Jordan Lee",
+  });
+  expect(await screen.findByText("Added by Alex Rivera, Dec 1")).toBeVisible();
+  expect(screen.getByText("Last changed by Jordan Lee, Dec 10")).toBeVisible();
 });

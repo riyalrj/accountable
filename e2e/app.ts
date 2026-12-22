@@ -73,6 +73,12 @@ export const test = base.extend<Fixtures>({
 
 export { expect };
 
+/** For a request the test sends itself, as Alex Rivera on the local app */
+export const AS_ALEX = { Authorization: "Bearer made-up-alex" };
+
+/** A browser where nobody has signed in */
+export const SIGNED_OUT = { cookies: [], origins: [] };
+
 /** The browser logs every answer that isn't a success, and these tests ask for one on purpose. */
 export const FAILED_REQUEST = /Failed to load resource/;
 
@@ -82,13 +88,23 @@ export const heading = (page: Page) => page.getByRole("heading", { level: 1 });
 export type Mode = "light" | "dark";
 export const MODES: Mode[] = ["light", "dark"];
 
-/** The button that switches to a mode */
-export const switchTo = (page: Page, mode: Mode) => button(page, `Switch to ${mode} mode`);
+/** The button with the signed-in person's initials, at the end of the top bar */
+export const userMenu = (page: Page) => page.getByRole("button", { name: /, menu for / });
+
+export type Theme = Mode | "system";
+
+/** Chooses a theme in the menu, which then closes. */
+export async function switchTo(page: Page, theme: Theme) {
+  await userMenu(page).click();
+  const name = theme[0].toUpperCase() + theme.slice(1);
+  await page.getByRole("menuitemradio", { name, exact: true }).click();
+  await expect(page.getByRole("menu")).toBeHidden();
+}
 
 /** Opens the dashboard in a mode, which then stays for the rest of the test. */
 export async function openIn(page: Page, mode: Mode) {
   await page.goto("/");
-  if (mode === "dark") await switchTo(page, "dark").click();
+  if (mode === "dark") await switchTo(page, "dark");
 }
 
 /** The table's row for a record */
@@ -101,8 +117,20 @@ export const names = (page: Page) => page.locator("tbody tr td:first-child");
 export const message = (page: Page, text: string | RegExp) =>
   page.getByRole("region", { name: /Notifications/ }).getByText(text);
 
-/** Chooses from one of a form's lists */
+/** Chooses from one of a form's lists. The exact name, so the top bar's search isn't taken for it. */
 export async function choose(page: Page, label: string, option: string) {
-  await page.getByRole("combobox", { name: label }).click();
+  await page.getByRole("combobox", { name: label, exact: true }).click();
   await page.getByRole("option", { name: option }).first().click();
+}
+
+/** A browser where this teammate was chosen on the local app's sign-in screen */
+export const signedInAs = (userId: string, baseURL: string) => ({
+  cookies: [],
+  origins: [{ origin: baseURL, localStorage: [{ name: "accountable-teammate", value: userId }] }],
+});
+
+/** The id of the record with this name, as Alex Rivera sees it */
+export async function idOf(page: Page, kind: string, name: string): Promise<number> {
+  const records = await (await page.request.get(`/api/${kind}`, { headers: AS_ALEX })).json();
+  return records.find((record: { name: string }) => record.name === name).id;
 }

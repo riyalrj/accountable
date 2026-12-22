@@ -1,8 +1,9 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import { ActivityForm } from "@/components/activity-form";
+import { setTeamZone } from "@/lib/dates";
 import type { Activity } from "@/lib/types";
 import { activity, draw, pretendBackend, stopClock } from "@/test-utils";
 
@@ -94,3 +95,42 @@ test("editing the words leaves the exact time alone", async () => {
     expect(changes[0]?.body).toEqual({ description: "Asked for more time to decide" }),
   );
 });
+
+describe("with the team in another time zone", () => {
+  // 9:32 in the morning in New York, where the computer is, is 8:02 in the evening in India.
+  beforeEach(() => setTeamZone("Asia/Kolkata"));
+
+  test("the time is the team's, the form says so, and what's sent is in UTC", async () => {
+    const changes = log();
+    expect(when()).toHaveValue("2026-12-18T20:02");
+    expect(when()).toHaveAccessibleDescription("In the team's time zone, Asia/Kolkata");
+    await userEvent.type(description(), "Called before they closed");
+    fireEvent.change(when(), { target: { value: "2026-12-18T17:30" } });
+    await save();
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(changes[0].body).toMatchObject({ happened_at: "2026-12-18T12:00:00.000Z" });
+  });
+
+  test("a time later today for the computer, but in the future for the team, is refused", async () => {
+    const changes = log();
+    await userEvent.type(description(), "Not yet");
+    fireEvent.change(when(), { target: { value: "2026-12-18T21:00" } });
+    await save();
+    expect(await screen.findByText(/can't be in the future/)).toBeVisible();
+    expect(changes).toEqual([]);
+  });
+
+  test("an activity being edited shows its time in the team's time", () => {
+    edit({ at: "2026-12-16T15:00:12.000Z" });
+    expect(when()).toHaveValue("2026-12-16T20:30");
+  });
+});
+
+test.each(["America/New_York", "US/Eastern"])(
+  "the form doesn't name the time zone when the computer's clock shows the team's time, under %s",
+  (zone) => {
+    setTeamZone(zone);
+    log();
+    expect(when()).not.toHaveAccessibleDescription();
+  },
+);

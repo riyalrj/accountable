@@ -6,7 +6,7 @@ import sys
 from datetime import timedelta
 from itertools import pairwise
 
-from sqlalchemy import Connection, insert
+from sqlalchemy import Connection, insert, select
 
 from backend import clock
 from backend.commands import replace_everything
@@ -20,6 +20,7 @@ from backend.tables import (
     contacts,
     deals,
     organizations,
+    people,
     stage_changes,
 )
 
@@ -33,8 +34,15 @@ def load(connection: Connection) -> None:
     now = clock.now()
     today = clock.today()
 
+    team = list(connection.scalars(select(people.c.id).order_by(people.c.id)))
+
     def ago(number: int, days: int) -> str:
         return clock.stamp(now - timedelta(days=number * 7 % days, minutes=number % 600))
+
+    def credit(number: int, added: str) -> dict:
+        """Added by one teammate, and changed by none since"""
+        by = team[number % len(team)]
+        return {"created_at": added, "created_by": by, "updated_at": added, "updated_by": by}
 
     ids = range(1, RECORDS + 1)
     connection.execute(
@@ -46,7 +54,7 @@ def load(connection: Connection) -> None:
                 "website": f"https://company{i}.example",
                 "industry": INDUSTRIES[i % 6],
                 "notes": None,
-                "created_at": ago(i, 400),
+                **credit(i, ago(i, 400)),
             }
             for i in ids
         ],
@@ -62,7 +70,7 @@ def load(connection: Connection) -> None:
                 "job_title": "Operations manager" if i % 3 else None,
                 "organization_id": i,
                 "status": CONTACT_STATUSES[i % 3],
-                "created_at": ago(i, 400),
+                **credit(i, ago(i, 400)),
             }
             for i in ids
         ],
@@ -85,7 +93,7 @@ def load(connection: Connection) -> None:
                 "probability": USUAL_PROBABILITY[stage],
                 "close_date": closes.isoformat(),
                 "position": places[stage],
-                "created_at": clock.stamp(now - timedelta(days=i + 40)),
+                **credit(i, clock.stamp(now - timedelta(days=i + 40))),
             }
         )
         places[stage] += 1
@@ -96,6 +104,7 @@ def load(connection: Connection) -> None:
                 "from_stage": before,
                 "to_stage": after,
                 "changed_at": clock.stamp(now - timedelta(days=i + len(path) - step)),
+                "changed_by": team[(i + step) % len(team)],
             }
             for step, (before, after) in enumerate(pairwise(path))
         ]
@@ -115,7 +124,7 @@ def load(connection: Connection) -> None:
                 if i % 10 == 0
                 else None,
                 "done": i % 20 == 0,
-                "created_at": ago(i, 365),
+                **credit(i, ago(i, 365)),
             }
             for i in range(ACTIVITIES)
         ],

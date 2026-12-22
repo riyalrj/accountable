@@ -170,6 +170,18 @@ class TestAnotherDealWonWithThem:
         undo(api, moved)
         assert status() == "customer"
 
+    def test_undoing_two_wins_after_a_deal_was_added_straight_into_won(
+        self, api, add_deal, status, set_clock
+    ):
+        """It has no stage change, so its place in the order is blank. SQLite put the blank
+        first and Postgres last, which put the contact back to qualified there."""
+        first, second = (api.move(add_deal(name), "Won") for name in "AB")
+        set_clock(2026, 12, 18, 14, 33)
+        add_deal("C", stage="Won")
+        undo(api, first)
+        undo(api, second)
+        assert status() == "customer"
+
     def test_an_earlier_win_does_not(self, api, contact, deal, add_deal, status, set_clock):
         add_deal("Labels", stage="Won")
         api.move(add_deal("Signs"), "Won")

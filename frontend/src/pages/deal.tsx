@@ -1,5 +1,6 @@
 import { useNavigate, useParams } from "react-router";
 
+import { AddedBy } from "@/components/added-by";
 import { CloseDate, StageBadge } from "@/components/badges";
 import { DealForm } from "@/components/deal-form";
 import { DeleteRecord } from "@/components/delete-dialog";
@@ -54,6 +55,7 @@ export function DealPage() {
                   )}
                 </Detail>
               </Details>
+              <AddedBy record={deal} />
             </Panel>
             <Timeline of="deals" id={deal.id} />
           </div>

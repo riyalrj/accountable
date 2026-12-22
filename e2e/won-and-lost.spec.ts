@@ -2,12 +2,14 @@ import type { Page } from "@playwright/test";
 
 import { button, expect, FAILED_REQUEST, message, row, test } from "./app";
 import { card, cards, column, dragOnto, openBoard, save } from "./board";
+import { teamShortDate } from "./dates";
 
 // A deal at 25%, whose main contact isn't a customer yet
 const DEAL = "Claims portal";
 const WON = "Deal won. Grace Okafor is now a customer.";
 
-const today = () => new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" });
+// The team's today, which is another day in the browser for most of the day
+const today = teamShortDate;
 
 async function status(page: Page, contact: string) {
   await page.goto("/contacts");

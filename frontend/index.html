@@ -6,10 +6,12 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Accountable</title>
     <script>
-      // The choice made with the button in the navigation. It's read before anything is drawn, so a
-      // dark screen never opens white.
+      // The theme chosen in the menu, as src/lib/theme.ts keeps it. It's read before anything is
+      // drawn, so a dark screen never opens white.
       try {
-        if (localStorage.getItem("accountable-mode") === "dark") {
+        const theme = localStorage.getItem("accountable-mode");
+        const deviceIsDark = matchMedia("(prefers-color-scheme: dark)").matches;
+        if (theme === "dark" || (theme === "system" && deviceIsDark)) {
           document.documentElement.dataset.mode = "dark";
         }
       } catch {

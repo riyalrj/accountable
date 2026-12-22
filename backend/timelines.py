@@ -1,9 +1,12 @@
-"""Timelines, newest first: activities and changes of stage together."""
+"""Timelines, newest first: activities and changes of stage together.
+
+Each entry has `by`: the name of who added the activity, or who made the change of stage.
+"""
 
 from sqlalchemy import Connection, Select, literal, or_, select
 
 from backend.records import all_rows, one_row
-from backend.tables import activities, contacts, deals, stage_changes
+from backend.tables import activities, contacts, deals, people, stage_changes
 
 
 def activity_entries() -> Select:
@@ -21,7 +24,9 @@ def activity_entries() -> Select:
             activities.c.deal_id,
             deals.c.name.label("deal_name"),
             activities.c.created_at,
+            people.c.name.label("by"),
         )
+        .join(people, activities.c.created_by == people.c.id)
         .outerjoin(contacts, activities.c.contact_id == contacts.c.id)
         .outerjoin(deals, activities.c.deal_id == deals.c.id)
         .order_by(
@@ -41,7 +46,9 @@ def stage_entries() -> Select:
             stage_changes.c.deal_id,
             deals.c.name.label("deal_name"),
             stage_changes.c.changed_at.label("created_at"),
+            people.c.name.label("by"),
         )
+        .join(people, stage_changes.c.changed_by == people.c.id)
         .join(deals, stage_changes.c.deal_id == deals.c.id)
         .order_by(stage_changes.c.changed_at.desc(), stage_changes.c.id.desc())
     )

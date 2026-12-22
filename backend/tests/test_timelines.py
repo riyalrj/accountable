@@ -66,3 +66,18 @@ def test_a_contacts_timeline_follows_the_deal_when_its_main_contact_changes(api)
     api.change(f"deals/{deal['id']}", contact_id=leo["id"])
     assert entries(api, f"contacts/{priya['id']}") == []
     assert entries(api, f"contacts/{leo['id']}") == ["New to Qualified", "On the deal"]
+
+
+def test_each_entry_says_who_added_it_or_made_the_move(api):
+    """A5: Jordan Lee moves a deal that Alex Rivera added and logged a note on."""
+    deal = api.add("deals", name="Scanners", value=1)
+    log(api, "Asked for a quote", deal_id=deal["id"])
+    api.sign_in_as("made-up-jordan")
+    api.move(deal, "Qualified")
+    moved, logged = api.read(f"deals/{deal['id']}/timeline")
+    assert (moved["kind"], moved["by"]) == ("stage_change", "Jordan Lee")
+    assert (logged["kind"], logged["by"]) == ("activity", "Alex Rivera")
+    assert [entry["by"] for entry in api.read("dashboard")["recent"]] == [
+        "Jordan Lee",
+        "Alex Rivera",
+    ]

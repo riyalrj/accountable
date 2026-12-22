@@ -5,7 +5,15 @@ import { beforeEach, expect, test } from "vitest";
 
 import { routes } from "@/app";
 import type { Contact } from "@/lib/types";
-import { contact, open, organization, pretendBackend, STAGES, tableRows } from "@/test-utils";
+import {
+  ADDED,
+  contact,
+  open,
+  organization,
+  pretendBackend,
+  STAGES,
+  tableRows,
+} from "@/test-utils";
 
 // A message outlives the screen it was shown on, so one test's could be found by the next.
 beforeEach(() => void toast.dismiss());
@@ -36,7 +44,7 @@ async function openTable(address: string, first: Contact[]) {
     "GET stages": STAGES,
     "GET organizations": [organization({ id: 3 }), organization({ id: 4, name: "Cedar Clinic" })],
     "GET contacts": () => rows,
-    "GET contacts/2": { ...OMAR, deals: [], activity_count: 2 },
+    "GET contacts/2": { ...OMAR, ...ADDED, deals: [], activity_count: 2 },
     "GET contacts/2/timeline": [],
     "POST contacts": ({ body }: { body: Partial<Contact> }) => {
       rows = [...rows, contact({ ...body, id: 9 })];

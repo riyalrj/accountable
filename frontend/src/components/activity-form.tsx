@@ -5,7 +5,7 @@ import { Field } from "@/components/field";
 import { FormDialog } from "@/components/form-dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { fromTimeInput, toTimeInput } from "@/lib/dates";
+import { fromTimeInput, otherZone, toTimeInput } from "@/lib/dates";
 import { ACTIVITY_NAMES } from "@/lib/format";
 import { changed, hasHappened, required } from "@/lib/forms";
 import { useSave } from "@/lib/queries";
@@ -25,11 +25,12 @@ export function ActivityForm({ on, activity, onClose }: ActivityFormProps) {
     defaultValues: {
       type: activity?.type ?? ("note" as ActivityType),
       description: activity?.description ?? "",
-      happened_at: toTimeInput(activity ? new Date(activity.at) : new Date()),
+      happened_at: toTimeInput(activity?.at),
       follow_up_date: activity?.follow_up_date ?? "",
     },
   });
   const { errors, defaultValues } = form.formState;
+  const zone = otherZone();
 
   return (
     <FormDialog
@@ -65,13 +66,18 @@ export function ActivityForm({ on, activity, onClose }: ActivityFormProps) {
           />
         )}
       </Field>
-      <Field label="When" error={errors.happened_at}>
+      <Field
+        label="When"
+        // Only when this computer's clock shows another time, so the box isn't read as local time
+        hint={zone ? `In the team's time zone, ${zone.replaceAll("_", " ")}` : undefined}
+        error={errors.happened_at}
+      >
         {(control) => (
           <Input
             {...control}
             type="datetime-local"
             className="num"
-            max={toTimeInput(new Date())}
+            max={toTimeInput()}
             {...form.register("happened_at", { validate: hasHappened })}
           />
         )}

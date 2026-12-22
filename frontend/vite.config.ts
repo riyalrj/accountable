@@ -32,13 +32,20 @@ export default defineConfig({
     cors: false,
     fs: { allow: [inRepo("frontend"), inRepo("node_modules")] },
     // Vite changes the Host header unless told not to, and the backend checks it against the Origin.
-    proxy: { "/api": { target: `http://127.0.0.1:${backendPort}`, changeOrigin: false } },
+    proxy: Object.fromEntries(
+      ["/api", "/app-settings"].map((path) => [
+        path,
+        { target: `http://127.0.0.1:${backendPort}`, changeOrigin: false },
+      ]),
+    ),
   },
   test: {
     environment: "jsdom",
     include: ["src/**/*.test.{ts,tsx}"],
     setupFiles: ["src/test-setup.ts"],
     restoreMocks: true,
+    // Longer than the 5 seconds a test waits for something to show, so that says what was missing
+    testTimeout: 10_000,
     unstubGlobals: true,
     // Somewhere the clocks change, so the date tests mean the same on every computer
     env: { TZ: "America/New_York" },

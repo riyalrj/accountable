@@ -1,6 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 
 import { button, expect, heading, message, test } from "./app";
+import { teamDay } from "./dates";
 
 const money = (value: number) => `$${Math.round(value).toLocaleString("en-US")}`;
 const followUps = (page: Page) =>
@@ -116,7 +117,7 @@ test("a new follow-up appears, and goes when it's marked done", async ({ page })
   await button(page, "Log activity").click();
   const form = page.getByRole("dialog");
   await form.getByLabel("What happened").fill("Wants a price by tonight");
-  await form.getByLabel("Follow up on").fill(new Date().toLocaleDateString("sv-SE"));
+  await form.getByLabel("Follow up on").fill(teamDay());
   await form.getByRole("button", { name: "Log activity" }).click();
   await expect(form).toHaveCount(0);
 

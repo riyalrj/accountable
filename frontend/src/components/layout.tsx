@@ -1,11 +1,12 @@
 import { cn } from "cn";
-import { format } from "date-fns";
 import { useSyncExternalStore } from "react";
 import { NavLink, Outlet, ScrollRestoration } from "react-router";
 import { Toaster } from "sonner";
 
-import { ModeButton } from "@/components/mode-button";
 import { Loaded } from "@/components/states";
+import { TopSearch } from "@/components/top-search";
+import { UserMenu } from "@/components/user-menu";
+import { todayInWords } from "@/lib/dates";
 import { useStageList } from "@/lib/queries";
 import { StagesContext } from "@/lib/stages";
 
@@ -41,9 +42,11 @@ export function Layout() {
             </NavLink>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-3">
+        {/* The search takes the room that's left, up to its widest. */}
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-3">
+          <TopSearch />
           <TodaysDate />
-          <ModeButton />
+          <UserMenu />
         </div>
       </header>
       <main>
@@ -78,8 +81,8 @@ function everyMinute(check: () => void) {
   return () => clearInterval(timer);
 }
 
-/** Checked every minute, so it's right after midnight if the app is left open. */
+/** The team's date, checked every minute, so it's right after midnight if the app is left open. */
 function TodaysDate() {
-  const date = useSyncExternalStore(everyMinute, () => format(new Date(), "EEEE, MMMM d, yyyy"));
-  return <p className="num text-[14px] text-quiet">{date}</p>;
+  const date = useSyncExternalStore(everyMinute, todayInWords);
+  return <p className="num shrink-0 text-[14px] text-quiet">{date}</p>;
 }

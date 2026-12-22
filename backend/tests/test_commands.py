@@ -102,3 +102,30 @@ def test_a_copy_can_be_put_back(sample_api, db_path, run):
     restored = db_path.parent / "restored.db"
     shutil.copy(copy, restored)
     assert len(names_in(restored)) == len(sample_data.DEALS)
+
+
+def teammates(api) -> dict[str, str | None]:
+    return {mate["user_id"]: mate["name"] for mate in api.get("/app-settings").json()["teammates"]}
+
+
+def test_clear_keeps_the_teammates_and_seed_puts_them_back(sample_api, run):
+    """C2: so you can still sign in. Seed asks the one without a name for it again."""
+    sample_api.sign_in_as("made-up-new")
+    sample_api.post("/api/me", json={"name": "Priya Shah"})
+    run("clear")
+    assert teammates(sample_api)["made-up-new"] == "Priya Shah"
+    assert sample_api.read("me") == {"name": "Priya Shah"}
+
+    run("seed")
+    assert teammates(sample_api) == {
+        "made-up-alex": "Alex Rivera",
+        "made-up-jordan": "Jordan Lee",
+        "made-up-sam": "Sam Whitfield",
+        "made-up-new": None,
+    }
+    assert sample_api.read("me") == {"name": None}
+
+
+def test_clear_with_no_database_yet_still_has_the_teammates(run, db_path, api):
+    run("clear")
+    assert list(teammates(api).values()) == ["Alex Rivera", "Jordan Lee", "Sam Whitfield", None]

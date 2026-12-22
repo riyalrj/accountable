@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { toast } from "sonner";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
@@ -6,6 +6,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { routes } from "@/app";
 import type { OrganizationPage } from "@/lib/types";
 import {
+  ADDED,
   answer,
   contact,
   deal,
@@ -27,6 +28,7 @@ afterEach(() => vi.useRealTimers());
 
 const HARBOR: OrganizationPage = {
   ...organization({ open_value: 48000, notes: "Closed on Mondays.\nAsk for Grace." }),
+  ...ADDED,
   contacts: [
     contact({ job_title: "Head chef", status: "customer" }),
     contact({ id: 2, name: "Omar Farouk" }),
@@ -38,6 +40,7 @@ const HARBOR: OrganizationPage = {
 };
 const BARE: OrganizationPage = {
   ...organization({ website: null, industry: null }),
+  ...ADDED,
   contacts: [],
   deals: [],
 };
@@ -196,4 +199,19 @@ test("if it can't be deleted, the question stays open and says why", async () =>
   expect(address()).toBe("/organizations/1");
   await userEvent.click(question.getByRole("button", { name: "Cancel" }));
   expect(screen.getByRole("heading", { name: "Harbor Foods" })).toBeVisible();
+});
+
+test("the page says who added it and when, and who last changed it only once someone has (P5)", async () => {
+  openPage(HARBOR);
+  expect(await screen.findByText("Added by Alex Rivera, Dec 1")).toBeVisible();
+  expect(screen.queryByText(/Last changed/)).not.toBeInTheDocument();
+  cleanup();
+
+  openPage({
+    ...HARBOR,
+    updated_at: "2026-12-10T16:00:00.000Z",
+    updated_by_name: "Jordan Lee",
+  });
+  expect(await screen.findByText("Added by Alex Rivera, Dec 1")).toBeVisible();
+  expect(screen.getByText("Last changed by Jordan Lee, Dec 10")).toBeVisible();
 });

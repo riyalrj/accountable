@@ -209,7 +209,7 @@ test("a follow-up that can't be marked done stays, and a message says why", asyn
   expect(rows("Follow-ups")).toHaveLength(1);
 });
 
-test("recent activity lists entries and changes of stage, each linked to its record", async () => {
+test("recent activity lists entries and changes of stage, each linked to its record, with who did it", async () => {
   await openDashboard({
     recent: [
       activity({ id: 1, description: "Left a voicemail", at: "2026-12-18T14:05:00.000Z" }),
@@ -224,14 +224,19 @@ test("recent activity lists entries and changes of stage, each linked to its rec
         deal_name: null,
         contact_id: 4,
         contact_name: "Grace Okafor",
+        by: "Sam Whitfield",
       }),
     ],
   });
+  // H7: the record's name, then the teammate's, which a screen reader hears as "added by" or "moved by"
   expect(rows("Recent activity").map((row) => row.textContent)).toEqual([
-    "Left a voicemailTill replacement9:05 AM",
-    "Moved from Proposal to NegotiationVan leaseYesterday",
-    "Sent a price listGrace OkaforDec 10",
+    "Left a voicemailTill replacement·Added by Alex Rivera9:05 AM",
+    "Moved from Proposal to NegotiationVan lease·Moved by Jordan LeeYesterday",
+    "Sent a price listGrace Okafor·Added by Sam WhitfieldDec 10",
   ]);
+  for (const name of ["Alex Rivera", "Jordan Lee", "Sam Whitfield"]) {
+    expect(screen.getByText(name)).toBeVisible();
+  }
   const links = rows("Recent activity").map((row) => within(row).getByRole("link"));
   expect(links.map((link) => link.getAttribute("href"))).toEqual([
     "/deals/1",

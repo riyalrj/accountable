@@ -6,6 +6,8 @@ import type { ReactNode } from "react";
 import { createMemoryRouter, type RouteObject, RouterProvider } from "react-router";
 import { vi } from "vitest";
 
+import { SignInGate } from "@/components/sign-in-gate";
+import type { AppSettings } from "@/lib/app-settings";
 import { createQueryClient } from "@/lib/queries";
 import { StagesContext } from "@/lib/stages";
 import type { Activity, Contact, Deal, Organization, Stage, StageChange } from "@/lib/types";
@@ -20,6 +22,14 @@ export const STAGES: Stage[] = [
 ];
 
 const CREATED = "2026-12-01T15:00:00.000Z";
+
+/** Who added a record and when, and who last changed it: here nobody has since */
+export const ADDED = {
+  created_at: CREATED,
+  created_by_name: "Alex Rivera",
+  updated_at: CREATED,
+  updated_by_name: "Alex Rivera",
+};
 
 export const organization = (values: Partial<Organization> = {}): Organization => ({
   id: 1,
@@ -75,6 +85,7 @@ export const activity = (values: Partial<Activity> = {}): Activity => ({
   contact_name: null,
   deal_id: 1,
   deal_name: "Till replacement",
+  by: "Alex Rivera",
   ...values,
 });
 
@@ -86,6 +97,7 @@ export const stageChange = (values: Partial<StageChange> = {}): StageChange => (
   at: "2026-12-15T15:00:00.000Z",
   deal_id: 1,
   deal_name: "Till replacement",
+  by: "Jordan Lee",
   ...values,
 });
 
@@ -95,21 +107,38 @@ export const answer = (body: unknown, status = 200) =>
     headers: { "Content-Type": "application/json" },
   });
 
+/** The local app's settings, with its made-up teammates */
+export const LOCAL_SETTINGS: AppSettings = {
+  time_zone: "America/New_York",
+  teammates: [
+    { user_id: "made-up-alex", name: "Alex Rivera" },
+    { user_id: "made-up-jordan", name: "Jordan Lee" },
+    { user_id: "made-up-sam", name: "Sam Whitfield" },
+    { user_id: "made-up-new", name: null },
+  ],
+};
+
 type Sent = { method: string; address: string; body: unknown };
 type Answers = Record<string, unknown>;
 
 /**
  * Answers requests such as "GET deals" or "PATCH deals/1" with the value given for them. A function
- * is called with what was sent. Returns the list of changes sent, in order.
+ * is called with what was sent. Returns the list of changes sent, in order. The settings and the
+ * signed-in person are answered too, unless a test gives its own.
  */
 export function pretendBackend(answers: Answers) {
   const changes: Sent[] = [];
-  vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+  const everything: Answers = {
+    "GET /app-settings": LOCAL_SETTINGS,
+    "GET me": { name: "Alex Rivera" },
+    ...answers,
+  };
+  vi.stubGlobal("fetch", async (url: string, init: RequestInit = {}) => {
     const address = url.replace("/api/", "");
     const { method = "GET" } = init;
     const sent = { method, address, body: init.body && JSON.parse(String(init.body)) };
     if (method !== "GET") changes.push(sent);
-    const found = answers[`${method} ${address}`];
+    const found = everything[`${method} ${address}`];
     if (found === undefined) throw new Error(`Nothing prepared for ${method} ${address}`);
     const result = typeof found === "function" ? await found(sent) : found;
     return result instanceof Response ? result : answer(result);
@@ -117,8 +146,25 @@ export function pretendBackend(answers: Answers) {
   return changes;
 }
 
-/** Opens an address in the app, or in the routes it's given. */
+/** Opens an address in the app, or in the routes it's given, through the sign-in gate. */
 export function open(address: string, routes: RouteObject[]) {
+  const router = createMemoryRouter(routes, { initialEntries: [address] });
+  render(
+    <QueryClientProvider client={createQueryClient()}>
+      <SignInGate>
+        <RouterProvider router={router} />
+      </SignInGate>
+    </QueryClientProvider>,
+  );
+  return router;
+}
+
+/**
+ * Draws one component at once, with what the rest of the app gives it: stages, loading and links.
+ * Alex Rivera is already signed in, so it doesn't wait for the sign-in gate.
+ */
+export function draw(content: ReactNode, address = "/") {
+  const routes = [{ path: "*", element: <StagesContext value={STAGES}>{content}</StagesContext> }];
   const router = createMemoryRouter(routes, { initialEntries: [address] });
   render(
     <QueryClientProvider client={createQueryClient()}>
@@ -127,10 +173,6 @@ export function open(address: string, routes: RouteObject[]) {
   );
   return router;
 }
-
-/** Draws one component, with what the rest of the app gives it: stages, loading and links. */
-export const draw = (content: ReactNode, address = "/") =>
-  open(address, [{ path: "*", element: <StagesContext value={STAGES}>{content}</StagesContext> }]);
 
 /** Stops the clock on December 18, 2026, at 9:32 in the morning in New York. */
 export function stopClock(time = "2026-12-18T14:32:00.000Z") {

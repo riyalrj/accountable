@@ -1,54 +1,49 @@
-"""`npm run seed` and `npm run clear`. Both save a copy of the data before changing anything."""
+"""`npm run seed` and `npm run clear`. Both save a copy of the data before changing anything.
+
+They only ever change the local app's SQLite file, and never read the Supabase settings.
+"""
 
 import sqlite3
 import sys
-from contextlib import closing
 from pathlib import Path
 
-from sqlalchemy import delete, inspect
+from sqlalchemy import delete, insert, select
 from sqlalchemy.exc import SQLAlchemyError
 
 from backend import clock, sample_data
-from backend.db import Database
+from backend.copies import save_copy
+from backend.db import CantStart, Database, Tables, tables_in, upgrade
 from backend.settings import db_path
-from backend.tables import metadata
-
-
-def save_copy(path: Path) -> Path:
-    """Uses SQLite's own backup, which is safe while the app is running."""
-    folder = path.parent / "backups"
-    folder.mkdir(exist_ok=True)
-    name = f"{path.stem}-{clock.now().astimezone():%Y-%m-%d-%H%M%S}"
-    copy = folder / f"{name}.db"
-    number = 2
-    while copy.exists():
-        copy = folder / f"{name}-{number}.db"
-        number += 1
-    unfinished = copy.with_suffix(".unfinished")
-    try:
-        with (
-            closing(sqlite3.connect(f"{path.as_uri()}?mode=ro", uri=True)) as source,
-            closing(sqlite3.connect(unfinished)) as target,
-        ):
-            source.backup(target)
-        unfinished.rename(copy)
-    finally:
-        unfinished.unlink(missing_ok=True)
-    return copy
+from backend.tables import RECORDS, people
 
 
 def replace_everything(path: Path, with_sample_data: bool) -> None:
-    """In one transaction, so if anything fails the old data stays."""
+    """In one transaction, so if anything fails the old data stays.
+
+    Clearing keeps the made-up teammates, so you can still sign in. Loading the sample data puts
+    them back as they were, so the one without a name is asked for it again.
+    """
     path.parent.mkdir(parents=True, exist_ok=True)
     database = Database(path)
     try:
         with database.write() as connection:
-            if not inspect(connection).get_table_names():
-                metadata.create_all(connection)
-            for table in reversed(metadata.sorted_tables):
+            if tables_in(connection) is not Tables.CURRENT:
+                upgrade(connection)
+            for table in reversed(RECORDS):
                 connection.execute(delete(table))
             if with_sample_data:
+                connection.execute(delete(people))
                 sample_data.load(connection)
+            else:
+                there = set(connection.scalars(select(people.c.user_id)))
+                now = clock.stamp(clock.now())
+                missing = [
+                    {"user_id": id, "name": name, "created_at": now}
+                    for id, name in sample_data.TEAMMATES
+                    if id not in there
+                ]
+                if missing:
+                    connection.execute(insert(people), missing)
     finally:
         database.close()
 
@@ -66,7 +61,7 @@ def main(command: str) -> None:
 
     try:
         replace_everything(path, with_sample_data=command == "seed")
-    except (OSError, SQLAlchemyError) as error:
+    except (OSError, SQLAlchemyError, CantStart) as error:
         sys.exit(f"The data couldn't be replaced, so nothing was changed. ({error})")
     now_has = "the sample data" if command == "seed" else "no records"
     print(f"Accountable now has {now_has}. If it's open, refresh the browser.")

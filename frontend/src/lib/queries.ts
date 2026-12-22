@@ -3,7 +3,7 @@
 import { QueryClient, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect } from "react";
 
-import { type Method, request, Unreachable } from "@/lib/api";
+import { type Method, request } from "@/lib/api";
 import type {
   Contact,
   ContactPage,
@@ -12,25 +12,23 @@ import type {
   DealPage,
   Entry,
   Kind,
+  Me,
   Organization,
   OrganizationPage,
   Stage,
 } from "@/lib/types";
 
-const RETRIES = 10;
-const RETRY_AFTER = 500;
-
 export function createQueryClient() {
   return new QueryClient({
     defaultOptions: {
       queries: {
-        // The backend is on this computer, so it can be reached without the internet.
+        // On the local app the backend is on this computer, so it can be reached without the
+        // internet. On the shared app, the request says itself when it can't.
         networkMode: "always",
         // Loading again each time the window is clicked could redraw the board in mid-drag.
         refetchOnWindowFocus: false,
-        // It may still be starting, so keep trying for a few seconds before saying it can't be reached.
-        retry: (failures, error) => error instanceof Unreachable && failures < RETRIES,
-        retryDelay: RETRY_AFTER,
+        // A load keeps trying by itself while nothing answers, in lib/api.ts.
+        retry: false,
       },
     },
   });
@@ -55,6 +53,8 @@ export const useDeal = (id: string | number) => useData<DealPage>("deals", id);
 export const useTimeline = (kind: "contacts" | "deals", id: string | number) =>
   useData<Entry[]>(kind, id, "timeline");
 export const useDashboard = () => useData<Dashboard>("dashboard");
+/** The signed-in person, whose name is null until they've given it */
+export const useMe = () => useData<Me>("me");
 
 /** Loads a table again once one of its records turns out to be gone, deleted in another tab. */
 export function useReloadIfGone(kind: Kind, gone: boolean) {

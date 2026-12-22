@@ -7,6 +7,13 @@
 - **The hooks** are in place. Each commit is formatted and checked, Claude Code has to pass `npm run check:quick` or is sent back once to fix it, and it can't edit `.env`.
 - **CI** is in place. GitHub runs `npm run check:quick` on every push to any branch. That leaves out the end-to-end tests, so `npm run check` has to pass on your own computer before each merge. The change to the quick check hasn't had a run on GitHub yet.
 - **The improvement step** is in place. `docs/IMPROVE.md` says how to improve the checks and instructions at Deploy, before each change merges, and lists the mistakes to watch for. Dark mode was the first change to use it.
+- **Sign-in, search and a user menu** are built on the `multi-user` branch, and not committed yet. The intent and plan are in `docs/changes/multi-user/`. What's been checked:
+  - Signing in: the local app's made-up teammates, and the built shared app against a pretend Supabase, in the end-to-end tests. Nothing has been run against the real Supabase project or Render yet. That's the product owner's step, because the first start makes the tables there.
+  - Your data: a copy of `data/accountable.db` upgrades with every record unchanged, 20 organizations, 45 contacts, 62 deals, 148 activities and 176 stage changes, all credited to Alex Rivera. On a throwaway Postgres, every request gave the same answer as on SQLite.
+  - Search, the menu and the three themes have their unit and end-to-end tests, and the accessibility checks pass in both modes, on the sign-in screens, the menu and the search results.
+  - Every new test was checked by breaking what it covers, 110 breaks in all. Each one was caught, after three tests that missed one were made stricter.
+  - `npm run check`: formatting, lint, types, gitleaks, 498 backend tests and 383 frontend tests passed, with unit test coverage of 96% and 99%. One end-to-end test failed, because it pressed Enter in the menu before the focus had moved, which takes under a millisecond. The test now waits for it, as a person would, and then all 108 end-to-end tests passed.
+  - Each unit test takes under a second on its own. Three older ones take 0.7 to 0.9 seconds, and can pass a second when every file runs at once.
 - **The subagents** are in place, on the `subagents` branch: reviewer and ui-check. The reviewer has reviewed one commit, but had to be sent back to read documents it had skipped. ui-check has looked at the dashboard and the pipeline in light and dark mode. Neither has done a whole branch or a full round of the pages yet. In a trial, each one's hook refused what it should.
 
 The MVP was built in seven phases:
@@ -83,6 +90,14 @@ The dashboard and the board were measured against mockup 2, text by text and sha
 - **A message that has the keyboard focus** now has the same ring as everything else. The message library draws its own, which couldn't be seen in dark mode. The review found it, and the tests that use only the keyboard now run in both modes and cover the Undo message.
 - **One color fewer than planned.** The plan lists `mist`, but nothing used it, so it's gone.
 - **Still open:** axe, the accessibility checker, also advises that a form's plain list, such as Stage, should be inside one of the page's named areas. It was like this before dark mode, and the tests don't check it.
+
+## Different from the multi-user plan
+
+- **The menu button's name** starts with the initials it shows, "AR, menu for Alex Rivera", so someone using speech can say what they see. The accessibility checks asked for it, and `docs/specs/sign-in.md` says so now.
+- **The search list and the menu** stay in the page just after their buttons, inside the top bar's area, rather than at the end of the page. The accessibility checks need everything inside one of the page's named areas.
+- **The name screen** doesn't put the cursor in the box by itself, because the accessibility lint rule refuses it.
+- **The time zone end-to-end test** skips for the two hours a day when the team and the browser are on the same day.
+- **The backend's tests** check the team's day against UTC's in the same process. That the server's own time zone never counts is checked by reading the code, and by one test that runs the backend with a time zone of its own.
 
 ## Different from the MVP's plan
 

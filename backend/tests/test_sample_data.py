@@ -1,4 +1,4 @@
-"""S1 to S4 in docs/spec.md, with the sample data loaded on awkward days."""
+"""S1 to S5 in docs/specs/data-commands.md, with the sample data loaded on awkward days."""
 
 import re
 from collections import Counter
@@ -47,6 +47,11 @@ def test_how_many_there_are(data):
     assert len(data["contacts"]) == 45
     assert len(data["deals"]) == 62
     assert 140 <= len(data["activities"]) <= 160
+    assert [person["name"] for person in data["people"]] == [
+        "Alex Rivera",
+        "Jordan Lee",
+        "Sam Whitfield",
+    ]
 
 
 def test_every_status_and_stage_appears(data):
@@ -80,7 +85,7 @@ def test_nothing_that_has_happened_is_in_the_future(data):
         row[field]
         for rows in data.values()
         for row in rows
-        for field in ("created_at", "happened_at", "changed_at")
+        for field in ("created_at", "updated_at", "happened_at", "changed_at")
         if field in row
     ]
     assert max(times) <= now
@@ -100,7 +105,7 @@ def test_stage_changes_lead_to_where_each_deal_is_now(data):
             stage = change["to_stage"]
         assert stage == deal["stage"]
         if deal["stage"] not in OPEN_STAGES:
-            assert clock.local_day(changes[-1]["changed_at"]) == deal["close_date"]
+            assert clock.team_day(changes[-1]["changed_at"]) == deal["close_date"]
 
 
 def test_the_main_contact_of_a_won_deal_is_a_customer(data):
@@ -111,7 +116,14 @@ def test_the_main_contact_of_a_won_deal_is_a_customer(data):
 def test_the_records_are_the_same_every_time(data, set_clock, tmp_path):
     set_clock(2029, 6, 15, 10, 0)
     again = load(tmp_path / "again.db")
-    dates = {"created_at", "happened_at", "changed_at", "follow_up_date", "close_date"}
+    dates = {
+        "created_at",
+        "updated_at",
+        "happened_at",
+        "changed_at",
+        "follow_up_date",
+        "close_date",
+    }
     for name, rows in data.items():
         for first, second in zip(rows, again[name], strict=True):
             assert {field for field in first if first[field] != second[field]} <= dates
@@ -127,3 +139,31 @@ def test_nobody_real_can_be_reached(data):
             assert re.fullmatch(r"\(\d{3}\) 555-01\d\d", contact["phone"])
     phones = [contact["phone"] for contact in data["contacts"] if contact["phone"]]
     assert len(phones) == len(set(phones))
+
+
+def test_the_teammates_added_the_records_between_them(data):
+    """S5: and some were last changed by a different one."""
+    teammates = {person["id"] for person in data["people"]}
+    for name in ("organizations", "contacts", "deals", "activities"):
+        rows = data[name]
+        assert {row["created_by"] for row in rows} == teammates
+        assert all(row["updated_at"] >= row["created_at"] for row in rows)
+        if name != "activities":
+            assert any(row["updated_by"] != row["created_by"] for row in rows)
+    assert {change["changed_by"] for change in data["stage_changes"]} == teammates
+
+
+def test_a_deals_last_change_is_its_last_move(data):
+    for deal in data["deals"]:
+        moves = [c for c in data["stage_changes"] if c["deal_id"] == deal["id"]]
+        last = max(moves, key=lambda change: change["changed_at"], default=None)
+        if last is None:
+            assert (deal["updated_at"], deal["updated_by"]) == (
+                deal["created_at"],
+                deal["created_by"],
+            )
+        else:
+            assert (deal["updated_at"], deal["updated_by"]) == (
+                last["changed_at"],
+                last["changed_by"],
+            )

@@ -1,10 +1,11 @@
-import { Command as CommandPrimitive } from "cmdk";
+import { Command as CommandPrimitive, useCommandState } from "cmdk";
 import { cn } from "cn";
 import type { ComponentProps } from "react";
 
 import { Input } from "@/components/ui/input";
 
 export const Command = CommandPrimitive;
+export { useCommandState };
 
 export function CommandInput(props: ComponentProps<typeof CommandPrimitive.Input>) {
   return (
@@ -18,6 +19,21 @@ export function CommandList({ className, ...props }: ComponentProps<typeof Comma
   return (
     <CommandPrimitive.List
       className={cn("mt-1.5 max-h-60 overflow-y-auto", className)}
+      {...props}
+    />
+  );
+}
+
+export function CommandGroup({
+  className,
+  ...props
+}: ComponentProps<typeof CommandPrimitive.Group>) {
+  return (
+    <CommandPrimitive.Group
+      className={cn(
+        "not-first:mt-1.5 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pt-1.5 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-sm [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-quiet",
+        className,
+      )}
       {...props}
     />
   );

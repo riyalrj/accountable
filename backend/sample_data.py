@@ -3,6 +3,10 @@
 The deals are the ones in docs/mockups/shared.js, so the dashboard can be checked against the mockup.
 Names are made up. Web addresses, emails and phone numbers use ranges reserved for examples, so none
 of them reaches a real person.
+
+The three made-up teammates added the records and made the stage changes between them, and some
+records were last changed by a different one from the one who added them. Times are worked out in
+the team's time zone.
 """
 
 from calendar import monthrange
@@ -11,11 +15,14 @@ from typing import NamedTuple
 
 from sqlalchemy import Connection, insert
 
-from backend import clock
+from backend import clock, teammates
 from backend.figures import last_12_months
 from backend.records import add_row
 from backend.stages import OPEN_STAGES
-from backend.tables import activities, contacts, deals, organizations, stage_changes
+from backend.tables import activities, contacts, deals, organizations, people, stage_changes
+
+# Alex Rivera, Jordan Lee and Sam Whitfield
+TEAMMATES = [(id, name) for id, name in teammates.TEAMMATES.items() if name is not None]
 
 
 class Deal(NamedTuple):
@@ -259,7 +266,8 @@ class Calendar:
     """Turns "3 days ago at 4 PM" into dates and times, from the moment the data is loaded."""
 
     def __init__(self, now: datetime):
-        self.now = now.astimezone()
+        self.zone = clock.time_zone()
+        self.now = clock.team_time(now)
         self.today = self.now.date()
 
     def days_ago(self, days: int) -> date:
@@ -276,8 +284,8 @@ class Calendar:
     def at(self, day: date, at: time) -> str:
         """A time on a day. One that hasn't come yet today is brought back to earlier today, in the
         same order as the others."""
-        midnight = datetime.combine(day, time()).astimezone()
-        planned = datetime.combine(day, at).astimezone()
+        midnight = datetime.combine(day, time(), tzinfo=self.zone)
+        planned = datetime.combine(day, at, tzinfo=self.zone)
         if day == self.today:
             room = min(self.now - midnight, timedelta(hours=2))
             planned = min(planned, self.now - room * (1 - (planned - midnight) / timedelta(days=1)))
@@ -286,15 +294,16 @@ class Calendar:
 
 def load(connection: Connection) -> None:
     calendar = Calendar(clock.now())
-    organization_ids = add_organizations(connection, calendar)
-    contact_ids = add_contacts(connection, calendar, organization_ids)
+    team = Team(connection, calendar)
+    organization_ids = add_organizations(connection, calendar, team)
+    contact_ids = add_contacts(connection, calendar, organization_ids, team)
     main_contact = {row[0]: contact_ids[row[3]] for row in ORGANIZATIONS}
     deal_ids = {}
     entries = []
     places = dict.fromkeys((deal.stage for deal in DEALS), 0)
 
     for number, deal in enumerate(DEALS):
-        history = Story(number, deal, calendar)
+        history = Story(number, deal, calendar, team)
         deal_id = deal_ids[deal.name] = add(
             connection,
             deals,
@@ -306,7 +315,7 @@ def load(connection: Connection) -> None:
             probability=deal.probability,
             close_date=history.close_date.isoformat(),
             position=places[deal.stage],
-            created_at=history.created_at,
+            **history.who_and_when(),
         )
         places[deal.stage] += 1
         for change in history.changes:
@@ -318,23 +327,50 @@ def load(connection: Connection) -> None:
             {"deal_id": deal_ids[name]} if name in deal_ids else {"contact_id": contact_ids[name]}
         )
 
-    for type, description, about, days_ago, follow_up_in in FOLLOW_UPS:
+    for number, (type, description, about, days_ago, follow_up_in) in enumerate(FOLLOW_UPS):
         due = calendar.days_ago(-follow_up_in).isoformat()
         at = calendar.at(calendar.days_ago(days_ago), time(15, 30))
-        entries.append(activity(type, description, at, due) | belongs_to(about))
-    for type, description, about, days_ago, at in RECENT:
+        by = team.member(number)
+        entries.append(activity(type, description, at, by, due) | belongs_to(about))
+    for number, (type, description, about, days_ago, at) in enumerate(RECENT):
         when = calendar.at(calendar.days_ago(days_ago), at)
-        entries.append(activity(type, description, when) | belongs_to(about))
+        entries.append(
+            activity(type, description, when, team.member(number + 1)) | belongs_to(about)
+        )
 
     no_link = {"contact_id": None, "deal_id": None}
     connection.execute(insert(activities), [no_link | entry for entry in entries])
 
 
+class Team:
+    """The made-up teammates, added to `people` first, so the records can say who did what."""
+
+    def __init__(self, connection: Connection, calendar: Calendar):
+        joined = calendar.at(calendar.days_ago(480), time(9))
+        self.ids = [
+            add(connection, people, user_id=id, name=name, created_at=joined)
+            for id, name in TEAMMATES
+        ]
+
+    def member(self, number: int) -> int:
+        return self.ids[number % len(self.ids)]
+
+    def credit(self, number: int, added: str, changed: str | None = None) -> dict:
+        """Who added a record and when. One in four was changed later by the next teammate."""
+        later = changed is not None and number % 4 == 1
+        return {
+            "created_at": added,
+            "created_by": self.member(number),
+            "updated_at": changed if later else added,
+            "updated_by": self.member(number + 1 if later else number),
+        }
+
+
 class Story:
     """When a deal was added, the stage changes that brought it here, and what was said."""
 
-    def __init__(self, number: int, deal: Deal, calendar: Calendar):
-        self.number, self.deal, self.calendar = number, deal, calendar
+    def __init__(self, number: int, deal: Deal, calendar: Calendar, team: Team):
+        self.number, self.deal, self.calendar, self.team = number, deal, calendar, team
         is_open = deal.stage in OPEN_STAGES
         furthest = OPEN_STAGES.index(deal.stage if is_open else deal.reached)
         self.stages = OPEN_STAGES[: furthest + 1] + ([] if is_open else [deal.stage])
@@ -356,9 +392,20 @@ class Story:
                 "from_stage": self.stages[i],
                 "to_stage": self.stages[i + 1],
                 "changed_at": calendar.at(self.days[i + 1], self.time_of_move(self.stages[i + 1])),
+                "changed_by": team.member(number + i + 1),
             }
             for i in range(moves)
         ]
+
+    def who_and_when(self) -> dict:
+        """A deal was last changed by its last move, so its page and its timeline agree."""
+        last = self.changes[-1] if self.changes else None
+        return {
+            "created_at": self.created_at,
+            "created_by": self.team.member(self.number),
+            "updated_at": last["changed_at"] if last else self.created_at,
+            "updated_by": last["changed_by"] if last else self.team.member(self.number),
+        }
 
     def time_of_move(self, stage: str) -> time:
         if stage in ("Won", "Lost"):
@@ -378,14 +425,20 @@ class Story:
         due = (self.days[0] + timedelta(days=3)).isoformat() if self.number % 4 == 0 else None
         started_at = self.calendar.at(self.days[0], time(11, self.number * 13 % 60))
         later_at = self.calendar.at(later_day, time(14, self.number * 17 % 60))
+        first, second = self.team.member(self.number), self.team.member(self.number + 2)
         return [
-            activity(*STARTED[self.number % len(STARTED)], started_at, due, done=due is not None),
-            activity(*later[self.number % len(later)], later_at),
+            activity(*STARTED[self.number % len(STARTED)], started_at, first, due, due is not None),
+            activity(*later[self.number % len(later)], later_at, second),
         ]
 
 
 def activity(
-    type: str, description: str, at: str, follow_up_date: str | None = None, done: bool = False
+    type: str,
+    description: str,
+    at: str,
+    by: int,
+    follow_up_date: str | None = None,
+    done: bool = False,
 ) -> dict:
     return {
         "type": type,
@@ -394,6 +447,9 @@ def activity(
         "follow_up_date": follow_up_date,
         "done": done,
         "created_at": at,
+        "created_by": by,
+        "updated_at": at,
+        "updated_by": by,
     }
 
 
@@ -401,7 +457,7 @@ def add(connection: Connection, table, **values) -> int:
     return add_row(connection, table, values)
 
 
-def add_organizations(connection: Connection, calendar: Calendar) -> dict[str, int]:
+def add_organizations(connection: Connection, calendar: Calendar, team: Team) -> dict[str, int]:
     return {
         name: add(
             connection,
@@ -410,14 +466,18 @@ def add_organizations(connection: Connection, calendar: Calendar) -> dict[str, i
             website=f"https://{domain_of(name)}",
             industry=industry,
             notes=notes,
-            created_at=calendar.at(calendar.days_ago(460 - number), time(9, 30)),
+            **team.credit(
+                number,
+                added=calendar.at(calendar.days_ago(460 - number), time(9, 30)),
+                changed=calendar.at(calendar.days_ago(60 + number), time(12, 10)),
+            ),
         )
         for number, (name, industry, notes, *_) in enumerate(ORGANIZATIONS)
     }
 
 
 def add_contacts(
-    connection: Connection, calendar: Calendar, organization_ids: dict[str, int]
+    connection: Connection, calendar: Calendar, organization_ids: dict[str, int], team: Team
 ) -> dict[str, int]:
     people = [(person, job, name, status) for name, _, _, person, job, status in ORGANIZATIONS]
     ids = {}
@@ -433,7 +493,11 @@ def add_contacts(
             job_title=job,
             organization_id=organization_ids.get(organization),
             status=status,
-            created_at=calendar.at(calendar.days_ago(440 - number * 9), time(9, 45)),
+            **team.credit(
+                number,
+                added=calendar.at(calendar.days_ago(440 - number * 9), time(9, 45)),
+                changed=calendar.at(calendar.days_ago(20 + number % 7), time(13, 20)),
+            ),
         )
     return ids
 

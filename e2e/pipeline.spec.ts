@@ -1,4 +1,4 @@
-import { button, expect, FAILED_REQUEST, message, row, test } from "./app";
+import { AS_ALEX, button, expect, FAILED_REQUEST, message, row, test } from "./app";
 import { card, cards, column, dragOnto, dragToEnd, holdMoves, openBoard, save } from "./board";
 
 // Tall enough for empty space below Negotiation's five cards
@@ -68,9 +68,9 @@ test("a card stays exactly where it's dropped, also after a refresh", async ({ p
 });
 
 test("a card can be dropped in an empty column", async ({ page }) => {
-  const deals = await (await page.request.get("/api/deals")).json();
+  const deals = await (await page.request.get("/api/deals", { headers: AS_ALEX })).json();
   for (const { id, stage } of deals) {
-    if (stage === "Lost") await page.request.delete(`/api/deals/${id}`);
+    if (stage === "Lost") await page.request.delete(`/api/deals/${id}`, { headers: AS_ALEX });
   }
   await openBoard(page);
   await expect(cards(page, "Lost")).toHaveCount(0);

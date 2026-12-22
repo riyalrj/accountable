@@ -3,7 +3,7 @@
  * everything again, in backend/schemas.py, and its messages for the rest are shown the same way.
  */
 
-import { fromTimeInput, today } from "@/lib/dates";
+import { fromTimeInput, now, today } from "@/lib/dates";
 import { parseNumber } from "@/lib/format";
 
 export const MAX_VALUE = 999_999_999;
@@ -36,8 +36,7 @@ export function hasHappened(value: string) {
   const time = fromTimeInput(value);
   if (time === null) return "Enter a date and time.";
   return (
-    time <= new Date().toISOString() ||
-    "This can't be in the future. For something still to do, set a follow-up date."
+    time <= now() || "This can't be in the future. For something still to do, set a follow-up date."
   );
 }
 

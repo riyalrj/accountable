@@ -20,7 +20,8 @@ from backend.tables import ACTIVITY_TYPES, CONTACT_STATUSES, MAX_VALUE
 
 SHORT_TEXT = 200
 LONG_TEXT = 5_000
-MAX_ID = 2**63 - 1
+# Postgres keeps ids in 4 bytes, so a larger one can't be any record's.
+MAX_ID = 2**31 - 1
 
 # What a required field holds until it's filled in. The checks refuse both.
 NO_TEXT = ""
@@ -43,8 +44,8 @@ def text(limit: int, if_blank: str | None = None):
             raise refuse("Enter some text.")
         if len(value.strip()) > limit:
             raise refuse(f"Use {limit:,} characters or fewer.")
-        # Half an emoji, which can't be stored
-        if re.search(r"[\ud800-\udfff]", value):
+        # Half an emoji, or the hidden character number 0, which Postgres can't store
+        if re.search(r"[\ud800-\udfff\x00]", value):
             raise refuse("This has a character that can't be saved. Type it again.")
         return value.strip()
 
@@ -228,6 +229,14 @@ class ActivityChanges(Changes):
     happened_at: HappenedAt = None
     follow_up_date: OptionalDate = None
     done: bool = False
+
+
+class GivenName(BaseModel):
+    """Someone's own name, the first time they sign in."""
+
+    model_config = ConfigDict(extra="forbid", validate_default=True)
+
+    name: Annotated[str, text(SHORT_TEXT, if_blank="Enter your name.")] = NO_TEXT
 
 
 class NewActivity(ActivityChanges):

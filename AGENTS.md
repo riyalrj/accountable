@@ -32,7 +32,11 @@ Before you trust a new test or lint rule, break what it checks in a few differen
 - `npm run format`: fixes the formatting
 - `npm test`: every unit and end-to-end test (backend, frontend, then the whole app in Chrome), with unit test coverage of at least 80%. It starts the app itself, with its own database and ports
 - `npm run test:backend`, `npm run test:frontend` or `npm run test:e2e`: one suite, while you work
-- `npm run test:e2e -- mode`: one file of end-to-end tests, here `mode.spec.ts`
+- `npm run test:e2e -- theme`: one file of end-to-end tests, here `theme.spec.ts`
+
+`npm start` runs the shared app with the live data in Supabase, from the settings in `.env`, and its first start makes the tables there. Use `npm run dev` to try things out.
+
+Each unit test should take under a second. A test that waits for something to happen uses a pretend clock.
 
 To look at the running app or measure something, write a temporary test in `e2e/`, run only that file, then delete it. It starts and stops the app itself, with fresh sample data in its own database. Find records by name, because their ids change each time.
 

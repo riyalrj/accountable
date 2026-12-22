@@ -3,6 +3,7 @@ import { createBrowserRouter, type RouteObject } from "react-router";
 import { RouterProvider } from "react-router/dom";
 
 import { Layout } from "@/components/layout";
+import { SignInGate } from "@/components/sign-in-gate";
 import { createQueryClient } from "@/lib/queries";
 import { ContactPage } from "@/pages/contact";
 import { ContactsPage } from "@/pages/contacts";
@@ -37,7 +38,9 @@ const queryClient = createQueryClient();
 export function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <SignInGate>
+        <RouterProvider router={router} />
+      </SignInGate>
     </QueryClientProvider>
   );
 }

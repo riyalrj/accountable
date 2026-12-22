@@ -1,6 +1,6 @@
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import { routes } from "@/app";
 import { DeleteRecord } from "@/components/delete-dialog";
@@ -18,6 +18,7 @@ import {
 const onClose = vi.fn();
 const onDeleted = vi.fn();
 beforeEach(() => vi.clearAllMocks());
+afterEach(() => vi.useRealTimers());
 
 const PAGES = {
   organizations: { ...organization(), contacts: [contact()], deals: [deal()] },
@@ -59,20 +60,22 @@ test.each([
 
 test.each(KINDS)(
   "if the backend stops, deleting from %s says so, and works once it's back",
-  { timeout: 15_000 },
   async (kind) => {
+    // A pretend clock, so the 5 seconds of trying again pass at once
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     let running = false;
     pretendBackend({
       [`GET ${kind}/1`]: () => (running ? PAGES[kind] : new Response("", { status: 502 })),
     });
     ask(kind);
-    const alert = await screen.findByRole("alert", undefined, { timeout: 8000 });
-    expect(alert).toHaveTextContent("can't be reached");
+    await act(() => vi.advanceTimersByTimeAsync(6000));
+    expect(screen.getByRole("alert")).toHaveTextContent("can't be reached");
     expect(screen.queryByText("Checking what it's linked to")).not.toBeInTheDocument();
     expect(deleteButton()).toBeDisabled();
 
     running = true;
-    await userEvent.click(tryAgain());
+    await user.click(tryAgain());
     expect(await screen.findByText(/This can't be undone/)).toBeVisible();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(deleteButton()).toBeEnabled();

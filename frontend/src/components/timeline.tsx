@@ -4,7 +4,7 @@ import { ActivityForm } from "@/components/activity-form";
 import { Alert } from "@/components/badges";
 import { ConfirmDelete } from "@/components/delete-dialog";
 import { RecordLink } from "@/components/details";
-import { DoneButton, EntryIcon, entryText } from "@/components/entry";
+import { DoneButton, EntryIcon, entryBy, entryText } from "@/components/entry";
 import { Panel } from "@/components/panel";
 import { Loaded } from "@/components/states";
 import { Button } from "@/components/ui/button";
@@ -79,6 +79,7 @@ function TimelineEntry({ entry, namesDeal, onEdit, onDelete }: TimelineEntryProp
           )}
           {text}
         </p>
+        <p className="text-[14px] text-quiet">{entryBy(entry)}</p>
         {namesDeal && entry.deal_id && (
           <p className="text-[14px]">
             <RecordLink to={`/deals/${entry.deal_id}`} name={entry.deal_name} />

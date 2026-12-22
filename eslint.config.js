@@ -1,5 +1,5 @@
 import js from "@eslint/js";
-import { defineConfig } from "eslint/config";
+import { defineConfig, globalIgnores } from "eslint/config";
 import jsxA11y from "eslint-plugin-jsx-a11y";
 import reactHooks from "eslint-plugin-react-hooks";
 import globals from "globals";
@@ -35,6 +35,8 @@ const A_COLOR_NAME = new RegExp(
 );
 
 export default defineConfig(
+  // What `npm run build` makes
+  globalIgnores(["frontend/dist"]),
   js.configs.recommended,
   tseslint.configs.recommended,
   {
@@ -61,6 +63,25 @@ export default defineConfig(
           message:
             "Colors belong in frontend/src/index.css, so both modes have one. Use its names.",
         })),
+      ],
+    },
+  },
+  {
+    // Every date goes through the team's time zone, which only lib/dates.ts knows.
+    files: ["frontend/src/**/*.{ts,tsx}"],
+    ignores: ["frontend/src/lib/dates.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["date-fns", "date-fns/*", "@date-fns/*"],
+              message:
+                "Dates belong in frontend/src/lib/dates.ts, which works them out in the team's time zone.",
+            },
+          ],
+        },
       ],
     },
   },

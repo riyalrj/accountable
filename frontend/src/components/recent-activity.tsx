@@ -1,4 +1,4 @@
-import { EntryIcon, entryText, RecordOf } from "@/components/entry";
+import { byWords, EntryIcon, entryText, RecordOf } from "@/components/entry";
 import { Panel } from "@/components/panel";
 import { showWhen } from "@/lib/dates";
 import type { Entry } from "@/lib/types";
@@ -22,7 +22,14 @@ export function RecentActivity({ entries }: { entries: Entry[] }) {
               <EntryIcon entry={entry} />
               <div className="min-w-0 flex-1">
                 <p className="line-clamp-2 font-medium break-words">{entryText(entry)}</p>
-                <RecordOf entry={entry} />
+                {/* H7: the record's name, then who added it or made the move */}
+                <div className="flex min-w-0 gap-1.5 text-[14px] leading-[21.75px] text-quiet">
+                  <RecordOf entry={entry} className="min-w-0" />
+                  <span className="relative top-px shrink-0">
+                    <span aria-hidden>·</span>
+                    <span className="sr-only">{byWords(entry)}</span> {entry.by}
+                  </span>
+                </div>
               </div>
               <time dateTime={entry.at} className="num pt-0.5 text-sm whitespace-nowrap text-quiet">
                 {showWhen(entry.at)}

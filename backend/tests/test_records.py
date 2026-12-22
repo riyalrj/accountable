@@ -252,6 +252,14 @@ class TestWrongValues:
         assert response.json()["fields"] == {field: message}
         assert api.add("organizations", name="Harbor \U0001f41f")["name"] == "Harbor \U0001f41f"
 
+    @pytest.mark.parametrize("field", ["name", "industry", "notes"])
+    def test_the_hidden_character_number_0_is_refused(self, api, field):
+        """Postgres can't store it, so it gave a 500 there."""
+        response = api.post("/api/organizations", json=ORGANIZATION | {field: "Harbor\x00 Foods"})
+        assert response.status_code == 422
+        message = "This has a character that can't be saved. Type it again."
+        assert response.json()["fields"] == {field: message}
+
     def test_something_unreadable_gets_a_message_too(self, api):
         response = api.post("/api/deals", content="{", headers={"Content-Type": "application/json"})
         assert response.status_code == 422
@@ -270,9 +278,20 @@ def test_a_record_that_is_gone_returns_a_404(api, kind):
         assert response.json()["message"] == message
 
 
-@pytest.mark.parametrize("id", ["abc", "0", "-1", "99999999999999999999"])
+@pytest.mark.parametrize(
+    "id", ["abc", "0", "-1", "99999999999999999999", "99999999999", "2147483648"]
+)
 def test_an_id_that_makes_no_sense_returns_a_404(api, id):
+    """Postgres keeps ids in 4 bytes, so a larger one gave a 500 there."""
     assert api.get(f"/api/deals/{id}").status_code == 404
+    assert api.patch(f"/api/deals/{id}/move", json={}).status_code in (404, 405)
+
+
+@pytest.mark.parametrize("id", [99999999999, 2147483648])
+def test_a_link_to_an_id_that_makes_no_sense_is_refused(api, id):
+    response = api.post("/api/contacts", json={"name": "Priya", "organization_id": id})
+    assert response.status_code == 422
+    assert response.json()["fields"] == {"organization_id": "Choose one from the list."}
 
 
 @pytest.mark.parametrize(
@@ -331,3 +350,31 @@ def test_an_activity_can_be_dated_in_the_past(api):
     contact = api.add("contacts", **CONTACT)
     values = ACTIVITY | {"happened_at": "2026-12-01T18:30:00+02:00", "contact_id": contact["id"]}
     assert api.add("activities", **values)["at"] == "2026-12-01T16:30:00.000Z"
+
+
+def test_names_are_in_order_ignoring_capitals_and_accents_the_same_way(api):
+    """Postgres puts names in its own order, which changes with the server's language."""
+    for name in ["Émile", "zeta", "Café", "café", "CAFE", "Zebra", "alpha", "Ångström"]:
+        api.add("contacts", name=name)
+        api.add("organizations", name=name)
+    expected = ["alpha", "CAFE", "Café", "café", "Zebra", "zeta", "Ångström", "Émile"]
+    assert [contact["name"] for contact in api.read("contacts")] == expected
+    assert [organization["name"] for organization in api.read("organizations")] == expected
+
+
+def test_an_organizations_page_lists_its_contacts_in_name_order(api):
+    harbor = api.add("organizations", name="Harbor Foods")
+    for name in ["beta", "Alpha", "Gamma"]:
+        api.add("contacts", name=name, organization_id=harbor["id"])
+    page = api.read(f"organizations/{harbor['id']}")
+    assert [contact["name"] for contact in page["contacts"]] == ["Alpha", "beta", "Gamma"]
+
+
+@pytest.mark.parametrize("kind", ["organizations", "contacts", "deals"])
+def test_a_record_says_who_added_it_and_who_last_changed_it(api, kind):
+    values = {"name": "Harbor"} | ({"value": 1} if kind == "deals" else {})
+    added = api.add(kind, **values)
+    assert (added["created_by_name"], added["updated_by_name"]) == ("Alex Rivera", "Alex Rivera")
+    assert added["updated_at"] == added["created_at"]
+    for listed in api.read(kind):
+        assert listed["created_by_name"] == "Alex Rivera"

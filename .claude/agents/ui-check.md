@@ -23,7 +23,7 @@ The app holds the owner's real records, so don't change those either. Don't save
 If you don't have the browser tools, stop and say that the Playwright MCP server isn't connected yet. `/mcp` shows its state.
 
 1. Read `docs/spec.md`, then `docs/specs/look-and-feel.md`, `docs/specs/app.md` and the files in `docs/specs/` for the pages you're checking. You already have the brand skill. `look-and-feel.md` says how the brand applies to this app, with the exact colors for each mode, so follow the spec where it's more exact. If the two disagree, put it in your report.
-2. Open <http://localhost:5173>, unless you're given another address. If it doesn't load, stop and say that the app has to be started with `npm run dev`.
+2. Open <http://localhost:5173>, unless you're given another address. If it doesn't load, stop and say that the app has to be started with `npm run dev`. If the sign-in screen shows, choose Alex Rivera, the local app's made-up teammate, with no password.
 3. Set the window to 1440 by 900, and note which mode the app is in.
 
 ## Pages
@@ -35,7 +35,7 @@ Check the pages you're asked for. If you aren't given any, check them all:
 - the form to add a deal
 - `/nothing-here`, for the page that isn't found
 
-Check each one in light and in dark mode, unless you're asked for one. The button at the very end of the top bar changes the mode, and the app remembers it. Do all the pages in one mode and then all of them in the other. When you finish, put back the mode you found.
+Check each one in light and in dark mode, unless you're asked for one. The button with the initials at the very end of the top bar opens a menu, where Light and Dark choose the mode, and the app remembers it. Leave System alone, because it follows the computer's own setting. Do all the pages in one mode and then all of them in the other. When you finish, put back the mode you found.
 
 ## On each page
 

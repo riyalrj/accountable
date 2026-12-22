@@ -1,5 +1,6 @@
 import { useNavigate, useParams } from "react-router";
 
+import { AddedBy } from "@/components/added-by";
 import { StatusBadge } from "@/components/badges";
 import { ContactForm } from "@/components/contact-form";
 import { DeleteRecord } from "@/components/delete-dialog";
@@ -58,6 +59,7 @@ export function ContactPage() {
                     )}
                   </Detail>
                 </Details>
+                <AddedBy record={contact} />
               </Panel>
               <LinkedDeals
                 deals={contact.deals}

@@ -1,0 +1,34 @@
+# The shared app on Render: one web service on the free plan. FastAPI serves the built frontend and
+# the API, and brings the tables up to date each time it starts.
+#
+# The values of the three Supabase settings are entered in Render when the Blueprint is created, and
+# never written here. Render asks for each one marked `sync: false`.
+
+services:
+  - type: web
+    name: accountable
+    runtime: python
+    plan: free
+    # The nearest to the Supabase project, because every request goes between the two. It can't be
+    # changed once the service exists, so check it against the project's region before the first
+    # deploy.
+    region: singapore
+    branch: main
+    # Deploys main only once CI has passed on it
+    autoDeployTrigger: checksPass
+    # Render adds uv to the Python runtime because uv.lock is here. `npm ci` installs the
+    # frontend's build tools too.
+    buildCommand: uv sync --locked && npm ci --include=dev && npm run build
+    startCommand: uv run --no-sync python -m backend.shared
+    # Answers once the tables are up to date, without using the database, so a paused Supabase
+    # project can't make Render restart the app over and over
+    healthCheckPath: /app-settings
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false

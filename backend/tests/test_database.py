@@ -7,9 +7,11 @@ from sqlalchemy.exc import IntegrityError
 from backend import sample_data
 from backend.commands import replace_everything
 from backend.db import Database
-from backend.tables import activities, contacts, deals, metadata, organizations
+from backend.tables import RECORDS, activities, contacts, deals, organizations, people
 
 NOW = "2026-12-18T09:00:00.000Z"
+# Who added a record, and when it was last changed. 1 is the first of the sample data's teammates.
+WHO = {"created_at": NOW, "created_by": 1, "updated_at": NOW, "updated_by": 1}
 
 
 @pytest.fixture
@@ -30,18 +32,27 @@ def test_links_are_protected_on_every_connection(database):
             assert connection.scalar(text("PRAGMA foreign_keys")) == 1
 
 
-def test_the_database_refuses_a_broken_link(database):
-    with database.write() as connection:
-        metadata.create_all(connection)
-    with pytest.raises(IntegrityError), database.write() as connection:
-        values = {"name": "A", "organization_id": 99, "status": "lead", "created_at": NOW}
+@pytest.mark.parametrize("link", [{"organization_id": 99}, {"created_by": 99}, {"updated_by": 99}])
+def test_the_database_refuses_a_broken_link(database, link):
+    database.prepare()
+    with pytest.raises(IntegrityError, match="FOREIGN KEY"), database.write() as connection:
+        values = {"name": "A", "status": "lead"} | WHO | link
         connection.execute(insert(contacts).values(values))
+
+
+@pytest.mark.parametrize("missing", ["created_by", "updated_at", "updated_by"])
+def test_every_record_says_who_added_it_and_who_changed_it(database, missing):
+    database.prepare()
+    with pytest.raises(IntegrityError, match="NOT NULL"), database.write() as connection:
+        values = {"name": "A"} | WHO
+        del values[missing]
+        connection.execute(insert(organizations).values(values))
 
 
 @pytest.mark.parametrize("links", [{}, {"contact_id": 1, "deal_id": 1}])
 def test_an_activity_belongs_to_exactly_one_record(database, links):
     database.prepare()
-    values = {"type": "note", "description": "A", "happened_at": NOW, "created_at": NOW}
+    values = {"type": "note", "description": "A", "happened_at": NOW} | WHO
     with pytest.raises(IntegrityError, match="CHECK"), database.write() as connection:
         connection.execute(insert(activities).values(values | links))
 
@@ -60,10 +71,11 @@ def test_later_starts_leave_the_data_alone(database):
     assert count(database, deals) == len(sample_data.DEALS)
 
 
-def test_a_cleared_database_stays_empty(database, db_path):
+def test_a_cleared_database_stays_empty_with_its_teammates(database, db_path):
     replace_everything(db_path, with_sample_data=False)
     database.prepare()
-    assert [count(database, table) for table in metadata.sorted_tables] == [0] * 5
+    assert [count(database, table) for table in RECORDS] == [0] * 5
+    assert count(database, people) == 3
 
 
 def test_a_first_start_that_fails_part_way_can_start_again(database, monkeypatch):

@@ -92,3 +92,13 @@ test("an empty timeline says what goes in it", async () => {
   draw(<Timeline of="contacts" id={5} />);
   expect(await screen.findByText(/Notes, calls and emails will appear here/)).toBeVisible();
 });
+
+test("every entry says who added it, or who made the move (A5)", async () => {
+  pretendBackend({
+    "GET deals/1/timeline": [activity({ by: "Sam Whitfield" }), stageChange({ by: "Jordan Lee" })],
+  });
+  draw(<Timeline of="deals" id={1} />);
+  expect(await screen.findByText("Asked for more time")).toBeVisible();
+  expect(find("Asked for more time").getByText("Added by Sam Whitfield")).toBeVisible();
+  expect(find("Moved from Proposal to Negotiation").getByText("Moved by Jordan Lee")).toBeVisible();
+});

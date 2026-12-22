@@ -3,10 +3,11 @@
 from fastapi import APIRouter
 from sqlalchemy import delete, update
 
-from backend import clock, timelines
+from backend import timelines
 from backend.db import Db
 from backend.errors import wrong
-from backend.records import add_row, check_links, find
+from backend.people import Me
+from backend.records import add_row, added_by, changed_by, check_links, find, what_changed
 from backend.schemas import ActivityChanges, NewActivity, RecordId
 from backend.tables import activities
 
@@ -14,9 +15,9 @@ router = APIRouter(prefix="/activities")
 
 
 @router.post("", status_code=201)
-def add_activity(new: NewActivity, db: Db):
+def add_activity(new: NewActivity, db: Db, me: Me):
     with db.write() as connection:
-        values = new.model_dump() | {"created_at": clock.stamp(clock.now())}
+        values = new.model_dump() | added_by(me)
         if (values["contact_id"] is None) == (values["deal_id"] is None):
             raise wrong({"contact_id": "Choose one contact or one deal."})
         check_links(connection, values)
@@ -26,7 +27,7 @@ def add_activity(new: NewActivity, db: Db):
 
 
 @router.patch("/{id}")
-def change_activity(id: RecordId, changes: ActivityChanges, db: Db):
+def change_activity(id: RecordId, changes: ActivityChanges, db: Db, me: Me):
     with db.write() as connection:
         activity = find(connection, activities, id)
         values = changes.given()
@@ -35,7 +36,9 @@ def change_activity(id: RecordId, changes: ActivityChanges, db: Db):
         # nothing to have done.
         done = values.get("done", activity["done"] and day == activity["follow_up_date"])
         values["done"] = done and day is not None
-        connection.execute(update(activities).where(activities.c.id == id).values(values))
+        if values := what_changed(activity, values):
+            changed = update(activities).where(activities.c.id == id)
+            connection.execute(changed.values(values | changed_by(me)))
         return timelines.of_activity(connection, id)
 
 

@@ -12,6 +12,8 @@
   "scripts": {
     "postinstall": "uv sync",
     "dev": "concurrently --kill-others --names backend,frontend --prefix-colors blue,green \"uv run python -m backend\" \"npm run dev --workspace frontend\"",
+    "build": "npm run build --workspace frontend",
+    "start": "uv run --env-file .env python -m backend.shared check && npm run build && uv run --env-file .env python -m backend.shared",
     "check": "concurrently --max-processes 1 --group --names static,tests \"npm run check:static\" \"npm run test\"",
     "check:quick": "concurrently --max-processes 1 --group --names static,tests \"npm run check:static\" \"npm run test:unit\"",
     "check:static": "concurrently --group --names prettier,ruff-format,lint,types,gitleaks-history,gitleaks-files \"prettier --check .\" \"uv run ruff format --check backend\" \"npm run lint\" \"npm run types\" \"gitleaks git --no-banner --redact --verbose\" \"gitleaks dir . --config .gitleaks-files.toml --no-banner --redact --verbose\"",

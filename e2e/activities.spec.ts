@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 
 import { button, choose, expect, message, test } from "./app";
+import { teamDay } from "./dates";
 
 async function open(page: Page, section: string, name: string) {
   await page.goto(`/${section}?search=${name}`);
@@ -21,19 +22,13 @@ async function log(page: Page, type: string, description: string, followUp?: str
   await expect(message(page, `${type} logged`)).toBeVisible();
 }
 
-const inDays = (days: number) => {
-  const date = new Date();
-  date.setDate(date.getDate() + days);
-  return date.toLocaleDateString("sv-SE");
-};
-
 for (const [section, name] of [
   ["contacts", "Grace Okafor"],
   ["deals", "Claims portal"],
 ]) {
   test(`log, edit, mark done and delete on a page in ${section}`, async ({ page }) => {
     await open(page, section, name);
-    await log(page, "Call", "Asked about the renewal", inDays(0));
+    await log(page, "Call", "Asked about the renewal", teamDay(0));
     // The newest is first, and everything's still there after a refresh.
     await page.reload();
     await expect(
