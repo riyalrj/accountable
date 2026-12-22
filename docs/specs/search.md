@@ -15,7 +15,7 @@ What's typed isn't kept in the web address, and it's gone after a refresh.
 
 ## Layout
 
-- **The box** is between the sections and the date, in the panel color, with a magnifying glass and the word "Search". Its name for screen readers is "Search organizations, contacts and deals", so it can't be confused with a table's own. It takes the room that's left, up to 280 pixels. At 1280 pixels wide that's about 170.
+- **The box** is between the sections and the date, in the panel color, with a magnifying glass and the word "Search". Its name for screen readers is "Search organizations, contacts and deals", so it can't be confused with a table's own. It takes the room that's left, up to 280 pixels. At 1280 pixels wide that's between about 185 and 265, depending on how long the date is.
 - **The list** is wider than the box, at 380 pixels, and lines up with its right edge. It floats over the page like a menu. A deal's stage is a small square in its color with its name beside it. The tint behind a badge would hardly show here in dark mode. It sits in the page just after the box, inside the top bar's area, so screen readers come to it next.
 - **When the search can't be done,** "Try again" is the one entry in the list, so Enter runs it from the box, and so does a click.
 

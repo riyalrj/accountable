@@ -333,6 +333,17 @@ for (const mode of MODES) {
     await hasBackground(page.locator("main section").first(), colors.panel);
     await userMenu(page).click();
     await hasBackground(page.getByRole("menu"), colors.floating);
+    // The chosen theme is in the chosen colors. With the pointer on it, it keeps them and has the
+    // focus ring. Another theme with the pointer on it has the page color.
+    const chosen = page.getByRole("menuitemradio", { checked: true });
+    await hasColors(chosen, colors.chosen);
+    await expect(chosen).toHaveCSS("outline-style", "none");
+    const system = page.getByRole("menuitemradio", { name: "System" });
+    await system.hover();
+    await hasBackground(system, colors.page);
+    await chosen.hover();
+    await hasColors(chosen, colors.chosen);
+    await expect(chosen).toHaveCSS("outline", `2px solid ${rgb(colors.focus)}`);
     await page.keyboard.press("Escape");
     const bar = page
       .getByRole("application", { name: /^Deals won/ })

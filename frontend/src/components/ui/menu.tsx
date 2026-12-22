@@ -31,23 +31,41 @@ export function MenuContent({
 }
 
 const itemStyle =
-  "flex items-center gap-2 rounded-[8px] px-3 py-2 outline-none select-none data-highlighted:bg-page [&_svg]:size-4 [&_svg]:shrink-0";
+  "flex items-center gap-2 rounded-[8px] px-3 py-2 outline-none select-none [&_svg]:size-4 [&_svg]:shrink-0";
 
 export function MenuItem({ className, ...props }: ComponentProps<typeof MenuPrimitive.Item>) {
-  return <MenuPrimitive.Item className={cn(itemStyle, className)} {...props} />;
+  return (
+    <MenuPrimitive.Item
+      className={cn(itemStyle, "data-highlighted:bg-page", className)}
+      {...props}
+    />
+  );
 }
 
-/** One of a choice of one, with a tick by the one chosen */
+/**
+ * One of a choice of one. The one chosen is in the chosen colors, with a tick. When it's also the
+ * one the keyboard or the pointer is on, it has the focus ring, because the page color would hide it.
+ */
 export function MenuRadioItem({
   className,
   children,
   ...props
 }: ComponentProps<typeof MenuPrimitive.RadioItem>) {
   return (
-    <MenuPrimitive.RadioItem className={cn(itemStyle, "justify-between", className)} {...props}>
+    <MenuPrimitive.RadioItem
+      className={cn(
+        itemStyle,
+        "justify-between outline-offset-2 outline-cerulean-ink",
+        "data-[state=unchecked]:data-highlighted:bg-page",
+        "data-[state=checked]:bg-chosen data-[state=checked]:text-on-chosen",
+        "data-[state=checked]:data-highlighted:outline-2 data-[state=checked]:data-highlighted:outline-solid",
+        className,
+      )}
+      {...props}
+    >
       {children}
       <MenuPrimitive.ItemIndicator>
-        <CheckIcon className="text-green-ink" />
+        <CheckIcon />
       </MenuPrimitive.ItemIndicator>
     </MenuPrimitive.RadioItem>
   );
