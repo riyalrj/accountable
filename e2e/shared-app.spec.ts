@@ -1,6 +1,18 @@
 import type { APIRequestContext, Page } from "@playwright/test";
 
-import { button, expect, FAILED_REQUEST, heading, SIGNED_OUT, test } from "./app";
+import {
+  addOrganization,
+  button,
+  countSettingsLoads,
+  expect,
+  FAILED_REQUEST,
+  heading,
+  names,
+  nextLoad,
+  SIGNED_OUT,
+  test,
+} from "./app";
+import { cards, dragOnto, save } from "./board";
 import { PRETEND_PORT } from "./settings";
 
 /** The built shared app, against the pretend Supabase, at the same address */
@@ -104,6 +116,26 @@ test("a token that's run out is renewed, until the person is removed (U5)", asyn
   expect(new URL(page.url()).pathname).toBe("/deals");
   await signIn(page, priya);
   await expect(page.getByRole("alert")).toHaveText(WRONG);
+});
+
+test("saves load the page again, but set up the sign-in only once", async ({ page, request }) => {
+  const settingsLoads = countSettingsLoads(page);
+  const priya = await addPerson(request);
+  await page.goto("/organizations");
+  await signIn(page, priya);
+  await page.getByLabel("Your name").fill("Priya Shah");
+  await button(page, "Continue").click();
+  await expect(names(page).first()).toBeVisible();
+
+  // A save, then a move on the board, each load what's on screen again. Loading the settings with
+  // it would make another sign-in client, which auth-js warns about in the console.
+  await addOrganization(page, "Marigold Books");
+  await page.getByRole("navigation").getByRole("link", { name: "Pipeline" }).click();
+  await expect(cards(page, "Negotiation")).not.toHaveCount(0);
+  const reloaded = nextLoad(page, "/api/deals");
+  await save(page, () => dragOnto(page, "Payroll setup", "Fleet tracking"));
+  await reloaded;
+  expect(settingsLoads()).toBe(1);
 });
 
 test("too many tries says so", async ({ page, request }) => {

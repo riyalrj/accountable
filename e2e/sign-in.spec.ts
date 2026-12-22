@@ -1,4 +1,16 @@
-import { button, expect, heading, idOf, message, SIGNED_OUT, signedInAs, test } from "./app";
+import {
+  addOrganization,
+  button,
+  countSettingsLoads,
+  expect,
+  heading,
+  idOf,
+  message,
+  names,
+  SIGNED_OUT,
+  signedInAs,
+  test,
+} from "./app";
 import { teamShortDate } from "./dates";
 
 const choose = (page: import("@playwright/test").Page) =>
@@ -57,6 +69,27 @@ test.describe("signed out", () => {
     const tab = await context.newPage();
     await tab.goto("/organizations");
     await expect(heading(tab)).toHaveText("Organizations");
+  });
+
+  test("when the browser won't keep anything, choosing a teammate lasts through a save", async ({
+    page,
+  }) => {
+    await page.addInitScript(() =>
+      Object.defineProperty(window, "localStorage", {
+        get() {
+          throw new DOMException("Access is denied for this document.", "SecurityError");
+        },
+      }),
+    );
+    const settingsLoads = countSettingsLoads(page);
+    await page.goto("/organizations");
+    await page.getByRole("button", { name: "Alex Rivera" }).click();
+    await expect(names(page)).toHaveCount(20);
+    // Setting up the sign-in again would look for the choice in the browser, and not find it.
+    await addOrganization(page, "Marigold Books");
+    await expect(names(page)).toHaveCount(21);
+    expect(settingsLoads()).toBe(1);
+    await expect(heading(page)).toHaveText("Organizations");
   });
 
   test("a new teammate is asked for a name once, and it's on what they add (U6)", async ({

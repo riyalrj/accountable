@@ -129,6 +129,31 @@ export const signedInAs = (userId: string, baseURL: string) => ({
   origins: [{ origin: baseURL, localStorage: [{ name: "accountable-teammate", value: userId }] }],
 });
 
+/** Counts the page's requests for /app-settings. Each answer sets up the sign-in again. */
+export function countSettingsLoads(page: Page): () => number {
+  let loads = 0;
+  page.on("request", (sent) => {
+    if (new URL(sent.url()).pathname === "/app-settings") loads += 1;
+  });
+  return () => loads;
+}
+
+/** Waits for the next load of an address, such as the one after a save */
+export const nextLoad = (page: Page, pathname: string) =>
+  page.waitForResponse(
+    (answer) => answer.request().method() === "GET" && new URL(answer.url()).pathname === pathname,
+  );
+
+/** Adds an organization from its list, then waits for the list to load again. */
+export async function addOrganization(page: Page, name: string) {
+  const reloaded = nextLoad(page, "/api/organizations");
+  await button(page, "Add organization").click();
+  await page.getByLabel("Name").fill(name);
+  await page.getByRole("dialog").getByRole("button", { name: "Add organization" }).click();
+  await expect(message(page, `${name} added`)).toBeVisible();
+  await reloaded;
+}
+
 /** The id of the record with this name, as Alex Rivera sees it */
 export async function idOf(page: Page, kind: string, name: string): Promise<number> {
   const records = await (await page.request.get(`/api/${kind}`, { headers: AS_ALEX })).json();

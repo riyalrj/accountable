@@ -30,6 +30,7 @@ What every screen shares. The sign-in screen and the menu under your initials ar
 
 - After any save, everything loaded counts as out of date and whatever is on screen loads again. That keeps every figure right without tracking which screens a change affects.
 - The board is the exception. It shows the saved deals with the moves still being saved applied on top. Moves are saved one at a time, in order, and the deals load again once none are waiting. Nothing on the board changes while a card is being dragged.
+- Neither a save nor a move loads the app's settings again. The browser gets them once, when the app opens, and they say how to sign in. A save can't change them, and loading them again would set up the sign-in a second time.
 - If the backend doesn't answer, the screen keeps trying for about 5 seconds before it says so, because the app may still be starting. Waiting for the shared app to wake up is R5, in [deployment.md](deployment.md).
 - If the backend says nobody's signed in, the browser renews the sign-in and asks once more. If that doesn't work, the sign-in screen shows (U5).
 - The forms check the common mistakes before saving. The backend checks everything again.

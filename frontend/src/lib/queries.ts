@@ -1,9 +1,10 @@
 /** Loading and saving. */
 
-import { QueryClient, useQuery, useQueryClient } from "@tanstack/react-query";
+import { QueryClient, type QueryKey, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect } from "react";
 
 import { type Method, request } from "@/lib/api";
+import { APP_SETTINGS } from "@/lib/app-settings";
 import type {
   Contact,
   ContactPage,
@@ -65,6 +66,16 @@ export function useReloadIfGone(kind: Kind, gone: boolean) {
 }
 
 /**
+ * Loads everything on screen again after a save, except what `skip` picks out. The app's settings
+ * stay as they are: a save can't change them, and loading them sets up the sign-in again.
+ */
+export function reloadAfterSave(client: QueryClient, skip?: (key: QueryKey) => boolean) {
+  return client.invalidateQueries({
+    predicate: ({ queryKey }) => queryKey[0] !== APP_SETTINGS && !skip?.(queryKey),
+  });
+}
+
+/**
  * Returns a function that saves a change, then reloads whatever is on screen. Everything loaded
  * counts as out of date after any save, so no screen can be left showing an old figure.
  */
@@ -74,11 +85,11 @@ export function useSave() {
     async <T>(method: Exclude<Method, "GET">, address: string, body?: unknown): Promise<T> => {
       const answer = await request<T>(method, address, body);
       const [kind, id] = address.split("/");
-      void client.invalidateQueries({
-        // A deleted record is the one thing not to load again: it's gone.
-        predicate: ({ queryKey }) =>
-          !(method === "DELETE" && queryKey[0] === kind && queryKey[1] === id),
-      });
+      // A deleted record is the one thing not to load again: it's gone.
+      void reloadAfterSave(
+        client,
+        (key) => method === "DELETE" && key[0] === kind && key[1] === id,
+      );
       return answer;
     },
     [client],

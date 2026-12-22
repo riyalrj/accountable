@@ -36,15 +36,9 @@ export const isShared = () => (local === null && client === null ? BUILT : clien
 export async function setUp(settings: AppSettings) {
   if (settings.supabase) {
     local = null;
-    client = new GoTrueClient({
-      url: `${settings.supabase.url}/auth/v1`,
-      headers: { apikey: settings.supabase.key },
-      storageKey: SIGN_IN,
-      autoRefreshToken: true,
-      persistSession: true,
-      detectSessionInUrl: false,
-    });
-    client.onAuthStateChange((_, session) => becomes(session?.user.id ?? null));
+    // One client for as long as the page is open. Each one has its own timer and renews the
+    // sign-in by itself, so a second one would renew it twice.
+    client ??= signInClient(settings.supabase);
     const { data } = await client.getSession();
     becomes(data.session?.user.id ?? null);
   } else {
@@ -52,6 +46,19 @@ export async function setUp(settings: AppSettings) {
     local = new Set((settings.teammates ?? []).map((teammate) => teammate.user_id));
     becomes(chosenTeammate());
   }
+}
+
+function signInClient(supabase: NonNullable<AppSettings["supabase"]>) {
+  const made = new GoTrueClient({
+    url: `${supabase.url}/auth/v1`,
+    headers: { apikey: supabase.key },
+    storageKey: SIGN_IN,
+    autoRefreshToken: true,
+    persistSession: true,
+    detectSessionInUrl: false,
+  });
+  made.onAuthStateChange((_, session) => becomes(session?.user.id ?? null));
+  return made;
 }
 
 function chosenTeammate(): string | null {

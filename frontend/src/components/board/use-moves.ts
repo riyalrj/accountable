@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { showUndo } from "@/components/undo-message";
 import { request } from "@/lib/api";
 import { applyMove, type Move } from "@/lib/board";
+import { reloadAfterSave } from "@/lib/queries";
 import type { Deal, Moved } from "@/lib/types";
 
 /**
@@ -48,7 +49,7 @@ export function useMoves(saved: Deal[]) {
     }
     setWaiting((moves) => moves.filter((other) => other !== move));
     // Until every move is saved, what the backend has is behind what's on screen.
-    if (unsaved.current === 0) void client.invalidateQueries();
+    if (unsaved.current === 0) void reloadAfterSave(client);
   }
 
   return {

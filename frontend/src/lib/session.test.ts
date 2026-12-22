@@ -117,6 +117,17 @@ test("signing in lasts through a refresh", async () => {
   session = afterRefresh;
 });
 
+test("setting up again keeps the one client, so the sign-in is renewed only once", async () => {
+  await onTheSharedApp();
+  await session.signInWithPassword(EMAIL, PASSWORD);
+  // auth-js warns about each client after the first that keeps the sign-in in the same place
+  const warnings = vi.spyOn(console, "warn");
+  await session.setUp(SHARED);
+  expect(warnings).not.toHaveBeenCalled();
+  expect(session.signedIn()).toBe(PRIYA);
+  warnings.mockRestore();
+});
+
 test("a renewal gives a new token", async () => {
   await onTheSharedApp();
   await session.signInWithPassword(EMAIL, PASSWORD);
