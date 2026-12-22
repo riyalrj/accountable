@@ -85,7 +85,7 @@ export function useSave() {
     async <T>(method: Exclude<Method, "GET">, address: string, body?: unknown): Promise<T> => {
       const answer = await request<T>(method, address, body);
       const [kind, id] = address.split("/");
-      // A deleted record is the one thing not to load again: it's gone.
+      // A deleted record isn't loaded again either: it's gone.
       void reloadAfterSave(
         client,
         (key) => method === "DELETE" && key[0] === kind && key[1] === id,

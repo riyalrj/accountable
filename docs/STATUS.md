@@ -27,6 +27,12 @@
     - End-to-end tests acted before the page was ready: a key pressed before the focus moved and a Tab before the page loaded on this change, and a color read part-way through a fade in CI before it. AGENTS.md now says to wait for what the next step needs. The reviewer marked a new test with these mistakes Important.
     - Unit tests ran out of time twice when the computer was busy. The second time, ui-check's browser and the app were still open, and the check passed once the browser was closed. ui-check now closes its browser before its report, and AGENTS.md says to stop the app after it. ui-check reads its file only when a session starts, so a general agent following the new file was tried instead, and it closed the browser.
   - Unused code that the linters can't see has also happened twice, and still has no correction. knip would find unused exports, but adding it needs your OK.
+  - A second review, in `docs/INDEPENDENT_REVIEW.md`, found one Important problem, and it's fixed. Every save and every move on the board loaded the app's settings again, which set up the sign-in again:
+    - On the shared app, each save made another Supabase sign-in client, each renewing the sign-in by itself. Saves and moves now leave the settings alone, and the sign-in client is made only once.
+    - On the local app, in a browser that won't keep anything, a save signed the person out. The review found this by reading. Undoing the fix showed it happening, in the new end-to-end test.
+    - A unit test and two end-to-end tests cover it. Each failed when the fix was undone, in four different breaks: saves only, moves only, both with the sign-in client made each time, and the client alone.
+    - After the fix, `npm run check` passed: formatting, lint, types, gitleaks, 514 backend tests and 386 frontend tests, with unit test coverage of 96% and 99%, and all 110 end-to-end tests. One comment was reworded after that, and `npm run check:quick` passed again.
+    - Its five nits are open: the four above, and a search on Postgres that can fail if a record is deleted while it runs. That one was found by reading, because there's no Postgres here.
 - **The subagents** are in place: reviewer and ui-check. The reviewer has reviewed one commit, where it had to be sent back to read documents it had skipped, and the whole `multi-user` branch. ui-check has done a full round of the pages in light and dark mode, on the `multi-user` branch. In a trial, each one's hook refused what it should.
 
 The MVP was built in seven phases:
