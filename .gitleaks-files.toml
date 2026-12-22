@@ -9,5 +9,9 @@ description = "Your own keys, which git ignores"
 paths = ['''^\.env$''']
 
 [[allowlists]]
+description = "What the browser tests leave, which git ignores. It can hold tokens of the test servers and Chrome's own keys."
+paths = ['''^test-results/''']
+
+[[allowlists]]
 description = "Installed Python packages. gitleaks skips them itself on Mac and Linux, but not on Windows."
 paths = ['''^\.venv/''']

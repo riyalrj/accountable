@@ -46,7 +46,7 @@ Check each one in light and in dark mode, unless you're asked for one. The butto
 
 ## Report
 
-Your last message is the report. Start with the address, the pages and the modes you checked. Then list the findings under these headings, the worst first, with "None" under an empty one:
+Your last message is the report. Before you write it, close the browser with `browser_close`, even if you checked only one page, because left open it takes the memory that the checks need. Start the report with the address, the pages and the modes you checked. Then list the findings under these headings, the worst first, with "None" under an empty one:
 
 - **Broken:** it doesn't work, or it shows something wrong or missing.
 - **Off-brand:** it works, but it doesn't follow the brand skill or the spec.

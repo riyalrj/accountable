@@ -42,7 +42,7 @@ The other checks are:
 1. Formatting: Prettier for the TypeScript, ruff for the Python, both with lines of up to 100 characters
 2. Lint: ESLint with its recommended rules and those for TypeScript, React Hooks and accessibility, and ruff. Both allow a complexity of at most 15 for each function
 3. Types: `tsc` for the TypeScript and ty for the Python
-4. Secrets: gitleaks, over the whole git history and the files in the folder. In the folder it skips your own `.env` and the installed packages
+4. Secrets: gitleaks, over the whole git history and the files in the folder. In the folder it skips your own `.env`, the installed packages and what the browser tests leave in `test-results/`
 
 Hooks run the checks without being asked:
 

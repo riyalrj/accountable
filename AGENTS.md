@@ -38,6 +38,8 @@ Before you trust a new test or lint rule, break what it checks in a few differen
 
 Each unit test should take under a second. A test that waits for something to happen uses a pretend clock.
 
+An end-to-end test waits for what its next step needs before it acts or reads: the page's heading after it opens, the focus after a key that moves it, the end of a fade before a color. Playwright only waits for the element it's about to use, so a test that skips this passes on a quiet computer and fails on a busy one.
+
 To look at the running app or measure something, write a temporary test in `e2e/`, run only that file, then delete it. It starts and stops the app itself, with fresh sample data in its own database. Find records by name, because their ids change each time.
 
 ## Subagents
@@ -45,10 +47,10 @@ To look at the running app or measure something, write a temporary test in `e2e/
 They're in `.claude/agents/` and run on Sonnet. Neither one can change code: they have no editing tools, and a hook limits what each can run or save.
 
 - **reviewer** reviews a branch or a commit with `docs/REVIEW.md`. It can't run the app or the checks, so it lists what it couldn't try
-- **ui-check** looks at the running app in the browser and compares it with the brand skill and `docs/spec.md`. Start the app first, and name the pages unless you want them all. Its screenshots are in `.playwright-mcp/`
+- **ui-check** looks at the running app in the browser and compares it with the brand skill and `docs/spec.md`. Start the app first, and name the pages unless you want them all. Its screenshots are in `.playwright-mcp/`. When it's done, stop the app. ui-check closes its browser, because with both left open, the unit tests in the check at the end of your turn can run out of time
 
 ## Hooks
 
 - **Each commit** formats the staged files, then runs lint, types and gitleaks. Don't skip it with `--no-verify`
-- **When you finish a turn**, `npm run check:quick` runs, unless a check is still running in the background. A failure comes back to you once, so run it yourself after the fix
+- **When you finish a turn**, `npm run check:quick` runs, unless a check is still running in the background. A failure comes back to you once, so run it yourself after the fix. It can only tell that a check is running from `npm run check` or `npm test` in a background command. A script of yours that runs tests in the background, such as one that tries each break, takes the npm command in its own command line, as in `uv run python break.py npm run test:e2e -- theme`
 - **Changes to `.env`** are blocked, because it holds the user's own keys. Tell them what to change instead
