@@ -220,6 +220,56 @@ test("a new answer picks out its own first result", async () => {
   expect(picked()).toHaveTextContent("Hardware Hub");
 });
 
+test("until the answer for what's typed arrives, the old results stay but can't be picked", async () => {
+  let answerHard: (results: Results) => void = () => {};
+  pretend({
+    "GET search?q=har": HARBOR,
+    "GET search?q=hard": () => new Promise<Results>((resolve) => (answerHard = resolve)),
+  });
+  const router = draw(<TopSearch />);
+  await search("har");
+  await screen.findByRole("listbox", { name: "Search results" });
+  expect(picked()).toHaveTextContent("Harbor Foods");
+
+  await user.type(box(), "d");
+  expect(options()).toHaveLength(7);
+  expect(box()).not.toHaveAttribute("aria-activedescendant");
+  expect(screen.queryByRole("status")).toBeNull();
+  await user.keyboard("{ArrowDown}{Enter}");
+  await user.click(screen.getByRole("option", { name: /^Harbor Lee/ }));
+  expect(router.state.location.pathname).toBe("/");
+
+  // The search for "hard" has gone, and its answer is still on its way.
+  await pause();
+  expect(searches()).toEqual(["har", "hard"]);
+  await user.keyboard("{Enter}");
+  expect(router.state.location.pathname).toBe("/");
+
+  await act(async () => answerHard(HARDWARE));
+  expect(await screen.findByRole("option", { name: /^Hardware Hub/ })).toBeVisible();
+  expect(picked()).toHaveTextContent("Hardware Hub");
+  expect(screen.getByRole("status")).toHaveTextContent("1 result");
+  await user.keyboard("{Enter}");
+  expect(router.state.location.pathname).toBe("/organizations/4");
+});
+
+test("once the box has been emptied, the last search's results don't come back", async () => {
+  pretend({ "GET search?q=harbor": HARBOR, "GET search?q=grace": () => new Promise(() => {}) });
+  const router = draw(<TopSearch />);
+  await search("harbor");
+  await user.click(await screen.findByRole("option", { name: /^Harbor van lease/ }));
+  expect(router.state.location.pathname).toBe("/deals/9");
+
+  await user.type(box(), "grace");
+  expect(screen.queryAllByRole("option")).toEqual([]);
+  expect(screen.getByText("Searching")).toBeVisible();
+  await user.keyboard("{Enter}");
+  await pause();
+  expect(screen.queryAllByRole("option")).toEqual([]);
+  await user.keyboard("{Enter}");
+  expect(router.state.location.pathname).toBe("/deals/9");
+});
+
 test("Escape closes the list and keeps the text, and the down arrow opens it again (F6)", async () => {
   pretend({ "GET search?q=harbor": HARBOR });
   draw(<TopSearch />);

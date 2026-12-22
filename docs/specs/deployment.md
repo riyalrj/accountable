@@ -29,6 +29,7 @@ The two ways to run Accountable, their settings, how the tables are kept up to d
 | `ACCOUNTABLE_TIME_ZONE` | The team's time zone, `Asia/Kolkata` | `backend/settings.py`, so every way of running the app agrees. The tests set it to other time zones. |
 
 - `DATABASE_URL` never leaves the backend, and isn't printed or logged.
+- An @ in the database password has to be written as `%40`. The check in R2 refuses an address with more than one @, because the connection would take part of the password for the host, and could show it in an error.
 - What the team's time zone decides is in [architecture.md](architecture.md#data). The settings that change files and ports on this computer are in [architecture.md](architecture.md#how-it-fits-together).
 
 ## Keeping the tables up to date

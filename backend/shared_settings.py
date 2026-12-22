@@ -56,11 +56,16 @@ def check(name: str, value: str) -> str | None:
 
 
 def check_database_url(value: str) -> str | None:
+    """Refuses what the connection would read differently from this. It reads the password up to
+    the first @, and this reads it up to the last, so with two, part of the password would be taken
+    for the host, and could appear in an error message."""
     shape = "DATABASE_URL should look like postgresql://user:password@host:5432/postgres."
     try:
         parts = urlsplit(value)
-        has_everything = parts.scheme in ("postgresql", "postgres") and parts.password
-        has_everything = has_everything and parts.hostname
+        _ = parts.port  # Refuses a port that isn't a number from 0 to 65535
     except ValueError:
         return shape
-    return None if has_everything else shape
+    if parts.netloc.count("@") > 1:
+        return "DATABASE_URL has more than one @. If the password has one, write it as %40."
+    is_postgres = parts.scheme in ("postgresql", "postgres")
+    return None if is_postgres and parts.password and parts.hostname else shape

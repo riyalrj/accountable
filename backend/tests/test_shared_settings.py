@@ -4,11 +4,13 @@ The made-up keys and passwords are made as the tests run, so the secret scan has
 """
 
 import secrets
+from urllib.parse import quote
 
 import pytest
 
 from backend import shared
-from backend.shared_settings import NAMES, WrongSettings, read
+from backend.db import postgres_url
+from backend.shared_settings import NAMES, WrongSettings, check, read
 
 
 def made_up(start: str = "") -> str:
@@ -73,6 +75,8 @@ def test_one_still_from_the_example_is_named(name, value):
         ("DATABASE_URL", "mysql://user:pw@host/db", "DATABASE_URL should look like"),
         ("DATABASE_URL", "postgresql://user@host/db", "DATABASE_URL should look like"),
         ("DATABASE_URL", "postgresql://user:pw@:5432/db", "DATABASE_URL should look like"),
+        ("DATABASE_URL", "postgresql://user:pw@host:port/db", "DATABASE_URL should look like"),
+        ("DATABASE_URL", "postgresql://user:pw@host:99999/db", "DATABASE_URL should look like"),
         ("SUPABASE_URL", "http://ourproject.supabase.co", "SUPABASE_URL should look like"),
         ("SUPABASE_URL", "https://evil.example", "SUPABASE_URL should look like"),
         ("SUPABASE_PUBLISHABLE_KEY", made_up("eyJ"), "SUPABASE_PUBLISHABLE_KEY should"),
@@ -80,6 +84,29 @@ def test_one_still_from_the_example_is_named(name, value):
 )
 def test_one_of_the_wrong_kind_is_named(name, value, starts):
     assert problems(**{name: value}).startswith(starts)
+
+
+def database_url(password: str) -> str:
+    return f"postgresql://postgres.ourproject:{password}@{POOLER}/postgres"
+
+
+def test_an_at_sign_in_the_password_has_to_be_written_as_percent_40():
+    password = f"{made_up()}@{made_up()}"
+    assert problems(DATABASE_URL=database_url(password)) == (
+        "DATABASE_URL has more than one @. If the password has one, write it as %40."
+    )
+    written_right = database_url(quote(password, safe=""))
+    assert read(GOOD | {"DATABASE_URL": written_right}).database_url == written_right
+
+
+@pytest.mark.parametrize("awkward", ["@", "@x:1", ":", "/", "?", "#", "%", "%40", "[", "]", " "])
+def test_an_address_that_passes_is_read_the_same_way_when_connecting(awkward):
+    """The connection reads the host and port from the address itself. If the two disagreed, part
+    of the password could end up in the host, and from there in an error message."""
+    address = database_url(f"{made_up()}{awkward}{made_up()}")
+    if check("DATABASE_URL", address) is None:
+        url = postgres_url(address)
+        assert (url.host, url.port) == ("aws-0-ap-south-1.pooler.supabase.com", 5432)
 
 
 def test_a_secret_key_is_refused():
@@ -95,6 +122,8 @@ def test_a_secret_key_is_refused():
         {"DATABASE_URL": "mysql://user:DoNotPrintMe@host/db"},
         {"SUPABASE_URL": "https://DoNotPrintMe.example"},
         {"DATABASE_URL": "postgresql://postgres.x:YOUR-PASSWORD@DoNotPrintMe/postgres"},
+        {"DATABASE_URL": "postgresql://postgres.x:pw@DoNotPrintMe@pooler.example.com/postgres"},
+        {"DATABASE_URL": "postgresql://postgres.x:pw@DoNotPrintMe:1@pooler.example.com/postgres"},
     ],
 )
 def test_no_value_is_printed(changes, monkeypatch, capsys):

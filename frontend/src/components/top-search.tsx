@@ -47,11 +47,14 @@ export function TopSearch() {
   const [open, setOpen] = useState(false);
   // cmdk names the list itself, and the box needs that name to point to it.
   const [listId, setListId] = useState<string>();
-  const search = useSearch(typed);
-  const answer = search.data;
+  const { search, answer } = useSearch(typed);
+  // Until the answer for what's typed arrives, the last one stays on show, but nothing in it can be
+  // picked, so Enter can't open a result for what was typed before.
+  const waiting = answer !== undefined && answer.for !== typed.trim();
   // The first result is picked out again whenever a new answer arrives.
   const [choice, setChoice] = useState<{ answer?: Answer; value: string }>({ value: "" });
-  const picked = choice.answer === answer ? choice.value : firstValue(answer);
+  const chosen = choice.answer === answer ? choice.value : firstValue(answer);
+  const picked = waiting ? "" : chosen;
   const showing = open && typed.trim() !== "";
 
   const type = (text: string) => {
@@ -103,10 +106,16 @@ export function TopSearch() {
             if (isInBox(event.target)) event.preventDefault();
           }}
         >
-          <Results search={search} onOpen={openPage} onList={setListId} />
+          <Results
+            search={search}
+            answer={answer}
+            waiting={waiting}
+            onOpen={openPage}
+            onList={setListId}
+          />
         </PopoverContent>
       </Popover>
-      {showing && answer && !search.isError && (
+      {showing && answer && !waiting && !search.isError && (
         <p role="status" className="sr-only">
           {counted(answer)}
         </p>
@@ -166,13 +175,16 @@ function Box({ listId, value, onChange, onKeyDown, onClick }: BoxProps) {
 
 type ResultsProps = {
   search: UseQueryResult<Answer>;
+  /** The last answer, which may be for what was typed before */
+  answer?: Answer;
+  /** Whether the answer for what's typed is still on its way */
+  waiting: boolean;
   onOpen: (address: string) => void;
   onList: (id: string | undefined) => void;
 };
 
 /** The list under the box: the results, or why there aren't any (F3 and F5) */
-function Results({ search, onOpen, onList }: ResultsProps) {
-  const answer = search.data;
+function Results({ search, answer, waiting, onOpen, onList }: ResultsProps) {
   const list = (node: HTMLDivElement | null) => onList(node?.id);
   if (search.isError && !search.isFetching) {
     return (
@@ -210,6 +222,8 @@ function Results({ search, onOpen, onList }: ResultsProps) {
               <CommandItem
                 key={record.id}
                 value={itemValue(kind, record.id)}
+                // cmdk skips these for the arrow keys, Enter, the pointer and a click.
+                disabled={waiting}
                 onSelect={() => onOpen(itemValue(kind, record.id))}
                 className="block"
               >

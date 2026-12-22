@@ -6,10 +6,10 @@ The search box in the top bar, which finds a record by its name and opens it. Ea
 
 - **F1** A search box in the top bar, on every screen, finds any organization, contact or deal by its name.
 - **F2** It matches any part of a name and ignores capitals, including accented ones, so "café" finds "CAFÉ". Spaces before and after what's typed are ignored. Every character stands for itself, so "%" finds only names with a % in them. It gives the same results on the local app and the shared app.
-- **F3** Results show as you type, from the first character, in a list under the box. They're grouped into organizations, contacts and deals, with up to 5 in each group. If a group has more, its heading says so, such as "Contacts, 5 of 12". Names that start with what was typed come first, then the rest, both in name order.
+- **F3** Results show as you type, from the first character, in a list under the box. They're grouped into organizations, contacts and deals, with up to 5 in each group. If a group has more, its heading says so, such as "Contacts, 5 of 12". Names that start with what was typed come first, then the rest, both in name order. Until the results for what's typed arrive, the last ones stay in the list so it doesn't jump, but none of them can be chosen, so Enter can't open one for what was typed before. Once the box has been emptied, such as by opening a result, they don't come back.
 - **F4** Under each name is what tells it apart from others like it: an organization's industry, a contact's job title and organization, or a deal's organization and stage. Choosing a result opens its page and empties the box.
 - **F5** If nothing matches, the list says so: Nothing is called "harbour". If the search can't be done, it says that instead, with a button to try again.
-- **F6** It all works from the keyboard. The first result is picked out, the arrow keys move between results, Enter opens one and Escape closes the list. Screen readers are told how many were found.
+- **F6** It all works from the keyboard. The first result is picked out, the arrow keys move between results, Enter opens one and Escape closes the list. Screen readers are told how many were found, once the results for what's typed arrive.
 
 What's typed isn't kept in the web address, and it's gone after a refresh.
 
